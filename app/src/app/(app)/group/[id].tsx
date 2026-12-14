@@ -23,6 +23,7 @@ export default function GroupScreen() {
   const { data, error, loading } = useFocusedQuery(load);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [inviteCode, setInviteCode] = useState<string | null>(null);
 
   const me = data?.members.find((m) => m.user_id === session?.user.id);
   const isAdmin = me?.role === 'owner' || me?.role === 'admin';
@@ -32,7 +33,9 @@ export default function GroupScreen() {
     const { data: code, error: e } = await supabase.rpc('create_invite', { p_group: id });
     setBusy(false);
     if (e) return setActionError(errorMessage(e));
-    await Share.share({ message: t.shareMessage(data!.group!.name, code as string) });
+    setInviteCode(code as string);
+    // The code is shown on screen too, so a missing or dismissed share sheet (e.g. most desktop browsers) is fine.
+    try { await Share.share({ message: t.shareMessage(data!.group!.name, code as string) }); } catch { /* code stays visible */ }
   }
 
   async function leave() {
@@ -55,6 +58,12 @@ export default function GroupScreen() {
     </>}>
       <Text variant="title1">{data.group.name}</Text>
       {isAdmin ? <Text variant="footnote" color="textTertiary">{t.inviteHelper}</Text> : null}
+      {inviteCode ? (
+        <Card>
+          <Text variant="footnote" color="textSecondary">{t.inviteCode}</Text>
+          <Text variant="title1" selectable accessibilityLiveRegion="polite">{inviteCode}</Text>
+        </Card>
+      ) : null}
       {actionError ? <Text color="error" accessibilityRole="alert">{actionError}</Text> : null}
       <View style={{ gap: space[3] }}>
         <Text variant="headline">{t.members} · {data.members.length}</Text>

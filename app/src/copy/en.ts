@@ -54,6 +54,7 @@ export const en = {
     inviteHelper: 'Codes last 7 days and work for up to 20 people.',
     shareMessage: (group: string, code: string) =>
       `Join “${group}” on Talkoot. Open talkoot://join?code=${code} or enter the code ${code} in the app.`,
+    inviteCode: 'Invite code',
     leave: 'Leave group',
     leaveConfirm: 'Leave this group? Your past sessions stay in its history.',
     cancel: 'Cancel',
