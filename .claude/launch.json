@@ -1,0 +1,16 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "app-web",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["expo", "start", "--web", "--port", "8081"],
+      "cwd": "app",
+      "port": 8081,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "http://127.0.0.1:54399",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "local-ui-preview-only"
+      }
+    }
+  ]
+}

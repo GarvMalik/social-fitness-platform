@@ -1,0 +1,77 @@
+// All user-facing strings live here so Finnish (D-019) can be added as fi.ts with the same keys.
+export const en = {
+  appName: 'Talkoot',
+  setup: {
+    title: 'Backend not connected',
+    body: 'Add your Supabase URL and publishable key to app/.env.local (see .env.example), then restart the dev server.',
+  },
+  signIn: {
+    title: 'Train together, at your own pace',
+    lead: 'Small groups, weekly commitments, no daily streaks.',
+    email: 'Email',
+    emailHelper: 'We send a 6-digit code. No password needed.',
+    ageConfirm: 'I am 16 or older',
+    send: 'Send code',
+    codeTitle: 'Check your email',
+    codeLead: (email: string) => `Enter the 6-digit code we sent to ${email}.`,
+    code: 'Code',
+    verify: 'Continue',
+    changeEmail: 'Use a different email',
+  },
+  profile: {
+    title: 'What should your group call you?',
+    name: 'Name',
+    nameHelper: 'First name or nickname. Your group sees this.',
+    save: 'Continue',
+  },
+  home: {
+    title: 'Your groups',
+    empty: 'No groups yet. Start one and invite your friends, or join with a code.',
+    create: 'Start a group',
+    join: 'Join with a code',
+    members: (n: number) => (n === 1 ? '1 member' : `${n} members`),
+    signOut: 'Sign out',
+  },
+  newGroup: {
+    title: 'Start a group',
+    name: 'Group name',
+    nameHelper: 'For example "Thursday gym crew".',
+    create: 'Create group',
+  },
+  join: {
+    title: 'Join a group',
+    code: 'Invite code',
+    codeHelper: '8 letters and numbers, from your group’s invite.',
+    preview: (name: string, n: number) => `You are joining “${name}” (${n === 1 ? '1 member' : `${n} members`}).`,
+    check: 'Check code',
+    join: 'Join group',
+  },
+  group: {
+    members: 'Members',
+    owner: 'Owner',
+    admin: 'Admin',
+    invite: 'Invite friends',
+    inviteHelper: 'Codes last 7 days and work for up to 20 people.',
+    shareMessage: (group: string, code: string) =>
+      `Join “${group}” on Talkoot. Open talkoot://join?code=${code} or enter the code ${code} in the app.`,
+    leave: 'Leave group',
+    leaveConfirm: 'Leave this group? Your past sessions stay in its history.',
+    cancel: 'Cancel',
+  },
+  errors: {
+    generic: 'Something went wrong. Please try again.',
+    network: 'No connection. Check your internet and try again.',
+    email: 'Enter a valid email address.',
+    age: 'You need to be 16 or older to use Talkoot.',
+    code: 'That code didn’t work. Check it and try again, or request a new one.',
+    name: 'Enter a name between 1 and 40 characters.',
+    groupName: 'Enter a group name between 1 and 50 characters.',
+    invite_invalid: 'This invite code is invalid, expired or already used up. Ask for a new one.',
+    group_full: 'This group is full (30 members).',
+    too_many_groups: 'You can own up to 20 groups.',
+    transfer_ownership_first: 'You own this group. Make someone else the owner before leaving.',
+    not_allowed: 'You don’t have permission to do that.',
+  },
+} as const;
+
+export const copy = en;
