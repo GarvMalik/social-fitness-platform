@@ -54,6 +54,27 @@ The full rules are in the header comment of `Panda.tsx`.
 
 ## Making the file
 
+**The current build** lives in `design/rive/panu/`, a Rive CLI project (install from rive.app/cli). `art/panu.rml` holds the whole thing:
+
+- **The art**: converted from `art/panu.svg` with `rive svg`.
+- **The rig**: pivot nodes at the head, arms, ears, ties, eyes, feet and shadow.
+- **The `Panu` view model**: `mood` enum, `tap` trigger and `calm` boolean.
+- **A four-layer state machine**:
+  - Pose: face and resting arms.
+  - Motion: one loop per mood, or a still pose when calm.
+  - Blink: off when calm.
+  - Giggle: plays on `tap`.
+
+```bash
+cd design/rive/panu
+rive . --verify                      # compile check
+rive . --screenshot --advance=1      # render a frame to build/panu.png
+rive .                               # live preview window
+rive login && rive push              # send it to your Rive account to open in the Editor
+```
+
+Edit the `.rml` by hand or in the Editor (then `rive pull`); never generate it with a script.
+
 **Draw** in Illustrator (Adobe Creative Cloud) or directly in Rive:
 
 - Keep every body part on its own named layer: `body`, `head`, `ear_l`, `ear_r`, `arm_l`, `arm_r`, `foot_l`, `foot_r`, `eyes`, `lids`, `brows`, `mouth_*`, `headband`, `ties`.
