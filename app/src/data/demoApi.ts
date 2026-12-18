@@ -2,6 +2,8 @@
 // It follows the same rules as the database: public.log_activity, season_member_weeks, season_week_status,
 // private.activity_points and private.can_see_activity. Change both together.
 import type { Api, FeedFilter } from './api';
+import { findExercise, type Exercise } from './exercises';
+import type { WorkoutRecord } from './workout';
 import { isComeback } from './api';
 import { addDays, currentWeek, localDate, mondayOf, seasonWeek } from './season';
 import { badges, cleanMuscles, defaultMuscles, muscleHeat, pointsFor, suggestedWeeklyPoints, type GoalMode, type GroupFocus, type Muscle } from './game';
@@ -155,6 +157,30 @@ export function createDemoApi(): Api {
   addActivity('emil', 'walk', at(addDays(today, todayDow > 0 ? -1 : 0), 12), 40, { note: 'Lunch walk, finally' });
   const sortActivities = () => activities.sort((a, b) => b.started_at.localeCompare(a.started_at));
   sortActivities();
+
+  // Strength workouts behind your own gym check-ins, so PREVIOUS, records and Recent have something to show.
+  type W = [string, [number, number][]][];
+  const WORKOUTS: W[] = [
+    [['bench-press_barbell', [[60, 10], [65, 8], [70, 6]]], ['lat-pulldown_cable', [[50, 12], [50, 10], [50, 10]]],
+      ['seated-shoulder-press_dumbbell', [[18, 10], [18, 9]]], ['triceps-pushdown_cable', [[25, 12], [25, 12]]]],
+    [['squat_barbell', [[70, 8], [80, 6], [80, 6]]], ['romanian-deadlift_barbell', [[60, 10], [60, 10]]],
+      ['leg-press_machine', [[120, 12], [140, 10]]], ['standing-calf-raise_machine', [[60, 15], [60, 15]]]],
+    [['incline-bench-press_dumbbell', [[22, 10], [24, 8]]], ['seated-cable-row_cable', [[50, 12], [55, 10], [55, 10]]],
+      ['lateral-raise_dumbbell', [[8, 15], [8, 12], [8, 12]]], ['biceps-curl_dumbbell', [[12, 12], [14, 10]]], ['close-grip-lat-pulldown_cable', [[50, 12]]]],
+    [['deadlift_barbell', [[100, 5], [120, 3], [130, 1]]], ['bent-over-row_barbell', [[50, 10], [55, 8]]],
+      ['hammer-curl_dumbbell', [[14, 12], [14, 10]]], ['hanging-leg-raise_bodyweight', [[0, 12], [0, 10]]]],
+    [['squat_barbell', [[75, 8], [85, 6], [85, 5]]], ['bulgarian-split-squat_dumbbell', [[14, 10], [14, 10]]],
+      ['lying-leg-curl_machine', [[40, 12], [45, 10]]], ['hip-thrust_barbell', [[80, 10], [90, 8]]]],
+  ];
+  const workouts: (WorkoutRecord & { activityId: string })[] = [];
+  activities.filter((a) => a.user_id === ME && a.activity_type === 'gym').reverse().forEach((a, i) => {
+    const w = WORKOUTS[i % WORKOUTS.length]!;
+    const exercises = w.map(([exerciseId, sets]) => ({ exerciseId, sets: sets.map(([kg, reps]) => ({ kg, reps })) }));
+    workouts.push({ id: uid('w'), activityId: a.id, startedAt: a.started_at, exercises });
+    a.muscles = cleanMuscles(exercises.flatMap((e) => findExercise(e.exerciseId).primary));
+    a.points = pointsFor(a.duration_min, a.muscles).total;
+  });
+  const customExercises: Exercise[] = [];
 
   const reactions: { activity_id: string; user_id: string; kind: ReactionKind }[] = [];
   const comments: { id: string; activity_id: string; user_id: string; body: string; created_at: string; deleted: boolean }[] = [];
@@ -586,6 +612,35 @@ export function createDemoApi(): Api {
     },
     async report() { return wait(undefined, 300); },
 
+    async workoutHistory() {
+      const live = workouts.filter((w) => activities.some((a) => a.id === w.activityId && !a.deleted));
+      return wait(live.sort((a, b) => b.startedAt.localeCompare(a.startedAt)).map(({ activityId: _a, ...w }) => w), 60);
+    },
+    async customExercises() { return wait([...customExercises], 40); },
+    async createCustomExercise(input) {
+      const name = input.name.trim();
+      if (!name || name.length > 60 || input.primary.length === 0) return fail('invalid_exercise');
+      if (customExercises.length >= 200) return fail('too_many_exercises');
+      const existing = customExercises.find((c) => c.name.toLowerCase() === name.toLowerCase() && c.equipment === input.equipment);
+      if (existing) return wait(existing);
+      const primary = cleanMuscles(input.primary);
+      const ex: Exercise = { id: `custom:${uid('x')}`, name, equipment: input.equipment, primary, secondary: cleanMuscles(input.secondary).filter((m) => !primary.includes(m)), custom: true };
+      customExercises.push(ex);
+      return wait(ex);
+    },
+    async saveWorkout(input) {
+      if (input.exercises.length === 0 || input.exercises.length > 40 || input.exercises.some((e) => e.sets.length === 0 || e.sets.length > 50)) return fail('invalid_workout');
+      const outcome = await api.logActivity({
+        clientKey: input.clientKey, type: 'gym', startedAt: input.startedAt, durationMin: input.durationMin, note: input.note,
+        visibility: input.visibility, photoUri: null, muscles: input.muscles, sharePublic: input.sharePublic,
+      });
+      if (!workouts.some((w) => w.activityId === outcome.activityId)) {
+        workouts.push({ id: uid('w'), activityId: outcome.activityId, startedAt: input.startedAt.toISOString(),
+          exercises: input.exercises.map((e) => ({ exerciseId: e.exerciseId, sets: e.sets.map((x) => ({ kg: x.kg, reps: x.reps })) })) });
+      }
+      return outcome;
+    },
+
     async messages(groupId) {
       myGroup(groupId);
       return wait(messages.filter((m) => m.group_id === groupId && !m.deleted).sort((a, b) => a.created_at.localeCompare(b.created_at))
@@ -613,6 +668,7 @@ export function createDemoApi(): Api {
         commitments: commitments.filter((c) => c.user_id === ME), rest_weeks: restWeeks.filter((r) => r.user_id === ME),
         comments: comments.filter((c) => c.user_id === ME), reactions: reactions.filter((r) => r.user_id === ME),
         messages: messages.filter((m) => m.user_id === ME && !m.deleted),
+        workouts, custom_exercises: customExercises,
       });
     },
     async requestDeletion() { deletionRequested = true; return wait(undefined); },

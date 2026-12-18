@@ -15,6 +15,8 @@ import { ErrorState, Loading } from '@/components/Feedback';
 import { QuestCard } from '@/components/GroupParts';
 import { FeedCard, useOptimisticReactions } from '@/components/FeedCard';
 import { PandaSays, usePandaLine } from '@/components/Mascot';
+import { StartWorkoutCard } from '@/components/WorkoutParts';
+import { workoutStore } from '@/lib/workoutStore';
 import type { PandaMood } from '@/components/Panda';
 import { useGameUi, usePrefs } from '@/lib/prefs';
 import { useApi, useAuth } from '@/lib/auth';
@@ -82,6 +84,8 @@ export default function Home() {
           {list.filter((g) => !withSeason.includes(g)).map((g) => <NoSeasonCard key={g.id} group={g} />)}
         </>
       )}
+
+      <StartWorkoutCard onStart={() => { workoutStore.start(api.userId); router.push('/workout'); }} />
 
       {feed.data && feed.data.length > 0 ? (
         <Section eyebrow={t.recent} action={{ label: t.seeAll, onPress: () => router.push('/activity') }}>

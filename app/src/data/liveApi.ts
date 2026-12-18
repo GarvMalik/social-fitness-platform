@@ -1,5 +1,8 @@
 import { supabase } from '@/lib/supabase';
 import type { Api, FeedFilter, MyProgress, MyStats } from './api';
+import type { Equipment, Exercise } from './exercises';
+import type { WorkoutRecord } from './workout';
+import { localWorkouts, mergeHistory } from './workoutLocal';
 import { COMEBACK_LOOKBACK_DAYS, isComeback } from './api';
 import { currentWeek, localDate, mondayOf } from './season';
 import { badges, cleanMuscles, muscleHeat, type Muscle } from './game';
@@ -24,6 +27,17 @@ async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T
   if (error) throw error;
   return data as T;
 }
+
+/** The workout tables or functions are not in the database yet (migration not applied). */
+function isMissing(e: unknown): boolean {
+  const code = (e as { code?: string } | null)?.code ?? '';
+  const message = String((e as { message?: string } | null)?.message ?? '');
+  return ['42P01', '42883', 'PGRST202', 'PGRST205', 'PGRST200'].includes(code) || /does not exist|could not find/i.test(message);
+}
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const localId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+type LogResult = { activity_id: string; duplicate: boolean; points: number; muscles: string[]; seasons: { season_id: string; group_id: string; week: number; result: SeasonResult }[] };
 
 type MemberRow = { group_id: string; user_id: string; role: Role; profiles: { display_name: string; color_index: number } | null };
 const toMember = (m: MemberRow): Member => ({ user_id: m.user_id, role: m.role, display_name: m.profiles?.display_name ?? '—', color_index: m.profiles?.color_index ?? 0 });
@@ -97,6 +111,22 @@ export function createLiveApi(userId: string): Api {
 
   const ACTIVITY_COLS = 'id, user_id, activity_type, started_at, duration_min, note, visibility, created_at, photo_path, muscles, points, share_public';
   const groupPoints = (id: string) => rpc<number>('group_points', { p_group: id }).then((n) => n ?? 0);
+
+  async function comebackAt(startedAt: Date): Promise<boolean> {
+    const prev = check(await supabase.from('activities').select('started_at').eq('user_id', userId).lt('started_at', startedAt.toISOString()).order('started_at', { ascending: false }).limit(1));
+    const last = (prev as { started_at: string }[] | null)?.[0];
+    return !!last && isComeback(startedAt.toISOString(), [last.started_at]);
+  }
+
+  async function outcome(res: LogResult, comeback: boolean, photoFailed: boolean): Promise<CheckInOutcome> {
+    const gids = [...new Set(res.seasons.map((s) => s.group_id))];
+    const names = gids.length ? check(await supabase.from('groups').select('id, name').in('id', gids)) : [];
+    const nm = new Map((names ?? []).map((g: { id: string; name: string }) => [g.id, g.name]));
+    return {
+      activityId: res.activity_id, duplicate: res.duplicate, comeback, photoFailed, points: res.points ?? 0, muscles: cleanMuscles(res.muscles ?? []),
+      results: res.seasons.map((s) => ({ ...s, group_name: nm.get(s.group_id) ?? '' })),
+    };
+  }
 
   const api: Api = {
     mode: 'live',
@@ -283,10 +313,8 @@ export function createLiveApi(userId: string): Api {
     },
 
     async logActivity(input: CheckInInput): Promise<CheckInOutcome> {
-      const prev = check(await supabase.from('activities').select('started_at').eq('user_id', userId).lt('started_at', input.startedAt.toISOString()).order('started_at', { ascending: false }).limit(1));
-      const last = (prev as { started_at: string }[] | null)?.[0];
-      const comeback = !!last && isComeback(input.startedAt.toISOString(), [last.started_at]);
-      const res = await rpc<{ activity_id: string; duplicate: boolean; points: number; muscles: string[]; seasons: { season_id: string; group_id: string; week: number; result: SeasonResult }[] }>('log_activity', {
+      const comeback = await comebackAt(input.startedAt);
+      const res = await rpc<LogResult>('log_activity', {
         p_client_key: input.clientKey, p_type: input.type, p_started_at: input.startedAt.toISOString(),
         p_duration_min: input.durationMin, p_note: input.note.trim() || null, p_visibility: input.visibility,
         p_muscles: input.muscles.length ? input.muscles : null, p_share_public: input.sharePublic && input.visibility === 'group',
@@ -301,13 +329,7 @@ export function createLiveApi(userId: string): Api {
           await rpc('attach_activity_photo', { p_activity: res.activity_id, p_path: path });
         } catch { photoFailed = true; }
       }
-      const gids = [...new Set(res.seasons.map((s) => s.group_id))];
-      const names = gids.length ? check(await supabase.from('groups').select('id, name').in('id', gids)) : [];
-      const nm = new Map((names ?? []).map((g: { id: string; name: string }) => [g.id, g.name]));
-      return {
-        activityId: res.activity_id, duplicate: res.duplicate, comeback, photoFailed, points: res.points ?? 0, muscles: cleanMuscles(res.muscles ?? []),
-        results: res.seasons.map((s) => ({ ...s, group_name: nm.get(s.group_id) ?? '' })),
-      };
+      return outcome(res, comeback, photoFailed);
     },
 
     async deleteActivity(id) { await rpc('delete_activity', { p_activity: id }); },
@@ -316,6 +338,86 @@ export function createLiveApi(userId: string): Api {
     async deleteComment(commentId) { await rpc('delete_comment', { p_comment: commentId }); },
     async report(type, targetId, reason, details, groupId) {
       await rpc('report_content', { p_type: type, p_target: targetId, p_reason: reason, p_details: details || null, p_group: groupId ?? null });
+    },
+
+    // Workouts: the detail is private to you (RLS: own rows only); writes go through log_workout. Until the workout
+    // migration is applied these fall back to the plain check-in plus an on-device copy of the detail.
+    async workoutHistory() {
+      const local = localWorkouts.history(userId);
+      try {
+        const rows = check(await supabase.from('workouts')
+          .select('id, started_at, workout_exercises(exercise_id, custom_exercise_id, position, workout_sets(weight_kg, reps, position))')
+          .eq('user_id', userId).order('started_at', { ascending: false }).limit(100)) as {
+            id: string; started_at: string;
+            workout_exercises: { exercise_id: string; custom_exercise_id: string | null; position: number; workout_sets: { weight_kg: number | string; reps: number; position: number }[] }[];
+          }[] | null;
+        const remote: WorkoutRecord[] = (rows ?? []).map((w) => ({
+          id: w.id, startedAt: w.started_at,
+          exercises: [...w.workout_exercises].sort((a, b) => a.position - b.position).map((e) => ({
+            exerciseId: e.custom_exercise_id ? `custom:${e.custom_exercise_id}` : e.exercise_id,
+            sets: [...e.workout_sets].sort((a, b) => a.position - b.position).map((x) => ({ kg: Number(x.weight_kg), reps: x.reps })),
+          })),
+        }));
+        return mergeHistory(remote, local);
+      } catch {
+        return local;
+      }
+    },
+    async customExercises() {
+      const local = localWorkouts.custom(userId);
+      try {
+        const rows = check(await supabase.from('custom_exercises').select('id, name, equipment, primary_muscles, secondary_muscles')
+          .eq('user_id', userId).is('deleted_at', null).order('name')) as { id: string; name: string; equipment: Equipment; primary_muscles: string[]; secondary_muscles: string[] }[] | null;
+        const remote: Exercise[] = (rows ?? []).map((r) => ({
+          id: `custom:${r.id}`, name: r.name, equipment: r.equipment, primary: cleanMuscles(r.primary_muscles), secondary: cleanMuscles(r.secondary_muscles), custom: true,
+        }));
+        return [...remote, ...local];
+      } catch {
+        return local;
+      }
+    },
+    async createCustomExercise(input) {
+      const name = input.name.trim();
+      const primary = cleanMuscles(input.primary);
+      const secondary = cleanMuscles(input.secondary).filter((m) => !primary.includes(m));
+      try {
+        const id = await rpc<string>('create_custom_exercise', { p_name: name, p_equipment: input.equipment, p_primary: primary, p_secondary: secondary });
+        return { id: `custom:${id}`, name, equipment: input.equipment, primary, secondary, custom: true };
+      } catch (e) {
+        if (!isMissing(e)) throw e;
+        const ex: Exercise = { id: `local:${localId()}`, name, equipment: input.equipment, primary, secondary, custom: true };
+        localWorkouts.addCustom(userId, ex);
+        return ex;
+      }
+    },
+    async saveWorkout(input) {
+      const visibility = input.visibility;
+      const sharePublic = input.sharePublic && visibility === 'group';
+      const comeback = await comebackAt(input.startedAt);
+      try {
+        const res = await rpc<LogResult & { workout_id: string }>('log_workout', {
+          p_client_key: input.clientKey, p_started_at: input.startedAt.toISOString(), p_duration_min: input.durationMin,
+          p_note: input.note.trim() || null, p_visibility: visibility, p_muscles: input.muscles, p_share_public: sharePublic,
+          p_title: input.title.trim() || null,
+          p_exercises: input.exercises.map((e) => ({
+            exercise_id: e.exerciseId, custom_id: e.customId && UUID.test(e.customId) ? e.customId : null, name: e.name, equipment: e.equipment,
+            muscles: e.muscles, superset: e.superset, rest_sec: e.restSec, note: e.note || null, sets: e.sets.map((x) => ({ kg: x.kg, reps: x.reps })),
+          })),
+        });
+        return await outcome(res, comeback, false);
+      } catch (e) {
+        if (!isMissing(e)) throw e;
+        // Not deployed yet: the check-in still counts; the detail stays on this device.
+        const out = await api.logActivity({
+          clientKey: input.clientKey, type: 'gym', startedAt: input.startedAt, durationMin: input.durationMin, note: input.note,
+          visibility, photoUri: null, muscles: input.muscles, sharePublic,
+        });
+        localWorkouts.addRecord(userId, {
+          id: `local-${out.activityId}`, startedAt: input.startedAt.toISOString(),
+          exercises: input.exercises.map((x) => ({ exerciseId: x.exerciseId, sets: x.sets })),
+        });
+        return out;
+      }
     },
 
     async messages(groupId) {
@@ -341,7 +443,12 @@ export function createLiveApi(userId: string): Api {
         supabase.from('reactions').select('*').eq('user_id', userId).then(check),
         supabase.from('group_messages').select('*').eq('user_id', userId).then(check),
       ]);
-      return { exported_at: new Date().toISOString(), profile, memberships, activities, commitments, rest_weeks: restWeeks, comments, reactions, messages };
+      // Workout tables may not be deployed yet: export what exists.
+      const [workouts, customExercises] = await Promise.all([
+        supabase.from('workouts').select('*, workout_exercises(*, workout_sets(*))').eq('user_id', userId).then((r) => r.data ?? localWorkouts.history(userId)),
+        supabase.from('custom_exercises').select('*').eq('user_id', userId).then((r) => r.data ?? localWorkouts.custom(userId)),
+      ]);
+      return { exported_at: new Date().toISOString(), profile, memberships, activities, commitments, rest_weeks: restWeeks, comments, reactions, messages, workouts, custom_exercises: customExercises };
     },
     async requestDeletion() { await rpc('request_account_deletion'); },
     async deletionRequested() {

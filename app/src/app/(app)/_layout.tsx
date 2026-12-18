@@ -24,6 +24,10 @@ export default function AppLayout() {
       <Stack.Screen name="check-in" options={{ ...modal, headerShown: false }} />
       <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
       <Stack.Screen name="check-in-done" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }} />
+      <Stack.Screen name="workout/index" options={{ presentation: 'modal', headerShown: false, contentStyle: { backgroundColor: color.bg } }} />
+      <Stack.Screen name="workout/add" options={{ presentation: 'modal', headerShown: false }} />
+      <Stack.Screen name="workout/new-exercise" options={{ presentation: 'modal', headerShown: false }} />
+      <Stack.Screen name="workout/finish" options={{ presentation: 'modal', headerShown: false }} />
       <Stack.Screen name="report" options={modal} />
       <Stack.Screen name="join" options={modal} />
       <Stack.Screen name="group/new" options={modal} />
