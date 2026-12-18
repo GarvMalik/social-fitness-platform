@@ -2,6 +2,7 @@
 // Voice: warm, plain, short. Misses are never failures. Numbers are kind.
 import type { ActivityType, ReactionKind, SeasonResult } from '@/data/types';
 import type { BadgeId, GoalMode, GroupFocus, Muscle } from '@/data/game';
+import type { PandaMood } from '@/components/Panda';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -563,7 +564,47 @@ export const en = {
     ownerOnly: 'Only the owner can change who can find the group.',
     goingPublic: 'Making the group public lists it in Discover. Members’ check-ins stay private to the group unless each person shares them.',
   },
-  common: { cancel: 'Cancel', save: 'Save', done: 'Done', close: 'Close', retry: 'Try again', loading: 'Loading', more: 'More options', back: 'Back', ok: 'OK' },
+  common: { cancel: 'Cancel', save: 'Save', done: 'Done', close: 'Close', retry: 'Try again', loading: 'Loading', more: 'More options', back: 'Back', ok: 'OK', off: 'Off' },
+  panu: {
+    name: 'Panu',
+    label: 'Panu the panda',
+    meet: 'Meet Panu',
+    meetRow: 'Panu the panda',
+    meetLead: 'Panu is your group’s panda. Panu cheers when you show up, naps when you rest, and never nags. Tap Panu to say hi.',
+    show: 'Show Panu',
+    showHelp: 'Turn off to hide the panda everywhere. Nothing else changes.',
+    moodsTitle: 'What Panu gets up to',
+    rules: 'Panu’s promises',
+    promises: [
+      'Never guilt-trips you or looks disappointed in you.',
+      'Rests with you on rest weeks.',
+      'Celebrates the group, not who did the most.',
+      'Stays still when your phone asks for reduced motion.',
+    ],
+    moods: {
+      idle: 'Hanging out', happy: 'Happy', wave: 'Hello', cheer: 'Strong week', proud: 'Proud of you',
+      lift: 'Gym day', run: 'On the move', zen: 'Yoga', sleep: 'Rest week', think: 'Thinking',
+    } as Record<PandaMood, string>,
+    signIn: 'Hei! I’m Panu. Let’s move together.',
+    lines: {
+      toGo: ['Ready when you are. Even 20 minutes counts.', 'Your group is warming up. Join in when it suits you.', 'Small sessions add up. I’ll keep count.'],
+      done: ['You did your part! Extra sessions are a bonus, never a must.', 'Nice work. Rest is training too.', 'Part done. Time for a snack?'],
+      rest: ['Rest week. I’m napping too.', 'Recovery counts. See you next week.'],
+      noGoal: ['Pick a goal you could keep on a busy week.', 'A small goal you keep beats a big one you dread.'],
+      noSeason: ['Start a season and I’ll keep score with you.', 'Any session counts. Log one when you move.'],
+      noGroups: ['Moving is more fun together. Start a group or join one.'],
+      strong: ['Strong week for the group! Look at you all.'],
+    },
+    checkIn: {
+      gym: 'Lifting with you.', run: 'Let’s go!', walk: 'Fresh air!', cycle: 'Wheee!', swim: 'Splash!', yoga: 'Breathe in… and out.',
+      sport: 'Game on!', climb: 'Up we go!', other: 'Every bit of moving counts.',
+    } as Record<ActivityType, string>,
+    loading: 'Panu is fetching that…',
+    errorLine: 'Hmm, that didn’t load.',
+    discover: 'Find a group that moves like you do.',
+    chatEmpty: 'Say hei to your group!',
+    feedEmpty: 'Nothing here yet. Your group’s check-ins will show up here.',
+  },
   errors: {
     generic: 'Something went wrong. Please try again.',
     network: 'No connection. Check your internet and try again.',

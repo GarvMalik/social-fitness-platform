@@ -26,7 +26,7 @@ export default function Groups() {
       <DemoBanner />
       <PageHeader eyebrow={copy.appName} title={copy.groups.title} />
       {groups.loading ? <Loading /> : groups.error ? <ErrorState error={groups.error} onRetry={groups.reload} /> : (groups.data ?? []).length === 0 ? (
-        <EmptyState title={copy.home.noGroupsHero} body={copy.home.empty} />
+        <EmptyState title={copy.home.noGroupsHero} body={copy.home.empty} art="wave" />
       ) : (
         groups.data!.map((g) => <GroupCard key={g.id} group={g} />)
       )}

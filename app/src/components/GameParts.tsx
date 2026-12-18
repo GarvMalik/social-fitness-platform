@@ -7,6 +7,7 @@ import { minTouchTarget, radius, space, useTheme } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { ProgressBar } from './Progress';
 import { Text } from './Text';
+import { Panda, useMascot } from './Panda';
 
 /** The group's cabin: it grows with every counted session and never shrinks (D-022). */
 export function CabinScene({ level, height = 120 }: { level: number; height?: number }) {
@@ -71,6 +72,7 @@ export function CabinScene({ level, height = 120 }: { level: number; height?: nu
 
 export function CabinCard({ points, onPress }: { points: number; onPress?: () => void }) {
   const { color } = useTheme();
+  const mascot = useMascot();
   const c = cabinLevel(points);
   const left = c.next ? c.next.at - c.points : 0;
   const label = `${copy.game.cabin.title}. ${copy.game.cabin.level(c.level, c.name)}. ${c.next ? copy.game.cabin.next(left, c.next.name) : copy.game.cabin.max}`;
@@ -83,7 +85,11 @@ export function CabinCard({ points, onPress }: { points: number; onPress?: () =>
         </View>
         <Text variant="footnote" color="textSecondary" style={{ fontVariant: ['tabular-nums'] }}>{copy.game.points.groupTotal(c.points)}</Text>
       </View>
-      <View style={[styles.scene, { backgroundColor: color.accentSubtle }]}><CabinScene level={c.level} /></View>
+      <View style={[styles.scene, { backgroundColor: color.accentSubtle }]}>
+        <CabinScene level={c.level} />
+        {/* Panu hangs out at the group's cabin */}
+        {mascot ? <Panda mood={c.level >= 4 ? 'happy' : 'lift'} size={40} interactive={false} style={styles.cabinPanda} /> : null}
+      </View>
       {c.next ? (
         <View style={{ gap: space[1] }}>
           <ProgressBar value={c.progress * 100} max={100} tone="celebrate" height={12} label={copy.game.cabin.next(left, c.next.name)} />
@@ -195,6 +201,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, padding: space[4], gap: space[3] },
   cabinHead: { flexDirection: 'row', alignItems: 'flex-end', gap: space[2] },
   scene: { borderRadius: radius.lg, overflow: 'hidden', paddingTop: space[2] },
+  cabinPanda: { position: 'absolute', left: '34%', bottom: 2 },
   points: { borderRadius: radius.lg, padding: space[3], gap: space[2] },
   pointsHead: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   pointsIcon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },

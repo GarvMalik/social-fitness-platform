@@ -8,6 +8,8 @@ import { Text } from './Text';
 import { Icon, type IconName } from './Icon';
 import { Button } from './Button';
 import { LinkButton } from './Section';
+import { Panda, useMascot } from './Panda';
+import { useReducedMotion } from '@/lib/motion';
 
 // ---------------------------------------------------------------- toast
 
@@ -67,20 +69,34 @@ export function confirm(message: string, confirmLabel: string, destructive = tru
 
 // ---------------------------------------------------------------- loading / error
 
+/**
+ * Loading. Quick loads show nothing for a moment (no flash); longer ones get Panu jogging on the spot, or a
+ * spinner when Panu is off or motion is reduced.
+ */
 export function Loading({ label = copy.common.loading }: { label?: string }) {
   const { color } = useTheme();
+  const mascot = useMascot();
+  const reduced = useReducedMotion();
+  const [visible, setVisible] = useState(false);
+  useEffect(() => { const id = setTimeout(() => setVisible(true), 280); return () => clearTimeout(id); }, []);
   return (
-    <View style={styles.center}>
-      <ActivityIndicator color={color.accent} accessibilityLabel={label} />
+    <View style={styles.center} accessibilityLabel={label} accessibilityRole="progressbar">
+      {!visible ? null : mascot && !reduced ? (
+        <View style={{ alignItems: 'center', gap: space[2] }}>
+          <Panda mood="run" size={76} interactive={false} />
+          <Text variant="footnote" color="textSecondary">{copy.panu.loading}</Text>
+        </View>
+      ) : <ActivityIndicator color={color.accent} accessibilityLabel={label} />}
     </View>
   );
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const { color } = useTheme();
+  const mascot = useMascot();
   return (
     <View style={[styles.center, { gap: space[4] }]} accessibilityRole="alert">
-      <View style={[styles.errIcon, { backgroundColor: color.surfaceMuted }]}><Icon name="cloud-off" size="lg" color="textSecondary" /></View>
+      {mascot ? <Panda mood="think" size={88} /> : <View style={[styles.errIcon, { backgroundColor: color.surfaceMuted }]}><Icon name="cloud-off" size="lg" color="textSecondary" /></View>}
       <Text color="textSecondary" align="center">{errorMessage(error) === copy.errors.generic ? copy.errors.loadFailed : errorMessage(error)}</Text>
       <Button label={copy.common.retry} variant="secondary" size="sm" onPress={onRetry} />
     </View>

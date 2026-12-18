@@ -76,7 +76,7 @@ export default function GroupChat() {
       >
         <Text variant="footnote" color="textTertiary" align="center">{t.rules}</Text>
         <InlineError message={error} />
-        {list.length === 0 ? <EmptyState title={t.empty} body={t.emptyBody} art={false} /> : list.map((m, i) => {
+        {list.length === 0 ? <EmptyState title={t.empty} body={t.emptyBody} art="wave" /> : list.map((m, i) => {
           const mine = m.user_id === api.userId;
           const prev = list[i - 1];
           const grouped = !!prev && prev.user_id === m.user_id && Date.parse(m.created_at) - Date.parse(prev.created_at) < 10 * 60_000;

@@ -45,7 +45,8 @@
           "cameraPermission": "Talkoot uses the camera so you can add a photo to a check-in. Photos are only shared with your groups.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "scheme": "talkoot",
     "experiments": {

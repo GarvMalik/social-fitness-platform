@@ -14,6 +14,9 @@ import { DemoBanner } from '@/components/Header';
 import { ErrorState, Loading } from '@/components/Feedback';
 import { QuestCard } from '@/components/GroupParts';
 import { FeedCard, useOptimisticReactions } from '@/components/FeedCard';
+import { PandaSays, usePandaLine } from '@/components/Mascot';
+import type { PandaMood } from '@/components/Panda';
+import { useGameUi, usePrefs } from '@/lib/prefs';
 import { useApi, useAuth } from '@/lib/auth';
 import { useQuery, invalidate } from '@/data/query';
 import { sessionsToGo } from '@/data/season';
@@ -62,7 +65,7 @@ export default function Home() {
 
       {list.length === 0 ? (
         <EmptyState
-          title={t.noGroupsHero} body={t.empty}
+          title={t.noGroupsHero} body={t.empty} art="wave"
           action={<>
             <Button label={t.create} icon="plus" onPress={() => router.push('/group/new')} />
             <Button label={t.join} variant="secondary" icon="log-in" onPress={() => router.push('/join')} />
@@ -70,6 +73,7 @@ export default function Home() {
         />
       ) : (
         <>
+          <PanuLine focus={focus} />
           <Hero focus={focus} />
           {withSeason.map((g) => (
             <QuestCard key={g.id} season={g.season!} week={g.currentWeek!} status={g.thisWeek} members={g.members} memberWeeks={g.memberWeeksNow}
@@ -89,6 +93,27 @@ export default function Home() {
       ) : null}
     </Screen>
   );
+}
+
+/** Panu's line for the week: kind, short, never a nag. Mood follows the state and the activity you log most. */
+function PanuLine({ focus }: { focus: GroupSummary | undefined }) {
+  const ui = useGameUi();
+  const [prefs] = usePrefs();
+  const mw = focus?.myWeek;
+  const mode = focus?.season?.goal_mode ?? 'commitment';
+  const goal = mw ? mw.commitment ?? (mode === 'commitment' ? null : 1) : null;
+  const L = copy.panu.lines;
+  const moving: PandaMood = prefs.lastActivity === 'gym' ? 'lift' : prefs.lastActivity === 'yoga' ? 'zen'
+    : ['run', 'walk', 'cycle', 'sport'].includes(prefs.lastActivity ?? '') ? 'run' : 'happy';
+  const [mood, lines]: [PandaMood, readonly string[]] =
+    !focus ? ['wave', L.noSeason]
+    : mw?.paused ? ['sleep', L.rest]
+    : !mw || goal === null ? ['think', L.noGoal]
+    : mw.met ? [ui.celebrations ? 'proud' : 'happy', L.done]
+    : focus.thisWeek?.strong ? ['happy', L.strong]
+    : [moving, L.toGo];
+  const text = usePandaLine(lines);
+  return <PandaSays mood={mood} text={text} size={80} />;
 }
 
 /** "One answer first": a single sentence about your week, the ring, and the next action. */

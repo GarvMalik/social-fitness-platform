@@ -14,7 +14,8 @@ import { monthYear } from '@/lib/format';
 import { BodyMap } from '@/components/BodyMap';
 import { BadgeGrid } from '@/components/GameParts';
 import { Card } from '@/components/Card';
-import { useGameUi } from '@/lib/prefs';
+import { useGameUi, usePrefs } from '@/lib/prefs';
+import { Panda } from '@/components/Panda';
 import { copy } from '@/copy/en';
 import { radius, space, useTheme } from '@/theme';
 
@@ -28,6 +29,7 @@ export default function You() {
   const history = useQuery(() => api.feed({ userId: api.userId, limit: 8 }), [api]);
   const progress = useQuery(() => api.myProgress(), [api]);
   const ui = useGameUi();
+  const [prefs] = usePrefs();
   const s = stats.data;
   const pr = progress.data;
   const earned = pr?.badges.filter((b) => b.earned).length ?? 0;
@@ -92,6 +94,7 @@ export default function You() {
         <RowGroup>
           <ListRow icon="user" title={t.profile} onPress={() => router.push('/settings/profile')} />
           <ListRow icon="sliders" title={copy.game.settings.title} value={ui.calm ? copy.game.calm.title : undefined} onPress={() => router.push('/settings/game')} />
+          <ListRow leading={<Panda mood="idle" size={30} interactive={false} />} title={copy.panu.meet} value={prefs.mascot ? undefined : copy.common.off} onPress={() => router.push('/settings/panu')} />
           <ListRow icon="bell" title={t.notifications} onPress={() => router.push('/settings/notifications')} />
           <ListRow icon="shield" title={t.privacy} onPress={() => router.push('/settings/privacy')} />
           <ListRow icon="info" title={t.about} onPress={() => router.push('/settings/about')} />

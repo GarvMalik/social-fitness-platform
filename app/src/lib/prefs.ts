@@ -8,11 +8,13 @@ export type Prefs = {
   lastActivity: string | null; lastDuration: number | null;
   /** Calm mode (D-022): hides points, cabin, badges, countdowns and celebrations everywhere. */
   calm: boolean; celebrations: boolean; showBadges: boolean;
+  /** Panu the panda (docs/product/RIVE.md). On by default; anyone can hide it. */
+  mascot: boolean;
 };
 
 const DEFAULTS: Prefs = {
   weekStart: true, nudge: true, reactions: true, recap: true, milestones: true, quiet: true, lastActivity: null, lastDuration: null,
-  calm: false, celebrations: true, showBadges: true,
+  calm: false, celebrations: true, showBadges: true, mascot: true,
 };
 
 let cache: Prefs | null = null;

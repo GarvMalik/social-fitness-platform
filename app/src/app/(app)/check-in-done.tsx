@@ -16,6 +16,8 @@ import { useReducedMotion } from '@/lib/motion';
 import { sessionsToGo } from '@/data/season';
 import { useGameUi } from '@/lib/prefs';
 import { BodyMap } from '@/components/BodyMap';
+import { Panda, useMascot, type PandaMood } from '@/components/Panda';
+import { Confetti } from '@/components/Mascot';
 import type { GroupSummary } from '@/data/types';
 import { copy } from '@/copy/en';
 import { layout, radius, space, useTheme } from '@/theme';
@@ -36,6 +38,7 @@ export default function CheckInDone() {
   const [{ outcome, before }] = useState(() => draft.get());
   const after = useQuery(() => api.listGroups(), [api]);
   const ui = useGameUi();
+  const mascot = useMascot();
 
   useEffect(() => { invalidate(); }, []);
 
@@ -70,7 +73,9 @@ export default function CheckInDone() {
   return (
     <View style={[styles.root, { backgroundColor: bg, paddingTop: insets.top + space[6], paddingBottom: insets.bottom + space[4] }]}>
       <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Badge icon={m.icon} big={big} tone={big || moment === 'partDone' ? 'celebrate' : 'accent'} />
+        {mascot
+          ? <PandaMoment mood={MOOD[moment](ui.celebrations)} icon={m.icon} tone={big || moment === 'partDone' ? 'celebrate' : 'accent'} />
+          : <Badge icon={m.icon} big={big} tone={big || moment === 'partDone' ? 'celebrate' : 'accent'} />}
         <View style={{ gap: space[2], alignItems: 'center' }} accessibilityLiveRegion="assertive">
           <Text variant="hero" align="center">{m.title}</Text>
           {m.body ? <Text color="textSecondary" align="center">{m.body}</Text> : null}
@@ -121,7 +126,47 @@ export default function CheckInDone() {
         <Button label={t.close} variant={big || moment === 'partDone' ? 'celebrate' : 'primary'} onPress={() => { draft.reset(); closeModal(); }} />
         <Button label={t.view} variant="quiet" onPress={() => { draft.reset(); leaveModalsTo({ pathname: '/activity/[id]', params: { id: outcome.activityId } }); }} />
       </View>
+      {mascot ? <Confetti run={big} /> : null}
     </View>
+  );
+}
+
+/** Panu's reaction to the moment: a cheer for a strong week, a proud bounce for your part, a wave for a comeback. */
+const MOOD: Record<Moment, (celebrate: boolean) => PandaMood> = {
+  full: (c) => (c ? 'cheer' : 'happy'),
+  strong: (c) => (c ? 'cheer' : 'happy'),
+  partDone: (c) => (c ? 'proud' : 'happy'),
+  comeback: () => 'wave',
+  counted: () => 'happy',
+  logged: () => 'idle',
+};
+
+/** Panu pops in, then the moment's badge lands on the corner like a sticker. */
+function PandaMoment({ mood, icon, tone }: { mood: PandaMood; icon: IconName; tone: 'celebrate' | 'accent' }) {
+  const { color } = useTheme();
+  const reduced = useReducedMotion();
+  const [enter] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  const [stick] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  useEffect(() => {
+    if (reduced) return;
+    const N = Platform.OS !== 'web';
+    const a = Animated.sequence([
+      Animated.spring(enter, { toValue: 1, friction: 5, tension: 90, useNativeDriver: N }),
+      Animated.spring(stick, { toValue: 1, friction: 4, tension: 160, useNativeDriver: N }),
+    ]);
+    a.start();
+    return () => a.stop();
+  }, [reduced, enter, stick]);
+  const face = tone === 'celebrate' ? color.celebrate : color.accent;
+  const lip = tone === 'celebrate' ? color.celebrateShade : color.accentShade;
+  return (
+    <Animated.View style={{ opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }, { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }}>
+      <Panda mood={mood} size={156} />
+      <Animated.View aria-hidden style={[styles.sticker, { backgroundColor: face, borderBottomColor: lip, borderColor: color.bg, opacity: stick,
+        transform: [{ scale: stick.interpolate({ inputRange: [0, 1], outputRange: [2.2, 1] }) }, { rotate: stick.interpolate({ inputRange: [0, 1], outputRange: ['-40deg', '-8deg'] }) }] }]}>
+        <Icon name={icon} size={26} color={tone === 'celebrate' ? 'onCelebrate' : 'onAccent'} />
+      </Animated.View>
+    </Animated.View>
   );
 }
 
@@ -168,6 +213,7 @@ const styles = StyleSheet.create({
   badgeWrap: { width: 160, height: 160, alignItems: 'center', justifyContent: 'center' },
   badge: { width: 128, height: 128, borderRadius: 64, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 8 },
   thread: { position: 'absolute', width: 22, height: 7, borderRadius: 4 },
+  sticker: { position: 'absolute', right: -6, bottom: 22, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderBottomWidth: 6 },
   pointsPill: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[4], paddingVertical: space[2], borderRadius: radius.full, borderWidth: 1.5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   dot: { width: 28, height: 28, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },

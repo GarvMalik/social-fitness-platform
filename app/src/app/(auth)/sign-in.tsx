@@ -6,6 +6,7 @@ import { TextField } from '@/components/TextField';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { LogoMark } from '@/components/Logo';
+import { PandaSays } from '@/components/Mascot';
 import { supabase, isConfigured } from '@/lib/supabase';
 import { demoAvailable, useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
@@ -85,6 +86,7 @@ export default function SignIn() {
           <LogoMark size={44} />
           <Text variant="title2">{copy.appName}</Text>
         </View>
+        <PandaSays mood="wave" text={copy.panu.signIn} size={92} />
         <Text variant="hero">{t.title}</Text>
         <Text color="textSecondary">{t.lead}</Text>
       </View>

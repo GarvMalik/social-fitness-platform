@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Panu, the Talkoot panda: layered parts for rigging in Rive (or editing in Illustrator).
+  Exported from the code-drawn Panu (app/src/components/Panda.tsx), rest pose; design units, frame 0,-10 to 120,140 (the tuft pokes above 0).
+  Every body part is its own named group. Alternative faces for the moods are included with opacity 0:
+  show the one a mood needs from the state machine. Contract and moods: docs/product/RIVE.md.
+  Pivots (design units): head 60,84 (neck) · arm_l 32,84 · arm_r 88,84 · ear_l 30,28 · ear_r 90,28 ·
+  ties 100,24 · whole body squash 60,134 (feet).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 -10 120 150">
+  <defs>
+    <clipPath id="panu-body-clip"><path d="M60 64 C83 64 96 84 96 101 C96 118 82 125 60 125 C38 125 24 118 24 101 C24 84 37 64 60 64Z"/></clipPath>
+    <clipPath id="panu-shirt-clip"><path d="M14 82 Q30 79 40 77 Q60 99 80 77 Q90 79 106 82 L106 130 L14 130Z"/></clipPath>
+    <clipPath id="panu-head-clip"><rect x="12" y="10" width="96" height="74" rx="36"/></clipPath>
+    <clipPath id="panu-eye-l-clip"><circle cx="43.5" cy="48" r="9.2"/></clipPath>
+    <clipPath id="panu-eye-r-clip"><circle cx="76.5" cy="48" r="9.2"/></clipPath>
+  </defs>
+
+  <g id="shadow">
+    <rect x="30" y="132" width="60" height="7" rx="3.5" fill="#2A2E37" opacity="0.13"/>
+  </g>
+
+  <g id="panu">
+    <g id="foot_l" transform="rotate(-9 45 128)">
+      <rect x="34" y="121" width="22" height="13" rx="6.5" fill="#2A2E37"/>
+      <rect x="35" y="129.5" width="20" height="4.5" rx="2.25" fill="#FFC53D"/>
+      <path d="M39 124.5 L45 124.5" stroke="#4A5161" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g id="foot_r" transform="rotate(9 75 128)">
+      <rect x="64" y="121" width="22" height="13" rx="6.5" fill="#2A2E37"/>
+      <rect x="65" y="129.5" width="20" height="4.5" rx="2.25" fill="#FFC53D"/>
+      <path d="M69 124.5 L75 124.5" stroke="#4A5161" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+
+    <g id="body">
+      <path id="body_shade" d="M60 64 C83 64 96 84 96 101 C96 118 82 125 60 125 C38 125 24 118 24 101 C24 84 37 64 60 64Z" fill="#CFDAE5"/>
+      <g clip-path="url(#panu-body-clip)">
+        <path id="body_fur" d="M60 64 C83 64 96 84 96 101 C96 118 82 125 60 125 C38 125 24 118 24 101 C24 84 37 64 60 64Z" fill="#FFFFFF" transform="translate(-5 -5)"/>
+        <path id="shirt_shade" d="M14 82 Q30 79 40 77 Q60 99 80 77 Q90 79 106 82 L106 130 L14 130Z" fill="#13877E"/>
+        <g clip-path="url(#panu-shirt-clip)">
+          <path id="shirt" d="M60 64 C83 64 96 84 96 101 C96 118 82 125 60 125 C38 125 24 118 24 101 C24 84 37 64 60 64Z" fill="#1DB3A6" transform="translate(-6 -6)"/>
+        </g>
+        <path id="shirt_shine" d="M31 96 Q33 88 40 84" stroke="#63D8CD" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+        <path id="neckline" d="M40 78.5 Q60 100 80 78.5" stroke="#13877E" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <path id="chin_shadow" d="M26 63 Q60 97 94 63Z" fill="#2A2E37" opacity="0.12"/>
+      </g>
+      <path id="star" d="M70.00 93.80 L71.59 97.82 L75.90 98.08 L72.57 100.83 L73.64 105.02 L70.00 102.70 L66.36 105.02 L67.43 100.83 L64.10 98.08 L68.41 97.82Z" fill="#FFC53D" stroke="#FFC53D" stroke-width="1.6" stroke-linejoin="round"/>
+    </g>
+
+    <g id="arm_l">
+      <path d="M31 80 C24 82 19.5 91 19 99.5 C18.6 106.5 22.5 111.6 28 111.6 C33.4 111.6 36.4 107.4 35.8 101.6 C35.4 97 37.4 91 38.6 86.4 C39.6 82 35.6 78.6 31 80Z" fill="#2A2E37"/>
+      <path id="thumb_l" d="M33.6 100.5 C37.8 99.4 40.2 102.4 38.2 105.2 C36.8 107 34.6 106.6 33.8 105" fill="#2A2E37"/>
+      <path d="M24.4 90 Q22.4 95.5 22.6 101" stroke="#4A5161" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="arm_r">
+      <g id="dumbbell" opacity="0">
+        <rect x="72" y="103.8" width="33" height="4.6" rx="2.3" fill="#5B6170"/>
+        <rect x="68" y="96" width="8.5" height="20" rx="4.25" fill="#FFC53D"/>
+        <rect x="72.5" y="96" width="4" height="20" rx="2" fill="#E89A12"/>
+        <rect x="100.5" y="96" width="8.5" height="20" rx="4.25" fill="#FFC53D"/>
+        <rect x="105" y="96" width="4" height="20" rx="2" fill="#E89A12"/>
+      </g>
+      <g transform="translate(120 0) scale(-1 1)">
+        <path d="M31 80 C24 82 19.5 91 19 99.5 C18.6 106.5 22.5 111.6 28 111.6 C33.4 111.6 36.4 107.4 35.8 101.6 C35.4 97 37.4 91 38.6 86.4 C39.6 82 35.6 78.6 31 80Z" fill="#2A2E37"/>
+        <path id="thumb_r" d="M33.6 100.5 C37.8 99.4 40.2 102.4 38.2 105.2 C36.8 107 34.6 106.6 33.8 105" fill="#2A2E37"/>
+        <path d="M24.4 90 Q22.4 95.5 22.6 101" stroke="#4A5161" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      </g>
+    </g>
+
+    <g id="head">
+      <g id="ear_l">
+        <circle cx="23" cy="20" r="14.5" fill="#2A2E37"/>
+        <circle cx="24.5" cy="22" r="7.2" fill="#4A5161" opacity="0.55"/>
+        <path d="M13.5 11.5 Q19 6.5 25 6.8" stroke="#4A5161" stroke-width="3" stroke-linecap="round" fill="none"/>
+      </g>
+      <g id="ear_r">
+        <circle cx="97" cy="20" r="14.5" fill="#2A2E37"/>
+        <circle cx="95.5" cy="22" r="7.2" fill="#4A5161" opacity="0.55"/>
+        <path d="M106.5 11.5 Q101 6.5 95 6.8" stroke="#4A5161" stroke-width="3" stroke-linecap="round" fill="none"/>
+      </g>
+      <g id="tuft">
+        <path d="M47 19 Q44 -0.5 55 4.5 Q59.5 -6.5 67 3.5 Q78 -1 73 19Z" fill="#CFDAE5"/>
+        <path d="M45.5 18 Q42.5 -1.5 53.5 3.5 Q58 -7.5 65.5 2.5 Q73 0 71 18Z" fill="#FFFFFF"/>
+      </g>
+      <g id="face_base">
+        <rect id="head_shade" x="12" y="10" width="96" height="74" rx="36" fill="#CFDAE5"/>
+        <g clip-path="url(#panu-head-clip)">
+          <rect id="head_fur" x="7" y="4" width="96" height="74" rx="36" fill="#FFFFFF"/>
+          <g id="headband">
+            <path d="M4 22 Q60 3 116 22 L116 31.5 Q60 12.5 4 31.5Z" fill="#FFC53D"/>
+            <path d="M4 28.6 Q60 9.6 116 28.6 L116 31.5 Q60 12.5 4 31.5Z" fill="#E89A12"/>
+            <path d="M4 24.6 Q60 5.6 116 24.6 L116 26.4 Q60 7.4 4 26.4Z" fill="#FFFFFF" opacity="0.6"/>
+          </g>
+        </g>
+        <path id="muzzle" d="M41 67 Q60 53 79 67 Q82 85 60 86 Q38 85 41 67Z" fill="#CFDAE5" opacity="0.5"/>
+      </g>
+      <g id="patches">
+        <ellipse cx="41.5" cy="50" rx="13.5" ry="16.5" fill="#2A2E37" transform="rotate(28 41.5 50)"/>
+        <ellipse cx="78.5" cy="50" rx="13.5" ry="16.5" fill="#2A2E37" transform="rotate(-28 78.5 50)"/>
+        <path d="M30 41 Q32.5 36 37.5 35" stroke="#4A5161" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        <path d="M90 41 Q87.5 36 82.5 35" stroke="#4A5161" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      </g>
+
+      <g id="brows">
+        <g id="brows_neutral">
+          <path d="M33 31.5 Q40 27.5 47 29.5" stroke="#2A2E37" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M73 29.5 Q80 27.5 87 31.5" stroke="#2A2E37" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+        <g id="brows_up" opacity="0">
+          <path d="M33 29 Q40 24.2 47 26.8" stroke="#2A2E37" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M73 26.8 Q80 24.2 87 29" stroke="#2A2E37" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+        <g id="brows_determined" opacity="0">
+          <path d="M33 28.8 Q40.5 28.6 47.5 32.4" stroke="#2A2E37" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M72.5 32.4 Q79.5 28.6 87 28.8" stroke="#2A2E37" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+        <g id="brows_relaxed" opacity="0">
+          <path d="M34 32.8 Q40.5 31.2 47 32.6" stroke="#2A2E37" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M73 32.6 Q79.5 31.2 86 32.8" stroke="#2A2E37" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+        <g id="brows_think" opacity="0">
+          <path d="M33 28.4 Q40 24 47 26.6" stroke="#2A2E37" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M73 31.8 Q80 30.4 87 32" stroke="#2A2E37" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+      </g>
+
+      <g id="cheeks">
+        <ellipse cx="28.5" cy="68.5" rx="5.4" ry="3.4" fill="#FF9DB0" opacity="0.55"/>
+        <ellipse cx="91.5" cy="68.5" rx="5.4" ry="3.4" fill="#FF9DB0" opacity="0.55"/>
+      </g>
+      <g id="nose">
+        <path d="M53.5 61.5 Q60 57.5 66.5 61.5 Q67 65.6 60 68.6 Q53 65.6 53.5 61.5Z" fill="#2A2E37"/>
+        <ellipse cx="58" cy="60.6" rx="2.3" ry="1.15" fill="#FFFFFF" opacity="0.85"/>
+      </g>
+
+      <g id="mouth">
+        <g id="mouth_soft">
+          <path d="M53 72 Q61 77.5 69 71" fill="none" stroke="#2A2E37" stroke-width="3.2" stroke-linecap="round"/>
+        </g>
+        <g id="mouth_smile" opacity="0">
+          <path d="M51 71 Q61 74 71.5 70 Q70 85 61 85 Q52.5 84.5 51 71Z" fill="#2A2E37"/>
+          <path d="M52.6 72.2 Q61 75.2 70 71.4 L69.6 74.2 Q61 78 53 75Z" fill="#FFFFFF"/>
+          <path d="M54.6 80 Q61 76 67.6 79.4 Q65 84.6 61 84.7 Q56.6 84.4 54.6 80Z" fill="#FF6E86"/>
+        </g>
+        <g id="mouth_grin" opacity="0">
+          <path d="M48.5 70 Q61 74.5 74 68.5 Q72 89 61 89 Q50 88.5 48.5 70Z" fill="#2A2E37"/>
+          <path d="M50.4 71.4 Q61 75.6 72.2 70 L71.6 73.4 Q61 78.6 51 74.6Z" fill="#FFFFFF"/>
+          <path d="M53 83 Q61 77.6 69.6 82.2 Q66.4 88.6 61 88.7 Q55.6 88.4 53 83Z" fill="#FF6E86"/>
+        </g>
+        <g id="mouth_effort" opacity="0">
+          <path d="M51.5 71 Q61 75 71 70 Q69.5 80.5 61 80.6 Q53 80.2 51.5 71Z" fill="#2A2E37"/>
+          <path d="M53.3 72.3 Q61 75.6 69.4 71.6 L68.8 75.6 Q61 79 54.2 76.4Z" fill="#FFFFFF"/>
+        </g>
+        <g id="mouth_o" opacity="0">
+          <circle cx="61.5" cy="75" r="3.6" fill="#2A2E37"/>
+        </g>
+        <g id="mouth_side" opacity="0">
+          <path d="M55 75 Q62 77 70 72.2" stroke="#2A2E37" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        </g>
+      </g>
+
+      <g id="eyes">
+        <g id="eyes_open">
+          <circle cx="43.5" cy="48" r="9.2" fill="#FFFFFF"/>
+          <circle id="pupil_l" cx="44.5" cy="48.8" r="6.1" fill="#2A2E37"/>
+          <circle cx="42.2" cy="46.3" r="2.6" fill="#FFFFFF"/>
+          <circle cx="46.9" cy="51.1" r="1.15" fill="#FFFFFF" opacity="0.9"/>
+          <circle cx="76.5" cy="48" r="9.2" fill="#FFFFFF"/>
+          <circle id="pupil_r" cx="77.5" cy="48.8" r="6.1" fill="#2A2E37"/>
+          <circle cx="75.2" cy="46.3" r="2.6" fill="#FFFFFF"/>
+          <circle cx="79.9" cy="51.1" r="1.15" fill="#FFFFFF" opacity="0.9"/>
+          <g id="lids" clip-path="url(#panu-eye-l-clip)">
+            <path id="lid_l" d="M32.5 36 L54.5 36 L54.5 42.85 L32.5 42.85Z" fill="#2A2E37"/>
+          </g>
+          <g clip-path="url(#panu-eye-r-clip)">
+            <path id="lid_r" d="M65.5 36 L87.5 36 L87.5 42.85 L65.5 42.85Z" fill="#2A2E37"/>
+          </g>
+        </g>
+        <g id="eyes_up" opacity="0">
+          <circle cx="43.5" cy="48" r="9.2" fill="#FFFFFF"/>
+          <circle cx="41.7" cy="45.4" r="6.1" fill="#2A2E37"/>
+          <circle cx="39.4" cy="42.9" r="2.6" fill="#FFFFFF"/>
+          <circle cx="44.1" cy="47.7" r="1.15" fill="#FFFFFF" opacity="0.9"/>
+          <circle cx="76.5" cy="48" r="9.2" fill="#FFFFFF"/>
+          <circle cx="74.7" cy="45.4" r="6.1" fill="#2A2E37"/>
+          <circle cx="72.4" cy="42.9" r="2.6" fill="#FFFFFF"/>
+          <circle cx="77.1" cy="47.7" r="1.15" fill="#FFFFFF" opacity="0.9"/>
+        </g>
+        <g id="eyes_happy" opacity="0">
+          <path d="M35.5 50.5 Q43.5 40 51.5 50.5" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+          <path d="M68.5 50.5 Q76.5 40 84.5 50.5" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+        </g>
+        <g id="eyes_closed" opacity="0">
+          <path d="M35.5 46 Q43.5 54.5 51.5 46" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+          <path d="M68.5 46 Q76.5 54.5 84.5 46" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+        </g>
+      </g>
+
+      <g id="ties">
+        <rect x="98" y="20" width="17" height="7.4" rx="3.7" fill="#FFC53D" transform="rotate(12 100 24)"/>
+        <rect x="98" y="24" width="13.5" height="7.4" rx="3.7" fill="#E89A12" transform="rotate(46 100 24)"/>
+      </g>
+    </g>
+  </g>
+</svg>

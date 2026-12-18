@@ -36,7 +36,7 @@ export default function ActivityDetail() {
 
   if (q.loading) return <Screen edges={['bottom']}><Loading /></Screen>;
   if (q.error) return <Screen edges={['bottom']}><ErrorState error={q.error} onRetry={q.reload} /></Screen>;
-  if (!q.data) return <Screen edges={['bottom']}><EmptyState title={t.gone} body="" art={false} /></Screen>;
+  if (!q.data) return <Screen edges={['bottom']}><EmptyState title={t.gone} body="" art="think" /></Screen>;
   const { item, comments } = q.data;
   const mine = item.user_id === api.userId;
 

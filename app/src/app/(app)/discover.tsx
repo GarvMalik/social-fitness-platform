@@ -8,6 +8,7 @@ import { Card } from '@/components/Card';
 import { Chip } from '@/components/Controls';
 import { Icon } from '@/components/Icon';
 import { TextField } from '@/components/TextField';
+import { PandaSays } from '@/components/Mascot';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState, InlineError, Loading, useToast } from '@/components/Feedback';
 import { Tag } from '@/components/FeedCard';
@@ -49,6 +50,7 @@ export default function Discover() {
         <Text variant="title1">{t.title}</Text>
         <Text color="textSecondary">{t.lead}</Text>
       </View>
+      <PandaSays mood="think" text={copy.panu.discover} size={64} />
       <TextField label={t.search} value={query} onChangeText={setQuery} placeholder={t.search} returnKeyType="search" autoCorrect={false} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={copy.visibility.focus}>
         <Chip label={t.all} selected={focus === null} onPress={() => setFocus(null)} />
@@ -56,7 +58,7 @@ export default function Discover() {
       </ScrollView>
       <InlineError message={error} />
       {q.loading && !q.data ? <Loading /> : q.error ? <ErrorState error={q.error} onRetry={q.reload} /> : (q.data ?? []).length === 0 ? (
-        <EmptyState title={t.empty} body={t.emptyBody} art={false} />
+        <EmptyState title={t.empty} body={t.emptyBody} art="think" />
       ) : q.data!.map((g) => <PublicGroupCard key={g.id} group={g} busy={joining === g.id} onJoin={() => join(g)} />)}
       <Card tone="muted">
         <View style={styles.row}>

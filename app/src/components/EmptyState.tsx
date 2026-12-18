@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 import { radius, space, useTheme } from '@/theme';
 import { Text } from './Text';
+import { Panda, useMascot, type PandaMood } from './Panda';
 
 /** Loose threads waiting to be woven: the empty-state illustration. Gaps look calm, never broken. */
 function Threads() {
@@ -18,11 +19,16 @@ function Threads() {
   );
 }
 
-export function EmptyState({ title, body, action, art = true }: { title: string; body: string; action?: ReactNode; art?: boolean }) {
+/**
+ * Empty state. `art` picks Panu's mood (docs/product/RIVE.md); with Panu switched off it falls back to the woven threads.
+ * Pass `art={false}` for no illustration at all.
+ */
+export function EmptyState({ title, body, action, art = 'idle' }: { title: string; body: string; action?: ReactNode; art?: PandaMood | false }) {
   const { color } = useTheme();
+  const mascot = useMascot();
   return (
     <View style={[styles.box, { borderColor: color.divider }]}>
-      {art ? <Threads /> : null}
+      {art ? (mascot ? <Panda mood={art} size={104} /> : <Threads />) : null}
       <View style={{ gap: space[2], alignItems: 'center' }}>
         <Text variant="title2" align="center">{title}</Text>
         <Text color="textSecondary" align="center">{body}</Text>

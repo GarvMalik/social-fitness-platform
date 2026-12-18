@@ -89,7 +89,7 @@ export default function GroupHome() {
 
       {!s ? (
         <EmptyState
-          title={t.noSeasonTitle} body={admin ? t.noSeasonBodyAdmin : t.noSeasonBodyMember}
+          title={t.noSeasonTitle} body={admin ? t.noSeasonBodyAdmin : t.noSeasonBodyMember} art="happy"
           action={admin ? <Button label={copy.home.startSeason} icon="play" onPress={() => router.push({ pathname: '/group/[id]/season-new', params: { id } })} /> : undefined}
         />
       ) : (
