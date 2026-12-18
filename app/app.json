@@ -46,7 +46,16 @@
           "microphonePermission": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "Talkoot saves your check-in card to Photos only when you tap Save image.",
+          "granularPermissions": ["photo"],
+          "isAccessMediaLocationEnabled": false
+        }
+      ]
     ],
     "scheme": "talkoot",
     "experiments": {

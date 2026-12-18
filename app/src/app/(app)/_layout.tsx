@@ -25,6 +25,7 @@ export default function AppLayout() {
       <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
       <Stack.Screen name="check-in-done" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }} />
       <Stack.Screen name="report" options={modal} />
+      <Stack.Screen name="share/[id]" options={modal} />
       <Stack.Screen name="join" options={modal} />
       <Stack.Screen name="group/new" options={modal} />
       <Stack.Screen name="group/[id]/season-new" options={modal} />
