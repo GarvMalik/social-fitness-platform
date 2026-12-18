@@ -3,18 +3,21 @@ import { typeStyle, useTheme, type ColorToken, type TypeToken } from '@/theme';
 
 type Props = TextProps & {
   variant?: TypeToken;
-  color?: Extract<ColorToken, 'text' | 'textSecondary' | 'textTertiary' | 'accent' | 'onAccent' | 'error' | 'success' | 'onCelebrate'>;
+  color?: ColorToken;
+  align?: 'left' | 'center' | 'right';
 };
 
-/** The only text primitive. Font sizes come from type tokens; Dynamic Type scaling stays enabled. */
-export function Text({ variant = 'body', color = 'text', style, ...rest }: Props) {
+const HEADINGS: TypeToken[] = ['hero', 'display', 'title1', 'title2'];
+
+/** The only text primitive. Sizes come from type tokens; Dynamic Type scaling stays on (capped for big headings). */
+export function Text({ variant = 'body', color = 'text', align, style, ...rest }: Props) {
   const theme = useTheme();
-  const isHeading = variant === 'display' || variant === 'title1' || variant === 'title2';
+  const isHeading = HEADINGS.includes(variant);
   return (
     <RNText
       accessibilityRole={isHeading ? 'header' : undefined}
-      maxFontSizeMultiplier={isHeading ? 1.6 : undefined}
-      style={[typeStyle(variant), { color: theme.color[color] }, style]}
+      maxFontSizeMultiplier={isHeading || variant === 'stat' ? 1.5 : 2}
+      style={[typeStyle(variant), { color: theme.color[color] as string }, align ? { textAlign: align } : null, style]}
       {...rest}
     />
   );

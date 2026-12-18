@@ -1,0 +1,171 @@
+import { useCallback, useMemo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Screen } from '@/components/Screen';
+import { Text } from '@/components/Text';
+import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { Avatar, AvatarStack } from '@/components/Avatar';
+import { Icon } from '@/components/Icon';
+import { ProgressRing } from '@/components/Progress';
+import { Section } from '@/components/Section';
+import { EmptyState } from '@/components/EmptyState';
+import { DemoBanner } from '@/components/Header';
+import { ErrorState, Loading } from '@/components/Feedback';
+import { QuestCard } from '@/components/GroupParts';
+import { FeedCard, useOptimisticReactions } from '@/components/FeedCard';
+import { useApi, useAuth } from '@/lib/auth';
+import { useQuery, invalidate } from '@/data/query';
+import { sessionsToGo } from '@/data/season';
+import type { GroupSummary, ReactionKind } from '@/data/types';
+import { copy } from '@/copy/en';
+import { space, useTheme } from '@/theme';
+
+const t = copy.home;
+
+export default function Home() {
+  const api = useApi();
+  const { profile } = useAuth();
+  const groups = useQuery(() => api.listGroups(), [api]);
+  const feed = useQuery(() => api.feed({ limit: 3 }), [api]);
+  const reactions = useOptimisticReactions();
+  const me = useMemo(() => ({ name: profile?.display_name ?? '', colorIndex: profile?.color_index ?? 0 }), [profile]);
+
+  const react = useCallback(async (id: string, kind: ReactionKind) => {
+    const item = feed.data?.find((f) => f.id === id);
+    if (!item) return;
+    reactions.apply(item, kind, me);
+    try { await api.toggleReaction(id, kind); } finally { await feed.reload(); reactions.reset(); }
+  }, [api, feed, reactions, me]);
+
+  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  if (groups.loading) return <Screen><Loading /></Screen>;
+  if (groups.error) return <Screen><ErrorState error={groups.error} onRetry={groups.reload} /></Screen>;
+  const list = groups.data ?? [];
+  const withSeason = list.filter((g) => g.season && g.currentWeek !== null && g.currentWeek >= 1 && g.currentWeek <= g.season.weeks);
+  // Your part this week: the group where you have the most left to do (a check-in counts for all of them).
+  const focus = [...withSeason].sort((a, b) => sessionsToGo(b.myWeek) - sessionsToGo(a.myWeek))[0];
+
+  return (
+    <Screen edges={['top']} onRefresh={() => { invalidate(); }} refreshing={groups.refreshing}>
+      <DemoBanner />
+      <View style={styles.top}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="eyebrow" color="textTertiary">{today}</Text>
+          <Text variant="title1">{t.greeting(profile?.display_name ?? '')}</Text>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={copy.tabs.you} onPress={() => router.push('/you')} hitSlop={8}>
+          <Avatar name={profile?.display_name ?? '?'} colorIndex={profile?.color_index ?? 0} size={44} />
+        </Pressable>
+      </View>
+
+      {list.length === 0 ? (
+        <EmptyState
+          title={t.noGroupsHero} body={t.empty}
+          action={<>
+            <Button label={t.create} icon="plus" onPress={() => router.push('/group/new')} />
+            <Button label={t.join} variant="secondary" icon="log-in" onPress={() => router.push('/join')} />
+          </>}
+        />
+      ) : (
+        <>
+          <Hero focus={focus} />
+          {withSeason.map((g) => (
+            <QuestCard key={g.id} season={g.season!} week={g.currentWeek!} status={g.thisWeek} members={g.members} memberWeeks={g.memberWeeksNow}
+              onPress={() => router.push({ pathname: '/group/[id]', params: { id: g.id } })} />
+          ))}
+          {list.filter((g) => !withSeason.includes(g)).map((g) => <NoSeasonCard key={g.id} group={g} />)}
+        </>
+      )}
+
+      {feed.data && feed.data.length > 0 ? (
+        <Section eyebrow={t.recent} action={{ label: t.seeAll, onPress: () => router.push('/activity') }}>
+          {feed.data.map((item) => (
+            <FeedCard key={item.id} item={reactions.view(item)} myId={api.userId} onReact={(k) => react(item.id, k)}
+              onOpen={() => router.push({ pathname: '/activity/[id]', params: { id: item.id } })} />
+          ))}
+        </Section>
+      ) : null}
+    </Screen>
+  );
+}
+
+/** "One answer first": a single sentence about your week, the ring, and the next action. */
+function Hero({ focus }: { focus: GroupSummary | undefined }) {
+  const { color } = useTheme();
+  if (!focus) {
+    return (
+      <Card tone="accent" style={{ gap: space[4] }}>
+        <Text variant="hero">{t.noSeasonHero}</Text>
+        <Text color="textSecondary">{t.waitingSeason}</Text>
+        <Button label={t.checkIn} icon="plus" onPress={() => router.push('/check-in')} />
+      </Card>
+    );
+  }
+  const mw = focus.myWeek;
+  const toGo = sessionsToGo(mw);
+  const rest = !!mw?.paused;
+  const noGoal = !mw || mw.commitment === null;
+  const done = !noGoal && !rest && mw!.met;
+  const sentence = rest ? t.restHero : noGoal ? t.noCommitHero : done ? t.doneHero : t.togoHero(toGo);
+  return (
+    <Card tone={done ? 'celebrate' : 'accent'} style={{ gap: space[4] }}>
+      <View style={styles.heroRow}>
+        <View style={{ flex: 1, gap: space[2] }}>
+          <Text variant="eyebrow" color="textSecondary">{`${t.yourPart} · ${t.weekOf(focus.currentWeek!, focus.season!.weeks)}`}</Text>
+          <Text variant="hero" accessibilityRole="header">{sentence}</Text>
+        </View>
+        {!noGoal && !rest ? (
+          <ProgressRing value={mw!.counted} max={mw!.commitment!} size={92} stroke={11} tone={done ? 'celebrate' : 'accent'}>
+            {done ? <Icon name="check" size={34} color="text" /> : (
+              <View style={{ alignItems: 'center' }}>
+                <Text variant="stat" style={{ lineHeight: 30 }}>{mw!.counted}</Text>
+                <Text variant="caption" color="textSecondary">{`of ${mw!.commitment}`}</Text>
+              </View>
+            )}
+          </ProgressRing>
+        ) : (
+          <View style={[styles.restIcon, { backgroundColor: color.surface }]}><Icon name={rest ? 'moon' : 'target'} size={34} color="accent" /></View>
+        )}
+      </View>
+      {focus.season ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${focus.name}: ${copy.groups.strongSoFar(focus.strongWeeks, focus.season.target_strong_weeks)}`} onPress={() => router.push({ pathname: '/group/[id]', params: { id: focus.id } })} style={[styles.weaveBox, { backgroundColor: color.surface }]}>
+          <View style={{ flex: 1 }}>
+            <Text variant="footnote" style={{ fontWeight: '700' }} numberOfLines={1}>{focus.name}</Text>
+            <Text variant="caption" color="textSecondary">{copy.groups.strongSoFar(focus.strongWeeks, focus.season.target_strong_weeks)}</Text>
+          </View>
+          <Icon name="chevron-right" size="md" color="textTertiary" />
+        </Pressable>
+      ) : null}
+      {noGoal ? (
+        <Button label={t.commit} icon="target" onPress={() => router.push({ pathname: '/group/[id]/commitment', params: { id: focus.id } })} />
+      ) : (
+        <Button label={t.checkIn} icon="plus" variant={done ? 'secondary' : 'primary'} onPress={() => router.push('/check-in')} />
+      )}
+    </Card>
+  );
+}
+
+function NoSeasonCard({ group }: { group: GroupSummary }) {
+  const admin = group.role !== 'member';
+  return (
+    <Card>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${group.name}, ${copy.groups.noSeason}`} onPress={() => router.push({ pathname: '/group/[id]', params: { id: group.id } })} style={styles.heroRow}>
+        <View style={{ flex: 1 }}>
+          <Text variant="headline">{group.name}</Text>
+          <Text variant="footnote" color="textSecondary">{`${t.members(group.member_count)} · ${copy.groups.noSeason}`}</Text>
+        </View>
+        <AvatarStack people={group.members.map((m) => ({ name: m.display_name, colorIndex: m.color_index }))} size={30} />
+      </Pressable>
+      {admin ? <Button label={t.startSeason} size="sm" variant="secondary" icon="play" onPress={() => router.push({ pathname: '/group/[id]/season-new', params: { id: group.id } })} /> : null}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  heroRow: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
+  restIcon: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center' },
+  weaveBox: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], borderRadius: 14 },
+});

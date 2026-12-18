@@ -28,7 +28,24 @@
       "expo-router",
       "expo-status-bar",
       "expo-sqlite",
-      "expo-localization"
+      "expo-localization",
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Talkoot uses the camera so you can add a photo to a check-in. Photos are only shared with your groups.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Talkoot lets you choose a photo for a check-in. Photos are only shared with your groups.",
+          "cameraPermission": "Talkoot uses the camera so you can add a photo to a check-in. Photos are only shared with your groups.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "talkoot",
     "experiments": {

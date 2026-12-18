@@ -1,0 +1,160 @@
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Text } from '@/components/Text';
+import { Button } from '@/components/Button';
+import { Icon, type IconName } from '@/components/Icon';
+import { Card } from '@/components/Card';
+import { Dots } from '@/components/GroupParts';
+import { Loading } from '@/components/Feedback';
+import { useApi } from '@/lib/auth';
+import { useQuery, invalidate } from '@/data/query';
+import { closeModal, leaveModalsTo } from '@/lib/nav';
+import { draft } from '@/lib/checkInDraft';
+import { useReducedMotion } from '@/lib/motion';
+import { sessionsToGo } from '@/data/season';
+import type { GroupSummary } from '@/data/types';
+import { copy } from '@/copy/en';
+import { layout, radius, space, useTheme } from '@/theme';
+
+const t = copy.done;
+
+type Moment = 'full' | 'strong' | 'partDone' | 'comeback' | 'counted' | 'logged';
+
+/**
+ * After a check-in (after Duolingo's lesson-complete screen, but calmer): one big badge, one sentence, what it
+ * meant for each group. Bigger moments (strong week, complete band) get a short burst of threads; routine
+ * check-ins don't. Reduced motion swaps movement for a fade.
+ */
+export default function CheckInDone() {
+  const api = useApi();
+  const insets = useSafeAreaInsets();
+  const { color } = useTheme();
+  const [{ outcome, before }] = useState(() => draft.get());
+  const after = useQuery(() => api.listGroups(), [api]);
+
+  useEffect(() => { invalidate(); }, []);
+
+  if (!outcome) {
+    return <View style={[styles.root, { backgroundColor: color.bg, paddingTop: insets.top }]}><Button label={t.close} onPress={closeModal} /></View>;
+  }
+  if (after.loading) return <View style={[styles.root, { backgroundColor: color.bg }]}><Loading /></View>;
+
+  const counted = outcome.results.filter((r) => r.result === 'counted');
+  const find = (list: GroupSummary[] | null | undefined, gid: string) => list?.find((g) => g.id === gid);
+  let moment: Moment = outcome.comeback ? 'comeback' : counted.length ? 'counted' : 'logged';
+  for (const r of counted) {
+    const b = find(before, r.group_id); const a = find(after.data, r.group_id);
+    if (!a) continue;
+    if (a.thisWeek?.full_week && !b?.thisWeek?.full_week) { moment = 'full'; break; }
+    if (a.thisWeek?.strong && !b?.thisWeek?.strong) moment = 'strong';
+    else if (moment !== 'strong' && a.myWeek?.met && !b?.myWeek?.met && !outcome.comeback) moment = 'partDone';
+  }
+  const big = moment === 'full' || moment === 'strong';
+  const meta: Record<Moment, { icon: IconName; title: string; body: string }> = {
+    full: { icon: 'award', title: t.fullNow, body: t.fullNowBody },
+    strong: { icon: 'star', title: t.strongNow, body: t.strongNowBody },
+    partDone: { icon: 'check', title: t.partDone, body: t.partDoneBody },
+    comeback: { icon: 'sunrise', title: t.comeback, body: t.comebackBody },
+    counted: { icon: 'check', title: t.counted, body: counted[0] ? t.countedFor(counted[0].group_name, counted[0].week) : '' },
+    logged: { icon: 'bookmark', title: t.logged, body: outcome.results.length === 0 ? t.noSeason : t.loggedBody },
+  };
+  const m = meta[moment];
+  const bg = big || moment === 'partDone' ? color.celebrateSubtle : moment === 'comeback' ? color.accentSubtle : color.bg;
+  const noGoal = outcome.results.some((r) => r.result === 'no_commitment');
+
+  return (
+    <View style={[styles.root, { backgroundColor: bg, paddingTop: insets.top + space[6], paddingBottom: insets.bottom + space[4] }]}>
+      <View style={styles.content}>
+        <Badge icon={m.icon} big={big} tone={big || moment === 'partDone' ? 'celebrate' : 'accent'} />
+        <View style={{ gap: space[2], alignItems: 'center' }} accessibilityLiveRegion="assertive">
+          <Text variant="hero" align="center">{m.title}</Text>
+          {m.body ? <Text color="textSecondary" align="center">{m.body}</Text> : null}
+          {outcome.duplicate ? <Text variant="footnote" color="textSecondary" align="center">{t.duplicate}</Text> : null}
+          {outcome.photoFailed ? <Text variant="footnote" color="textSecondary" align="center">{t.photoFailed}</Text> : null}
+        </View>
+
+        <View style={{ alignSelf: 'stretch', gap: space[2] }}>
+          {outcome.results.map((r) => {
+            const a = find(after.data, r.group_id);
+            const mw = a?.myWeek;
+            const ok = r.result === 'counted';
+            return (
+              <Card key={r.season_id} style={{ gap: space[2] }}>
+                <View style={styles.row}>
+                  <View style={[styles.dot, { backgroundColor: ok ? color.success : color.surfaceMuted }]}>
+                    <Icon name={ok ? 'check' : 'minus'} size={16} color={ok ? color.surface : 'textSecondary'} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text variant="headline" numberOfLines={1}>{r.group_name}</Text>
+                    <Text variant="footnote" color="textSecondary">{ok ? `${copy.week.title(r.week)} · ${copy.feed.counted}` : t.reasons[r.result]}</Text>
+                  </View>
+                  {ok && mw?.commitment ? <Dots done={mw.counted} total={mw.commitment} /> : null}
+                </View>
+                {ok && mw && !mw.met && mw.commitment ? <Text variant="footnote" color="textSecondary">{t.toGo(sessionsToGo(mw))}</Text> : null}
+              </Card>
+            );
+          })}
+        </View>
+      </View>
+      <View style={styles.footer}>
+        {noGoal ? (
+          <Button label={t.setGoal} icon="target" variant="secondary" onPress={() => {
+            const gid = outcome.results.find((r) => r.result === 'no_commitment')!.group_id;
+            router.replace({ pathname: '/group/[id]/commitment', params: { id: gid } });
+          }} />
+        ) : null}
+        <Button label={t.close} variant={big || moment === 'partDone' ? 'celebrate' : 'primary'} onPress={() => { draft.reset(); closeModal(); }} />
+        <Button label={t.view} variant="quiet" onPress={() => { draft.reset(); leaveModalsTo({ pathname: '/activity/[id]', params: { id: outcome.activityId } }); }} />
+      </View>
+    </View>
+  );
+}
+
+function Badge({ icon, big, tone }: { icon: IconName; big: boolean; tone: 'celebrate' | 'accent' }) {
+  const { color, memberColors } = useTheme();
+  const reduced = useReducedMotion();
+  const [scale] = useState(() => new Animated.Value(0.4));
+  const [opacity] = useState(() => new Animated.Value(0));
+  const [burst] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const native = Platform.OS !== 'web';
+    Animated.parallel([
+      Animated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: native }),
+      reduced ? Animated.timing(scale, { toValue: 1, duration: 0, useNativeDriver: native }) : Animated.spring(scale, { toValue: 1, friction: 5, tension: 120, useNativeDriver: native }),
+      big && !reduced ? Animated.timing(burst, { toValue: 1, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: native }) : Animated.delay(0),
+    ]).start();
+  }, [big, reduced, scale, opacity, burst]);
+  const face = tone === 'celebrate' ? color.celebrate : color.accent;
+  const lip = tone === 'celebrate' ? color.celebrateShade : color.accentShade;
+  return (
+    <View style={styles.badgeWrap} aria-hidden>
+      {big && !reduced ? Array.from({ length: 12 }, (_, i) => {
+        const angle = (i / 12) * Math.PI * 2;
+        return (
+          <Animated.View key={i} style={[styles.thread, {
+            backgroundColor: memberColors[i % memberColors.length], transform: [
+              { translateX: burst.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(angle) * 120] }) },
+              { translateY: burst.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(angle) * 120] }) },
+              { rotate: `${(angle * 180) / Math.PI}deg` },
+            ], opacity: burst.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 0] }) }]} />
+        );
+      }) : null}
+      <Animated.View style={[styles.badge, { backgroundColor: face, borderBottomColor: lip, opacity, transform: [{ scale }] }]}>
+        <Icon name={icon} size={56} color={tone === 'celebrate' ? 'onCelebrate' : 'onAccent'} />
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, paddingHorizontal: layout.screenMargin, justifyContent: 'space-between' },
+  content: { alignItems: 'center', gap: space[6], width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
+  footer: { gap: space[2], width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
+  badgeWrap: { width: 160, height: 160, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: 128, height: 128, borderRadius: 64, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 8 },
+  thread: { position: 'absolute', width: 22, height: 7, borderRadius: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  dot: { width: 28, height: 28, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
+});

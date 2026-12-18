@@ -1,24 +1,35 @@
 import { Redirect, Stack } from 'expo-router';
+import { closeModal } from '@/lib/nav';
+import { IconButton } from '@/components/Button';
+import { copy } from '@/copy/en';
 import { useAuth } from '@/lib/auth';
-import { useTheme } from '@/theme';
+import { typeStyle, useTheme } from '@/theme';
 import ProfileSetup from '@/features/profile/ProfileSetup';
 
 export default function AppLayout() {
-  const { session, profile } = useAuth();
+  const { api, profile } = useAuth();
   const { color } = useTheme();
-  if (!session) return <Redirect href="/sign-in" />;
+  if (!api) return <Redirect href="/sign-in" />;
   if (!profile) return <ProfileSetup />;
+  const modal = { presentation: 'modal' as const, headerShown: true, title: '', headerLeft: () => <IconButton icon="x" label={copy.common.close} tone="filled" size={36} onPress={closeModal} /> };
   return (
     <Stack
       screenOptions={{
         headerShadowVisible: false, headerStyle: { backgroundColor: color.bg }, headerTintColor: color.accent,
-        headerTitleStyle: { color: color.text }, contentStyle: { backgroundColor: color.bg }, headerBackButtonDisplayMode: 'minimal',
+        headerTitleStyle: { ...typeStyle('headline'), color: color.text } as never, contentStyle: { backgroundColor: color.bg },
+        headerBackButtonDisplayMode: 'minimal', title: '',
       }}
     >
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="group/new" options={{ title: '', presentation: 'modal' }} />
-      <Stack.Screen name="join" options={{ title: '', presentation: 'modal' }} />
-      <Stack.Screen name="group/[id]" options={{ title: '' }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="check-in" options={{ ...modal, headerShown: false }} />
+      <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
+      <Stack.Screen name="check-in-done" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }} />
+      <Stack.Screen name="report" options={modal} />
+      <Stack.Screen name="join" options={modal} />
+      <Stack.Screen name="group/new" options={modal} />
+      <Stack.Screen name="group/[id]/season-new" options={modal} />
+      <Stack.Screen name="group/[id]/commitment" options={modal} />
+      <Stack.Screen name="group/[id]/invite" options={modal} />
     </Stack>
   );
 }

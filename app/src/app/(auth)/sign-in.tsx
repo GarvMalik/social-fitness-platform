@@ -4,16 +4,20 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { Button } from '@/components/Button';
-import { supabase } from '@/lib/supabase';
+import { Icon } from '@/components/Icon';
+import { LogoMark } from '@/components/Logo';
+import { supabase, isConfigured } from '@/lib/supabase';
+import { demoAvailable, useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
 import { isEmail } from '@/lib/validation';
 import { copy } from '@/copy/en';
-import { minTouchTarget, space, useTheme } from '@/theme';
+import { minTouchTarget, radius, space, useTheme } from '@/theme';
 
 const t = copy.signIn;
 
 export default function SignIn() {
   const { color } = useTheme();
+  const { enterDemo } = useAuth();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [over16, setOver16] = useState(false);
@@ -50,6 +54,7 @@ export default function SignIn() {
         <Button label={t.verify} onPress={verify} loading={busy} disabled={code.trim().length !== 6} />
         <Button label={t.changeEmail} variant="quiet" onPress={() => { setStep('email'); setCode(''); setError(null); }} />
       </>}>
+        <LogoMark size={44} />
         <Text variant="title1">{t.codeTitle}</Text>
         <Text color="textSecondary">{t.codeLead(email.trim())}</Text>
         <TextField
@@ -61,12 +66,35 @@ export default function SignIn() {
     );
   }
 
+  const demo = demoAvailable ? <Button label={t.demo} variant="quiet" icon="eye" onPress={enterDemo} accessibilityHint={t.demoHint} /> : null;
+
+  if (!isConfigured) {
+    return (
+      <Screen footer={demo}>
+        <LogoMark size={56} />
+        <Text variant="title1">{copy.setup.title}</Text>
+        <Text color="textSecondary">{copy.setup.body}</Text>
+      </Screen>
+    );
+  }
+
   return (
-    <Screen footer={<Button label={t.send} onPress={sendCode} loading={busy} />}>
-      <View style={{ gap: space[2] }}>
-        <Text variant="caption" color="accent">{copy.appName.toUpperCase()}</Text>
-        <Text variant="title1">{t.title}</Text>
+    <Screen footer={<><Button label={t.send} onPress={sendCode} loading={busy} />{demo}</>}>
+      <View style={{ gap: space[4] }}>
+        <View style={styles.brand}>
+          <LogoMark size={44} />
+          <Text variant="title2">{copy.appName}</Text>
+        </View>
+        <Text variant="hero">{t.title}</Text>
         <Text color="textSecondary">{t.lead}</Text>
+      </View>
+      <View style={[styles.points, { backgroundColor: color.surface, borderColor: color.divider }]}>
+        {t.points.map((p) => (
+          <View key={p.text} style={styles.point}>
+            <View style={[styles.pointIcon, { backgroundColor: color.accentSubtle }]}><Icon name={p.icon} size="md" color="accent" /></View>
+            <Text variant="callout" style={{ flex: 1 }}>{p.text}</Text>
+          </View>
+        ))}
       </View>
       <TextField
         label={t.email} value={email} onChangeText={setEmail} helper={t.emailHelper}
@@ -89,4 +117,10 @@ export default function SignIn() {
   );
 }
 
-const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center', gap: space[3] } });
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  points: { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, padding: space[4], gap: space[3] },
+  point: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  pointIcon: { width: 36, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+});

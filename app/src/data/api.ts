@@ -1,0 +1,68 @@
+import type {
+  CheckInInput, CheckInOutcome, Comment, FeedItem, GroupDetail, GroupSummary, Invite, Profile, ReactionKind, ReportReason,
+  Role, StartSeasonInput,
+} from './types';
+
+export type FeedFilter = { groupId?: string; userId?: string; limit?: number };
+
+export type MyStats = { checkInsThisMonth: number; checkInsTotal: number; weeksMet: number; groups: number; firstCheckIn: string | null };
+
+/**
+ * Everything the screens can ask of the backend. Two implementations: live (Supabase, RLS reads + RPC writes)
+ * and demo (in memory, sample data) so the whole app can be explored without an account.
+ */
+export interface Api {
+  readonly mode: 'live' | 'demo';
+  readonly userId: string;
+
+  me(): Promise<Profile | null>;
+  updateProfile(name: string, colorIndex: number): Promise<void>;
+  myStats(): Promise<MyStats>;
+
+  listGroups(): Promise<GroupSummary[]>;
+  getGroup(id: string): Promise<GroupDetail>;
+  createGroup(name: string, colorIndex: number): Promise<string>;
+  updateGroup(id: string, name: string, colorIndex: number): Promise<void>;
+  leaveGroup(id: string): Promise<void>;
+
+  previewInvite(code: string): Promise<{ group_name: string; member_count: number } | null>;
+  joinGroup(code: string): Promise<string>;
+  createInvite(groupId: string): Promise<Invite>;
+  listInvites(groupId: string): Promise<Invite[]>;
+  revokeInvite(code: string): Promise<void>;
+
+  setRole(groupId: string, userId: string, role: Exclude<Role, 'owner'>): Promise<void>;
+  removeMember(groupId: string, userId: string): Promise<void>;
+  transferOwnership(groupId: string, userId: string): Promise<void>;
+
+  startSeason(input: StartSeasonInput): Promise<string>;
+  endSeason(seasonId: string): Promise<void>;
+  setCommitment(seasonId: string, sessions: number): Promise<number>;
+  setRestWeek(seasonId: string, week: number, rest: boolean): Promise<void>;
+
+  feed(filter?: FeedFilter): Promise<FeedItem[]>;
+  getActivity(id: string): Promise<{ item: FeedItem; comments: Comment[] } | null>;
+  logActivity(input: CheckInInput): Promise<CheckInOutcome>;
+  deleteActivity(id: string): Promise<void>;
+  toggleReaction(activityId: string, kind: ReactionKind): Promise<boolean>;
+  addComment(activityId: string, body: string): Promise<void>;
+  deleteComment(commentId: string): Promise<void>;
+  report(type: 'activity' | 'comment' | 'member', targetId: string, reason: ReportReason, details: string, groupId?: string): Promise<void>;
+
+  exportData(): Promise<Record<string, unknown>>;
+  requestDeletion(): Promise<void>;
+  deletionRequested(): Promise<boolean>;
+}
+
+/** Days since the previous check-in that make the next one a "welcome back" (MVP M9). */
+export const COMEBACK_DAYS = 14;
+/** How far back we look for an earlier session when deciding a comeback (a first-ever check-in is not one). */
+export const COMEBACK_LOOKBACK_DAYS = 60;
+
+/** True when `at` follows a gap of COMEBACK_DAYS+ after an earlier session within the lookback window. */
+export function isComeback(at: string, earlier: string[]): boolean {
+  const t = Date.parse(at);
+  const prev = earlier.map(Date.parse).filter((x) => x < t && t - x <= COMEBACK_LOOKBACK_DAYS * 86_400_000);
+  if (prev.length === 0) return false;
+  return t - Math.max(...prev) > COMEBACK_DAYS * 86_400_000;
+}

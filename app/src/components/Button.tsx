@@ -1,22 +1,39 @@
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { minTouchTarget, radius, space, typeStyle, useTheme } from '@/theme';
+import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { minTouchTarget, radius, space, useTheme, type ColorToken } from '@/theme';
 import { Text } from './Text';
+import { Icon, type IconName } from './Icon';
+import { tap } from '@/lib/haptics';
+
+type Variant = 'primary' | 'celebrate' | 'secondary' | 'quiet' | 'danger';
 
 type Props = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'quiet';
+  variant?: Variant;
+  icon?: IconName;
+  size?: 'md' | 'sm';
   loading?: boolean;
   disabled?: boolean;
   accessibilityHint?: string;
+  style?: StyleProp<ViewStyle>;
 };
 
-/** Buttons: primary (one per screen), secondary (outlined), quiet (text only). */
-export function Button({ label, onPress, variant = 'primary', loading, disabled, accessibilityHint }: Props) {
+const LIP = 4;
+
+/**
+ * Tactile buttons. Primary and celebrate have a darker "lip" under them that compresses when pressed
+ * (a physical, game-like press, after Duolingo), secondary is outlined with a softer lip, quiet is text only.
+ */
+export function Button({ label, onPress, variant = 'primary', icon, size = 'md', loading, disabled, accessibilityHint, style }: Props) {
   const { color } = useTheme();
   const inactive = disabled || loading;
-  const bg = variant === 'primary' ? color.accent : 'transparent';
-  const fg = variant === 'primary' ? 'onAccent' : 'accent';
+  const solid = variant === 'primary' || variant === 'celebrate';
+  const face = variant === 'primary' ? color.accent : variant === 'celebrate' ? color.celebrate : variant === 'secondary' ? color.surface : 'transparent';
+  const lip = variant === 'primary' ? color.accentShade : variant === 'celebrate' ? color.celebrateShade : variant === 'secondary' ? color.borderStrong : 'transparent';
+  const fg: ColorToken = variant === 'primary' ? 'onAccent' : variant === 'celebrate' ? 'onCelebrate' : variant === 'danger' ? 'error' : 'accent';
+  const height = size === 'sm' ? 40 : Math.max(minTouchTarget, 52);
+  const hasLip = solid || variant === 'secondary';
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -24,23 +41,59 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled,
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       disabled={inactive}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.base,
-        { backgroundColor: bg, minHeight: Math.max(minTouchTarget, 48) },
-        variant === 'secondary' && { borderWidth: 1.5, borderColor: color.borderStrong },
-        pressed && { opacity: 0.75 },
-        inactive && !loading && { opacity: 0.45 },
-      ]}
+      onPress={() => { tap(); onPress(); }}
+      hitSlop={size === 'sm' ? 4 : 0}
+      style={[{ minHeight: height + (hasLip ? LIP : 0) }, style]}
     >
-      <View style={styles.row}>
-        {loading ? <ActivityIndicator color={color[fg]} /> : <Text variant="headline" color={fg} style={typeStyle('headline')}>{label}</Text>}
-      </View>
+      {({ pressed }) => (
+        <View
+          style={[
+            styles.face,
+            {
+              backgroundColor: face,
+              minHeight: height,
+              borderRadius: size === 'sm' ? radius.md : radius.lg,
+              paddingHorizontal: size === 'sm' ? space[3] : space[5],
+              marginTop: hasLip && pressed ? LIP - 1 : 0,
+              borderBottomWidth: hasLip ? (pressed ? 1 : LIP) : 0,
+              borderBottomColor: lip,
+            },
+            variant === 'secondary' && { borderWidth: 2, borderColor: color.borderStrong, borderBottomWidth: pressed ? 2 : LIP },
+            !hasLip && pressed && { backgroundColor: color.surfaceMuted },
+            inactive && !loading && { opacity: 0.45 },
+          ]}
+        >
+          {loading ? (
+            <ActivityIndicator color={color[fg] as string} />
+          ) : (
+            <>
+              {icon ? <Icon name={icon} size={size === 'sm' ? 'sm' : 'md'} color={fg} /> : null}
+              <Text variant={size === 'sm' ? 'callout' : 'headline'} color={fg} style={styles.label} numberOfLines={2}>{label}</Text>
+            </>
+          )}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+/** Round icon-only button. `label` is required: it is the accessible name. */
+export function IconButton({ icon, label, onPress, tone = 'plain', size = 44 }: { icon: IconName; label: string; onPress: () => void; tone?: 'plain' | 'filled' | 'onPhoto'; size?: number }) {
+  const { color } = useTheme();
+  const bg = tone === 'filled' ? color.surfaceMuted : tone === 'onPhoto' ? 'rgba(0,0,0,0.45)' : 'transparent';
+  const fg = tone === 'onPhoto' ? '#FFFFFF' : 'text';
+  return (
+    <Pressable
+      accessibilityRole="button" accessibilityLabel={label} onPress={() => { tap(); onPress(); }} hitSlop={6}
+      style={({ pressed }) => [styles.iconBtn, { width: Math.max(size, minTouchTarget), height: Math.max(size, minTouchTarget), backgroundColor: bg }, pressed && { opacity: 0.6 }]}
+    >
+      <Icon name={icon} size={22} color={fg} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.md, paddingHorizontal: space[5], justifyContent: 'center' },
-  row: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space[2] },
+  face: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[2] },
+  label: { fontWeight: '700', textAlign: 'center' },
+  iconBtn: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
 });
