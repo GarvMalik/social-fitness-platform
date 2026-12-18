@@ -45,7 +45,7 @@ export default function Home() {
   const list = groups.data ?? [];
   const withSeason = list.filter((g) => g.season && g.currentWeek !== null && g.currentWeek >= 1 && g.currentWeek <= g.season.weeks);
   // Your part this week: the group where you have the most left to do (a check-in counts for all of them).
-  const focus = [...withSeason].sort((a, b) => sessionsToGo(b.myWeek) - sessionsToGo(a.myWeek))[0];
+  const focus = [...withSeason].sort((a, b) => sessionsToGo(b.myWeek, b.season!.goal_mode) - sessionsToGo(a.myWeek, a.season!.goal_mode))[0];
 
   return (
     <Screen edges={['top']} onRefresh={() => { invalidate(); }} refreshing={groups.refreshing}>
@@ -104,9 +104,11 @@ function Hero({ focus }: { focus: GroupSummary | undefined }) {
     );
   }
   const mw = focus.myWeek;
-  const toGo = sessionsToGo(mw);
+  const mode = focus.season?.goal_mode ?? 'commitment';
+  const goal = mw ? mw.commitment ?? (mode === 'commitment' ? null : 1) : null;
+  const toGo = sessionsToGo(mw, mode);
   const rest = !!mw?.paused;
-  const noGoal = !mw || mw.commitment === null;
+  const noGoal = !mw || goal === null;
   const done = !noGoal && !rest && mw!.met;
   const sentence = rest ? t.restHero : noGoal ? t.noCommitHero : done ? t.doneHero : t.togoHero(toGo);
   return (
@@ -117,11 +119,11 @@ function Hero({ focus }: { focus: GroupSummary | undefined }) {
           <Text variant="hero" accessibilityRole="header">{sentence}</Text>
         </View>
         {!noGoal && !rest ? (
-          <ProgressRing value={mw!.counted} max={mw!.commitment!} size={92} stroke={11} tone={done ? 'celebrate' : 'accent'}>
+          <ProgressRing value={mw!.counted} max={goal!} size={92} stroke={11} tone={done ? 'celebrate' : 'accent'}>
             {done ? <Icon name="check" size={34} color="text" /> : (
               <View style={{ alignItems: 'center' }}>
                 <Text variant="stat" style={{ lineHeight: 30 }}>{mw!.counted}</Text>
-                <Text variant="caption" color="textSecondary">{`of ${mw!.commitment}`}</Text>
+                <Text variant="caption" color="textSecondary">{`of ${goal}`}</Text>
               </View>
             )}
           </ProgressRing>

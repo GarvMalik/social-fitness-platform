@@ -78,7 +78,7 @@ test('check-ins: counted, idempotent, capped per day, and validated', async () =
 });
 
 test('week status: strong at threshold, paused members excluded, deletion reverses', async () => {
-  const week1 = async () => (await rpc(ana, 'select * from public.season_week_status($1) where week = 1', [seasonId]))[0];
+  const week1 = async () => (await rpc(ana, 'select week, expected, met, paused, strong, full_week from public.season_week_status($1) where week = 1', [seasonId]))[0];
   // Ben met (1/1). Ana and Cai have not: 1 of 3 met -> not strong.
   assert.deepEqual({ ...(await week1()) }, { week: 1, expected: 3, met: 1, paused: 0, strong: false, full_week: false });
   const anaCheckIn = await checkIn(ana, { type: 'run' });

@@ -9,6 +9,7 @@ import { Button, IconButton } from '@/components/Button';
 import { ActivityIcon } from '@/components/Icon';
 import { Section } from '@/components/Section';
 import { ActionSheet, type SheetAction } from '@/components/Sheet';
+import { BodyMap } from '@/components/BodyMap';
 import { ErrorState, InlineError, Loading, confirm } from '@/components/Feedback';
 import { EmptyState } from '@/components/EmptyState';
 import { ReactionBar, Tag, WhoReacted, activityLine } from '@/components/FeedCard';
@@ -90,6 +91,13 @@ export default function ActivityDetail() {
         </View>
       </View>
       {item.note ? <Text variant="body">{item.note}</Text> : null}
+      {item.muscles.length > 0 ? (
+        <Section eyebrow={copy.game.body.pick}>
+          <View style={[styles.summary, { backgroundColor: color.surface, borderColor: color.divider, justifyContent: 'center' }]}>
+            <BodyMap selected={item.muscles} size={130} />
+          </View>
+        </Section>
+      ) : null}
       <View style={{ gap: space[2] }}>
         {item.comeback ? <Tag icon="sunrise" label={copy.feed.comeback} tone="celebrate" /> : null}
         {item.visibility === 'private' ? <Tag icon="lock" label={copy.feed.private} /> : null}

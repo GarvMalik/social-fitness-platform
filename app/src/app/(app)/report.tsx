@@ -11,6 +11,7 @@ import { InlineError, useToast } from '@/components/Feedback';
 import { useApi } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
 import type { ReportReason } from '@/data/types';
+import type { ReportTarget } from '@/data/api';
 import { copy } from '@/copy/en';
 import { space } from '@/theme';
 
@@ -18,7 +19,7 @@ const t = copy.report;
 
 /** Report content or a member (DSA notice-and-action). Goes to the team, never to the person reported. */
 export default function Report() {
-  const { type, target, group } = useLocalSearchParams<{ type: 'activity' | 'comment' | 'member'; target: string; group?: string }>();
+  const { type, target, group } = useLocalSearchParams<{ type: ReportTarget; target: string; group?: string }>();
   const api = useApi();
   const toast = useToast();
   const [reason, setReason] = useState<ReportReason | null>(null);

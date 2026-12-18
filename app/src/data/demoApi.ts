@@ -1,11 +1,13 @@
 // In-memory backend with sample data, so the whole app can be explored without an account.
-// It follows the same counting rules as public.log_activity / season_member_weeks in the database.
+// It follows the same rules as the database: public.log_activity, season_member_weeks, season_week_status,
+// private.activity_points and private.can_see_activity. Change both together.
 import type { Api, FeedFilter } from './api';
 import { isComeback } from './api';
 import { addDays, currentWeek, localDate, mondayOf, seasonWeek } from './season';
+import { badges, cleanMuscles, defaultMuscles, muscleHeat, pointsFor, suggestedWeeklyPoints, type GoalMode, type GroupFocus, type Muscle } from './game';
 import type {
-  ActivityType, CheckInOutcome, Comment, FeedItem, GroupDetail, GroupSummary, Invite, Member, MemberWeek, PhotoSource,
-  ReactionKind, Role, Season, SeasonResult, Visibility, WeekStatus,
+  ActivityType, CheckInOutcome, Comment, FeedItem, GroupDetail, GroupInfo, GroupSummary, GroupVisibility, Invite, Member,
+  MemberWeek, Message, PhotoSource, PublicGroup, ReactionKind, Role, Season, SeasonResult, Visibility, WeekStatus,
 } from './types';
 
 const PHOTOS = {
@@ -21,13 +23,51 @@ const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Helsinki'
 type Activity = {
   id: string; user_id: string; client_key: string; activity_type: ActivityType; started_at: string; duration_min: number | null;
   note: string | null; visibility: Visibility; created_at: string; deleted: boolean; photo: PhotoSource | null;
+  muscles: Muscle[]; points: number; share_public: boolean;
 };
-type GroupRow = { id: string; name: string; color_index: number; members: { user_id: string; role: Role }[] };
+// joined_at: the database writes the season ledger when a check-in is logged, so check-ins from before joining never count.
+type GroupRow = GroupInfo & { members: { user_id: string; role: Role; joined_at?: string }[]; removed: string[]; bonusPoints: number };
+type MessageRow = { id: string; group_id: string; user_id: string; body: string; created_at: string; deleted: boolean };
 
 let seq = 0;
 const uid = (p: string) => `${p}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 const wait = <T>(v: T, ms = 120) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 const fail = (code: string) => Promise.reject(new Error(code));
+
+// Gym splits used by the sample people, so the body maps have something to show.
+const SPLITS: Muscle[][] = [['arms', 'chest', 'shoulders'], ['back', 'arms'], ['core', 'glutes', 'legs'], ['back', 'chest', 'core'], ['legs', 'glutes']];
+const NAME_POOL = ['Ville', 'Kaisa', 'Jere', 'Ella', 'Timo', 'Satu', 'Onni', 'Iida', 'Juho', 'Linnea', 'Eetu', 'Aada', 'Niko', 'Venla', 'Matias', 'Siiri', 'Lauri', 'Helmi', 'Pekka', 'Oona'];
+
+type GroupTemplate = {
+  id: string; name: string; color: number; focus: GroupFocus; visibility: GroupVisibility; description: string | null;
+  size: number; season: { name: string; goal: GoalMode; bodyTarget?: number } | null; messages: string[];
+};
+
+/** Groups that exist "out there" in demo mode: the SAUNA234 invite and the public groups in Discover. */
+const TEMPLATES: GroupTemplate[] = [
+  { id: 'g-sauna', name: 'Sauna Sundays', color: 2, focus: 'mixed', visibility: 'private', description: null, size: 5,
+    season: { name: 'Full body December', goal: 'body', bodyTarget: 6 }, messages: ['Sauna after the Sunday session?', 'Always.'] },
+  { id: 'pub-lifters', name: 'Helsinki morning lifters', color: 0, focus: 'gym', visibility: 'public', size: 9,
+    description: 'Before-work strength sessions, all levels. We share splits and cheer each other on.',
+    season: { name: 'Full body winter', goal: 'body', bodyTarget: 7 }, messages: ['Welcome to everyone new this week!', 'Who has legs left for Friday?'] },
+  { id: 'pub-run', name: 'Kallio run club', color: 5, focus: 'running', visibility: 'public', size: 11,
+    description: 'Easy social runs, 5–10 km. Walk breaks welcome. Thursdays from Karhupuisto.',
+    season: { name: 'Winter kilometres', goal: 'points' }, messages: ['Thursday 18:00 from the park as usual.', 'Headlamps on, it is dark!'] },
+  { id: 'pub-yoga', name: 'Beginner yoga together', color: 3, focus: 'yoga', visibility: 'public', size: 6,
+    description: 'Gentle sessions at home or in a studio. No experience needed.',
+    season: { name: 'Calm December', goal: 'commitment' }, messages: ['Any favourite videos for 20-minute sessions?'] },
+  { id: 'pub-climb', name: 'Bouldering buddies', color: 6, focus: 'outdoors', visibility: 'public', size: 7,
+    description: 'Indoor bouldering in Helsinki and Espoo. Find partners for sessions.', season: null, messages: ['Anyone going to Kalasatama on Saturday?'] },
+  { id: 'pub-steps', name: 'Lunchtime steps', color: 4, focus: 'walking', visibility: 'public', size: 8,
+    description: 'A walk at lunch, every workday you can. Office workers welcome.',
+    season: { name: 'Steps before spring', goal: 'points' }, messages: ['Sun is out at 12, go go go'] },
+];
+
+const FOCUS_TYPES: Record<GroupFocus, ActivityType[]> = {
+  mixed: ['gym', 'run', 'walk', 'swim'], gym: ['gym', 'gym', 'gym', 'run'], running: ['run', 'run', 'run', 'walk'],
+  cycling: ['cycle', 'cycle', 'run'], walking: ['walk', 'walk', 'walk', 'run'], yoga: ['yoga', 'yoga', 'walk'],
+  outdoors: ['climb', 'climb', 'walk'], sport: ['sport', 'sport', 'run'],
+};
 
 export function createDemoApi(): Api {
   const today = localDate(TZ);
@@ -46,10 +86,10 @@ export function createDemoApi(): Api {
   };
 
   const groups: GroupRow[] = [
-    { id: 'g-gym', name: 'Thursday gym crew', color_index: 0, members: [
+    { id: 'g-gym', name: 'Thursday gym crew', color_index: 0, visibility: 'private', focus: 'gym', description: 'Friends from the climbing wall who moved to lifting.', removed: [], bonusPoints: 640, members: [
       { user_id: 'aino', role: 'owner' }, { user_id: ME, role: 'admin' }, { user_id: 'mikko', role: 'member' }, { user_id: 'sanna', role: 'member' }, { user_id: 'leo', role: 'member' },
     ] },
-    { id: 'g-walk', name: 'Lunch walkers', color_index: 4, members: [
+    { id: 'g-walk', name: 'Lunch walkers', color_index: 4, visibility: 'private', focus: 'walking', description: null, removed: [], bonusPoints: 0, members: [
       { user_id: ME, role: 'owner' }, { user_id: 'aino', role: 'member' }, { user_id: 'emil', role: 'member' }, { user_id: 'noora', role: 'member' },
     ] },
   ];
@@ -57,6 +97,7 @@ export function createDemoApi(): Api {
   const seasons: Season[] = [{
     id: 's-winter', group_id: 'g-gym', name: 'Winter season', timezone: TZ, starts_on: seasonStart, weeks: 6, min_minutes: 20,
     threshold_pct: 75, target_strong_weeks: 4, mode: 'together', max_rest_weeks: 2, status: 'active',
+    goal_mode: 'points', weekly_points: 100, body_target: null,
   }];
   const pastSeasons = [{ id: 's-autumn', group_id: 'g-gym', name: 'Autumn season', weeks: 6, starts_on: addDays(seasonStart, -56) }];
 
@@ -68,6 +109,20 @@ export function createDemoApi(): Api {
     { season_id: 's-winter', user_id: 'leo', effective_week: 1, sessions: 2 },
   ];
   const restWeeks: { season_id: string; user_id: string; week: number }[] = [{ season_id: 's-winter', user_id: 'leo', week: 2 }];
+
+  const activities: Activity[] = [];
+  const at = (date: string, hour: number) => new Date(`${date}T${String(hour).padStart(2, '0')}:00:00`).toISOString();
+  let split = 0;
+  function addActivity(user: string, type: ActivityType, startedAt: string, minutes: number | null, extra: Partial<Activity> = {}) {
+    const muscles = extra.muscles ?? (type === 'gym' ? SPLITS[split++ % SPLITS.length]! : defaultMuscles(type));
+    const a: Activity = {
+      id: uid('a'), user_id: user, client_key: uid('k'), activity_type: type, started_at: startedAt, duration_min: minutes, note: null,
+      visibility: 'group', created_at: startedAt, deleted: false, photo: null, share_public: false, ...extra,
+      muscles, points: pointsFor(minutes, muscles).total,
+    };
+    activities.push(a);
+    return a;
+  }
 
   // [user, week (1-3), day (0 = Mon), hour, type, minutes, note, photo]
   type Seed = [string, number, number, number, ActivityType, number, (string | undefined)?, (keyof typeof PHOTOS)?];
@@ -87,20 +142,19 @@ export function createDemoApi(): Api {
     ['sanna', 3, 0, 18, 'gym', 60, undefined, 'gym'], ['sanna', 3, 2, 7, 'yoga', 30],
     ['leo', 3, 1, 19, 'climb', 80, 'Back after the rest week. Fingers remember nothing.'], ['leo', 3, 3, 12, 'run', 30],
   ];
-  const activities: Activity[] = [];
-  const at = (date: string, hour: number) => new Date(`${date}T${String(hour).padStart(2, '0')}:00:00`).toISOString();
   for (const [user, week, day, hour, type, min, note, photo] of seeds) {
     if (week === 3 && day > todayDow) continue;
     if (week === 3 && day === todayDow && user === ME) continue; // leave today's check-in to the person exploring
     const date = addDays(seasonStart, (week - 1) * 7 + day);
     const started = at(date, Math.min(hour, week === 3 && day === todayDow ? Math.max(6, new Date().getHours() - 1) : hour));
-    activities.push({ id: uid('a'), user_id: user, client_key: uid('k'), activity_type: type, started_at: started, duration_min: min, note: note ?? null, visibility: 'group', created_at: started, deleted: false, photo: photo ? PHOTOS[photo] : null });
+    const muscles = note === 'Leg day. Stairs are hard now.' ? (['core', 'glutes', 'legs'] as Muscle[]) : undefined;
+    addActivity(user, type, started, min, { note: note ?? null, photo: photo ? PHOTOS[photo] : null, ...(muscles ? { muscles } : {}) });
   }
   // Emil comes back after a long break (comeback welcome, M9).
-  activities.push({ id: uid('a'), user_id: 'emil', client_key: uid('k'), activity_type: 'walk', started_at: at(addDays(today, -30), 12), duration_min: 30, note: null, visibility: 'group', created_at: at(addDays(today, -30), 12), deleted: false, photo: null });
-  const emilBack = at(addDays(today, todayDow > 0 ? -1 : 0), 12);
-  activities.push({ id: uid('a'), user_id: 'emil', client_key: uid('k'), activity_type: 'walk', started_at: emilBack, duration_min: 40, note: 'Lunch walk, finally', visibility: 'group', created_at: emilBack, deleted: false, photo: null });
-  activities.sort((a, b) => b.started_at.localeCompare(a.started_at));
+  addActivity('emil', 'walk', at(addDays(today, -30), 12), 30);
+  addActivity('emil', 'walk', at(addDays(today, todayDow > 0 ? -1 : 0), 12), 40, { note: 'Lunch walk, finally' });
+  const sortActivities = () => activities.sort((a, b) => b.started_at.localeCompare(a.started_at));
+  sortActivities();
 
   const reactions: { activity_id: string; user_id: string; kind: ReactionKind }[] = [];
   const comments: { id: string; activity_id: string; user_id: string; body: string; created_at: string; deleted: boolean }[] = [];
@@ -117,47 +171,105 @@ export function createDemoApi(): Api {
   react((a) => a.user_id === 'leo' && a.activity_type === 'climb' && !!a.note, [[ME, 'clap'], ['aino', 'smile']]);
   comment((a) => a.user_id === 'leo' && a.activity_type === 'climb' && !!a.note, [[ME, 'Welcome back!']]);
   react((a) => a.note === 'New deadlift PR!', [['aino', 'strong'], ['mikko', 'strong'], ['sanna', 'clap'], ['leo', 'clap']]);
-  react((a) => a.note === 'Forest loop with the dog', [['aino', 'heart']]);
+  react((a) => a.note === 'Forest loop with the dog', [['aino', 'heart'], [ME, 'heart']]);
   react((a) => a.note === 'Lunch walk, finally', [[ME, 'clap'], ['noora', 'heart']]);
   comment((a) => a.note === 'Lunch walk, finally', [['noora', 'Same time tomorrow?']]);
+
+  const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+  const messages: MessageRow[] = [
+    { id: uid('m'), group_id: 'g-gym', user_id: 'aino', body: 'Thursday 18:00 as usual? I booked the squat rack.', created_at: ago(60 * 26), deleted: false },
+    { id: uid('m'), group_id: 'g-gym', user_id: 'mikko', body: 'In. Can someone spot me on bench?', created_at: ago(60 * 25), deleted: false },
+    { id: uid('m'), group_id: 'g-gym', user_id: 'sanna', body: 'Yes! Also yoga on Saturday at 10 if anyone wants to stretch after.', created_at: ago(60 * 5), deleted: false },
+    { id: uid('m'), group_id: 'g-gym', user_id: 'leo', body: 'Back from my rest week. Who is in for shoulders on Thursday?', created_at: ago(40), deleted: false },
+    { id: uid('m'), group_id: 'g-walk', user_id: 'noora', body: 'Lunch walk at 12:15 from the lobby?', created_at: ago(90), deleted: false },
+  ];
 
   const invites: (Invite & { group_id: string })[] = [];
   let deletionRequested = false;
 
+  // ---------------------------------------------------------------- groups that come from outside (invite, Discover)
+
+  let poolIndex = 0;
+  function spawn(t: GroupTemplate): GroupRow {
+    const existing = groups.find((g) => g.id === t.id);
+    if (existing) return existing;
+    const ids: string[] = [];
+    for (let i = 0; i < t.size; i++) {
+      const name = NAME_POOL[poolIndex % NAME_POOL.length]!;
+      const id = `p-${t.id}-${i}`;
+      people[id] = { display_name: poolIndex >= NAME_POOL.length ? `${name} ${String.fromCharCode(65 + Math.floor(poolIndex / NAME_POOL.length) - 1)}.` : name, color_index: (poolIndex + 1) % 8 };
+      poolIndex++;
+      ids.push(id);
+    }
+    const g: GroupRow = { id: t.id, name: t.name, color_index: t.color, visibility: t.visibility, focus: t.focus, description: t.description,
+      removed: [], bonusPoints: 120 * t.size, members: ids.map((u, i) => ({ user_id: u, role: (i === 0 ? 'owner' : 'member') as Role })) };
+    groups.push(g);
+    if (t.season) {
+      const start = addDays(monday, -7);
+      seasons.push({ id: `s-${t.id}`, group_id: t.id, name: t.season.name, timezone: TZ, starts_on: start, weeks: 4, min_minutes: 20,
+        threshold_pct: 75, target_strong_weeks: 3, mode: 'together', max_rest_weeks: 2, status: 'active', goal_mode: t.season.goal,
+        weekly_points: t.season.goal === 'points' ? suggestedWeeklyPoints(t.size + 1) : null, body_target: t.season.goal === 'body' ? t.season.bodyTarget ?? 7 : null });
+      if (t.season.goal === 'commitment') ids.forEach((u, i) => commitments.push({ season_id: `s-${t.id}`, user_id: u, effective_week: 1, sessions: 2 + (i % 2) }));
+      // A believable, deterministic spread of sessions over last week and this week so far.
+      const types = FOCUS_TYPES[t.focus];
+      ids.forEach((u, i) => {
+        for (let d = 0; d < 7 + todayDow; d++) {
+          if ((i * 7 + d * 3) % 5 > 1) continue;
+          const type = types[(i + d) % types.length]!;
+          addActivity(u, type, at(addDays(start, d), 7 + ((i + d) % 11)), 30 + ((i * 13 + d * 7) % 50), { share_public: t.visibility === 'public' && i % 3 !== 0 });
+        }
+      });
+      sortActivities();
+    }
+    t.messages.forEach((body, i) => messages.push({ id: uid('m'), group_id: t.id, user_id: ids[i % ids.length]!, body, created_at: ago(180 - i * 50), deleted: false }));
+    return g;
+  }
+  // Public groups exist from the start so Discover has something to show.
+  TEMPLATES.filter((t) => t.visibility === 'public').forEach(spawn);
+
   // ---------------------------------------------------------------- season engine (mirrors the SQL)
-  const isActiveMember = (gid: string, user: string) => groups.find((g) => g.id === gid)?.members.some((m) => m.user_id === user) ?? false;
+  const groupOf = (gid: string) => groups.find((g) => g.id === gid);
+  const isActiveMember = (gid: string, user: string) => groupOf(gid)?.members.some((m) => m.user_id === user) ?? false;
   const commitmentFor = (sid: string, user: string, week: number) =>
     commitments.filter((c) => c.season_id === sid && c.user_id === user && c.effective_week <= week).sort((a, b) => b.effective_week - a.effective_week)[0]?.sessions ?? null;
 
   function ledger(season: Season) {
-    const counted = new Map<string, number>(); // `${user}:${week}` -> count
     const countedIds = new Set<string>();
     const days = new Set<string>();
-    const g = groups.find((x) => x.id === season.group_id);
+    const byUserWeek = new Map<string, Activity[]>();
+    const g = groupOf(season.group_id);
     // First logged wins the day, as in the database (ledger rows are written in arrival order).
     for (const a of [...activities].sort((x, y) => x.created_at.localeCompare(y.created_at))) {
-      if (a.deleted || a.visibility !== 'group' || !g?.members.some((m) => m.user_id === a.user_id)) continue;
+      if (a.deleted || a.visibility !== 'group' || !g?.members.some((m) => m.user_id === a.user_id && (!m.joined_at || m.joined_at <= a.created_at))) continue;
       const local = localDate(season.timezone, new Date(a.started_at));
       const week = seasonWeek(season.starts_on, local);
       if (week < 1 || week > season.weeks) continue;
       if (a.duration_min !== null && a.duration_min < season.min_minutes) continue;
-      if (commitmentFor(season.id, a.user_id, week) === null) continue;
+      if (season.goal_mode === 'commitment' && commitmentFor(season.id, a.user_id, week) === null) continue;
       if (days.has(`${a.user_id}:${local}`)) continue;
       days.add(`${a.user_id}:${local}`);
       countedIds.add(a.id);
-      counted.set(`${a.user_id}:${week}`, (counted.get(`${a.user_id}:${week}`) ?? 0) + 1);
+      const k = `${a.user_id}:${week}`;
+      byUserWeek.set(k, [...(byUserWeek.get(k) ?? []), a]);
     }
-    return { counted, countedIds };
+    return { countedIds, byUserWeek };
   }
 
   function memberWeeks(season: Season): MemberWeek[] {
-    const { counted } = ledger(season);
-    const g = groups.find((x) => x.id === season.group_id)!;
+    const { byUserWeek } = ledger(season);
+    const g = groupOf(season.group_id)!;
     const out: MemberWeek[] = [];
     for (const m of g.members) for (let w = 1; w <= season.weeks; w++) {
-      const c = counted.get(`${m.user_id}:${w}`) ?? 0;
+      const list = byUserWeek.get(`${m.user_id}:${w}`) ?? [];
       const commitment = commitmentFor(season.id, m.user_id, w);
-      out.push({ user_id: m.user_id, week: w, counted: c, commitment, paused: restWeeks.some((r) => r.season_id === season.id && r.user_id === m.user_id && r.week === w), met: commitment !== null && c >= commitment });
+      const goal = season.goal_mode === 'commitment' ? commitment : commitment ?? 1;
+      out.push({
+        user_id: m.user_id, week: w, counted: list.length, commitment,
+        paused: restWeeks.some((r) => r.season_id === season.id && r.user_id === m.user_id && r.week === w),
+        met: goal !== null && list.length >= goal,
+        points: list.reduce((s, a) => s + a.points, 0),
+        muscles: cleanMuscles(list.flatMap((a) => a.muscles)),
+      });
     }
     return out;
   }
@@ -166,34 +278,45 @@ export function createDemoApi(): Api {
     return Array.from({ length: season.weeks }, (_, i) => {
       const w = i + 1;
       const rows = mws.filter((m) => m.week === w);
-      const expected = rows.filter((m) => !m.paused && m.commitment !== null).length;
+      const expected = rows.filter((m) => !m.paused && (season.goal_mode !== 'commitment' || m.commitment !== null)).length;
       const met = rows.filter((m) => !m.paused && m.met).length;
-      return { week: w, expected, met, paused: rows.filter((m) => m.paused).length, strong: expected > 0 && met * 100 >= season.threshold_pct * expected, full_week: expected > 0 && met === expected };
+      const points = rows.reduce((s, m) => s + m.points, 0);
+      const muscles = cleanMuscles(rows.flatMap((m) => m.muscles));
+      const strong = expected > 0 && (season.goal_mode === 'points' ? points >= (season.weekly_points ?? 0)
+        : season.goal_mode === 'body' ? muscles.length >= (season.body_target ?? 8)
+        : met * 100 >= season.threshold_pct * expected);
+      return { week: w, expected, met, paused: rows.filter((m) => m.paused).length, strong, full_week: strong && met === expected, points, muscles };
     });
   }
+
+  const totalPoints = (gid: string) => (groupOf(gid)?.bonusPoints ?? 0) + seasons.filter((s) => s.group_id === gid)
+    .reduce((sum, s) => sum + [...ledger(s).countedIds].reduce((x, id) => x + (activities.find((a) => a.id === id)?.points ?? 0), 0), 0);
 
   const toMembers = (g: GroupRow): Member[] => {
     const order = { owner: 0, admin: 1, member: 2 } as const;
     return g.members.map((m) => ({ user_id: m.user_id, role: m.role, display_name: people[m.user_id]?.display_name ?? '—', color_index: people[m.user_id]?.color_index ?? 0 }))
       .sort((a, b) => order[a.role] - order[b.role] || a.display_name.localeCompare(b.display_name));
   };
+  const info = (g: GroupRow): GroupInfo => ({ id: g.id, name: g.name, color_index: g.color_index, visibility: g.visibility, description: g.description, focus: g.focus });
   const activeSeason = (gid: string) => seasons.find((s) => s.group_id === gid && s.status === 'active') ?? null;
   const myGroup = (gid: string) => { const g = groups.find((x) => x.id === gid && x.members.some((m) => m.user_id === ME)); if (!g) throw new Error('not_allowed'); return g; };
   const myRole = (gid: string) => myGroup(gid).members.find((m) => m.user_id === ME)!.role;
-  const sharesGroup = (user: string) => user === ME || groups.some((g) => g.members.some((m) => m.user_id === ME) && g.members.some((m) => m.user_id === user));
-  const canSee = (a: Activity) => !a.deleted && (a.user_id === ME || (a.visibility === 'group' && sharesGroup(a.user_id)));
+  const myGroups = () => groups.filter((g) => g.members.some((m) => m.user_id === ME));
+  const sharesGroup = (user: string, privateOnly: boolean) => user === ME || myGroups().some((g) => (!privateOnly || g.visibility === 'private') && g.members.some((m) => m.user_id === user));
+  // Same rule as private.can_see_activity.
+  const canSee = (a: Activity) => !a.deleted && (a.user_id === ME || (a.visibility === 'group' && (sharesGroup(a.user_id, true) || (a.share_public && sharesGroup(a.user_id, false)))));
   const person = (id: string) => ({ name: people[id]?.display_name ?? 'Former member', colorIndex: people[id]?.color_index ?? 0 });
 
   function toItem(a: Activity): FeedItem {
     const counted: FeedItem['counted'] = [];
-    for (const s of seasons.filter((x) => x.status === 'active')) {
-      if (ledger(s).countedIds.has(a.id)) counted.push({ group_id: s.group_id, group_name: groups.find((g) => g.id === s.group_id)?.name ?? '', week: seasonWeek(s.starts_on, localDate(s.timezone, new Date(a.started_at))) });
+    for (const s of seasons.filter((x) => x.status === 'active' && isActiveMember(x.group_id, ME))) {
+      if (ledger(s).countedIds.has(a.id)) counted.push({ group_id: s.group_id, group_name: groupOf(s.group_id)?.name ?? '', week: seasonWeek(s.starts_on, localDate(s.timezone, new Date(a.started_at))) });
     }
     const rs = reactions.filter((r) => r.activity_id === a.id);
     const kinds: ReactionKind[] = ['clap', 'strong', 'heart', 'smile'];
     return {
       id: a.id, user_id: a.user_id, author: person(a.user_id), activity_type: a.activity_type, started_at: a.started_at, duration_min: a.duration_min,
-      note: a.note, visibility: a.visibility, created_at: a.created_at, photo: a.photo, counted,
+      note: a.note, visibility: a.visibility, created_at: a.created_at, photo: a.photo, counted, muscles: a.muscles, points: a.points, share_public: a.share_public,
       reactions: kinds.map((k) => { const of = rs.filter((r) => r.kind === k); return { kind: k, count: of.length, mine: of.some((r) => r.user_id === ME), people: of.map((r) => person(r.user_id)) }; }).filter((r) => r.count > 0),
       comment_count: comments.filter((c) => c.activity_id === a.id && !c.deleted).length,
       comeback: isComeback(a.started_at, activities.filter((o) => o.user_id === a.user_id && !o.deleted).map((o) => o.started_at)),
@@ -203,12 +326,25 @@ export function createDemoApi(): Api {
   function summary(g: GroupRow): GroupSummary {
     const season = activeSeason(g.id);
     const members = toMembers(g);
-    if (!season) return { id: g.id, name: g.name, color_index: g.color_index, role: myRole(g.id), member_count: members.length, season: null, currentWeek: null, thisWeek: null, myWeek: null, strongWeeks: 0, members, memberWeeksNow: [], memberWeeks: [], weeks: [] };
+    const base = { ...info(g), role: myRole(g.id), member_count: members.length, totalPoints: totalPoints(g.id), members };
+    if (!season) return { ...base, season: null, currentWeek: null, thisWeek: null, myWeek: null, strongWeeks: 0, memberWeeksNow: [], memberWeeks: [], weeks: [] };
     const cw = currentWeek(season);
     const mws = memberWeeks(season);
     const ws = weekStatus(season, mws);
     const now = mws.filter((m) => m.week === cw);
-    return { id: g.id, name: g.name, color_index: g.color_index, role: myRole(g.id), member_count: members.length, season: { ...season }, currentWeek: cw, thisWeek: ws.find((w) => w.week === cw) ?? null, myWeek: now.find((m) => m.user_id === ME) ?? null, strongWeeks: ws.filter((w) => w.strong && w.week <= cw).length, members, memberWeeksNow: now, memberWeeks: mws, weeks: ws };
+    return { ...base, season: { ...season }, currentWeek: cw, thisWeek: ws.find((w) => w.week === cw) ?? null, myWeek: now.find((m) => m.user_id === ME) ?? null, strongWeeks: ws.filter((w) => w.strong && w.week <= cw).length, memberWeeksNow: now, memberWeeks: mws, weeks: ws };
+  }
+
+  /** The first group check-in of each day this week, as the database counts points. */
+  function myCountedThisWeek(): Activity[] {
+    const seen = new Set<string>();
+    return activities.filter((a) => a.user_id === ME && !a.deleted && a.visibility === 'group')
+      .sort((x, y) => x.created_at.localeCompare(y.created_at))
+      .filter((a) => {
+        const d = localDate(TZ, new Date(a.started_at));
+        if (mondayOf(d) !== monday || seen.has(d)) return false;
+        seen.add(d); return true;
+      });
   }
 
   const randomCode = () => Array.from({ length: 8 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
@@ -227,30 +363,74 @@ export function createDemoApi(): Api {
         const cw = currentWeek(s);
         weeksMet += memberWeeks(s).filter((m) => m.user_id === ME && m.met && !m.paused && m.week <= cw).length;
       }
-      return wait({ checkInsTotal: mine.length + 14, checkInsThisMonth: mine.filter((a) => localDate(TZ, new Date(a.started_at)).startsWith(month)).length, weeksMet: weeksMet + 4, groups: groups.filter((g) => g.members.some((m) => m.user_id === ME)).length, firstCheckIn: addDays(seasonStart, -50) });
+      return wait({ checkInsTotal: mine.length + 14, checkInsThisMonth: mine.filter((a) => localDate(TZ, new Date(a.started_at)).startsWith(month)).length, weeksMet: weeksMet + 4, groups: myGroups().length, firstCheckIn: addDays(seasonStart, -50) });
+    },
+    async myProgress() {
+      const week = myCountedThisWeek();
+      const mine = activities.filter((a) => a.user_id === ME && !a.deleted);
+      let strongWeeksPart = 3; // from the autumn season
+      for (const s of seasons.filter((x) => isActiveMember(x.group_id, ME))) {
+        const mws = memberWeeks(s); const ws = weekStatus(s, mws);
+        strongWeeksPart += ws.filter((w) => w.strong && mws.some((m) => m.week === w.week && m.user_id === ME && m.met)).length;
+      }
+      return wait({
+        weekPoints: week.reduce((s, a) => s + a.points, 0),
+        weekHeat: muscleHeat(week.map((a) => a.muscles)),
+        badges: badges({
+          activities: mine.map((a) => ({ type: a.activity_type, startedAt: a.started_at, muscles: a.muscles, photo: !!a.photo, comeback: isComeback(a.started_at, mine.map((o) => o.started_at)) })),
+          reactionsGiven: reactions.filter((r) => r.user_id === ME).length + 3,
+          strongWeeksPart,
+          seasonsFinished: pastSeasons.filter((s) => isActiveMember(s.group_id, ME)).length,
+          restedAndBack: false,
+        }),
+      });
     },
 
-    async listGroups() { return wait(groups.filter((g) => g.members.some((m) => m.user_id === ME)).map(summary).sort((a, b) => a.name.localeCompare(b.name))); },
+    async listGroups() { return wait(myGroups().map(summary).sort((a, b) => a.name.localeCompare(b.name))); },
     async getGroup(id): Promise<GroupDetail> {
       const g = myGroup(id);
       const season = activeSeason(id);
       const mws = season ? memberWeeks(season) : [];
       return wait({
-        group: { id: g.id, name: g.name, color_index: g.color_index }, members: toMembers(g), myRole: myRole(id), season: season ? { ...season } : null,
+        group: info(g), totalPoints: totalPoints(id), members: toMembers(g), myRole: myRole(id), season: season ? { ...season } : null,
         currentWeek: season ? currentWeek(season) : null, memberWeeks: mws, weeks: season ? weekStatus(season, mws) : [],
         restWeeks: season ? restWeeks.filter((r) => r.season_id === season.id).map(({ user_id, week }) => ({ user_id, week })) : [],
         pastSeasons: [...pastSeasons, ...seasons.filter((s) => s.status === 'ended')].filter((s) => s.group_id === id).map(({ id: sid, name, weeks, starts_on }) => ({ id: sid, name, weeks, starts_on })),
       });
     },
-    async createGroup(name, colorIndex) {
+    async createGroup(i) {
       const id = uid('g');
-      groups.push({ id, name: name.trim(), color_index: colorIndex, members: [{ user_id: ME, role: 'owner' }] });
+      groups.push({ id, name: i.name.trim(), color_index: i.colorIndex, visibility: i.visibility, description: i.description.trim() || null, focus: i.focus, removed: [], bonusPoints: 0, members: [{ user_id: ME, role: 'owner' }] });
       return wait(id);
     },
     async updateGroup(id, name, colorIndex) {
       if (myRole(id) === 'member') return fail('not_allowed');
       Object.assign(myGroup(id), { name: name.trim(), color_index: colorIndex });
       return wait(undefined);
+    },
+    async updateGroupProfile(id, p) {
+      const g = myGroup(id); const role = myRole(id);
+      if (role === 'member') return fail('not_allowed');
+      if (p.visibility !== g.visibility && role !== 'owner') return fail('owner_only');
+      Object.assign(g, { description: p.description.trim() || null, focus: p.focus, visibility: p.visibility });
+      return wait(undefined);
+    },
+    async discoverGroups(query, focus) {
+      const q = query.trim().toLowerCase();
+      const list: PublicGroup[] = groups
+        .filter((g) => g.visibility === 'public' && !g.removed.includes(ME) && g.members.length > 0)
+        .filter((g) => !focus || g.focus === focus)
+        .filter((g) => !q || g.name.toLowerCase().includes(q) || (g.description ?? '').toLowerCase().includes(q))
+        .map((g) => { const s = activeSeason(g.id); return { id: g.id, name: g.name, description: g.description, focus: g.focus, color_index: g.color_index, member_count: g.members.length, season_name: s?.name ?? null, goal_mode: s?.goal_mode ?? null, is_member: g.members.some((m) => m.user_id === ME) }; })
+        .sort((a, b) => b.member_count - a.member_count);
+      return wait(list, 200);
+    },
+    async joinPublicGroup(id) {
+      const g = groupOf(id);
+      if (!g || g.visibility !== 'public' || g.removed.includes(ME)) return fail('not_allowed');
+      if (g.members.length >= 50) return fail('group_full');
+      if (!g.members.some((m) => m.user_id === ME)) g.members.push({ user_id: ME, role: 'member', joined_at: new Date().toISOString() });
+      return wait(g.id);
     },
     async leaveGroup(id) {
       const g = myGroup(id);
@@ -261,21 +441,16 @@ export function createDemoApi(): Api {
 
     async previewInvite(code) {
       const inv = invites.find((i) => i.code === code && !i.revoked_at);
-      if (inv) { const g = groups.find((x) => x.id === inv.group_id)!; return wait({ group_name: g.name, member_count: g.members.length }); }
-      if (code === 'SAUNA234') return wait({ group_name: 'Sauna Sundays', member_count: 6 });
+      if (inv) { const g = groupOf(inv.group_id)!; return wait({ group_name: g.name, member_count: g.members.length }); }
+      if (code === 'SAUNA234') return wait({ group_name: 'Sauna Sundays', member_count: groupOf('g-sauna')?.members.length ?? 5 });
       return wait(null);
     },
     async joinGroup(code) {
       const inv = invites.find((i) => i.code === code && !i.revoked_at);
-      if (inv) { const g = groups.find((x) => x.id === inv.group_id)!; if (!g.members.some((m) => m.user_id === ME)) g.members.push({ user_id: ME, role: 'member' }); return wait(g.id); }
+      if (inv) { const g = groupOf(inv.group_id)!; if (!g.members.some((m) => m.user_id === ME)) g.members.push({ user_id: ME, role: 'member', joined_at: new Date().toISOString() }); return wait(g.id); }
       if (code !== 'SAUNA234') return fail('invite_invalid');
-      let g = groups.find((x) => x.id === 'g-sauna');
-      if (!g) {
-        for (const [id, n, c] of [['ville', 'Ville', 2], ['kaisa', 'Kaisa', 3], ['jere', 'Jere', 4], ['ella', 'Ella', 5], ['timo', 'Timo', 6]] as const) people[id] = { display_name: n, color_index: c };
-        g = { id: 'g-sauna', name: 'Sauna Sundays', color_index: 2, members: ['ville', 'kaisa', 'jere', 'ella', 'timo'].map((u, i) => ({ user_id: u, role: i === 0 ? 'owner' : 'member' as Role })) };
-        groups.push(g);
-      }
-      if (!g.members.some((m) => m.user_id === ME)) g.members.push({ user_id: ME, role: 'member' });
+      const g = spawn(TEMPLATES[0]!);
+      if (!g.members.some((m) => m.user_id === ME)) g.members.push({ user_id: ME, role: 'member', joined_at: new Date().toISOString() });
       return wait(g.id);
     },
     async createInvite(groupId) {
@@ -296,7 +471,7 @@ export function createDemoApi(): Api {
     async removeMember(groupId, user) {
       const g = myGroup(groupId); const mine = myRole(groupId); const target = g.members.find((m) => m.user_id === user)?.role;
       if (mine === 'member' || !target || target === 'owner' || user === ME || (target === 'admin' && mine !== 'owner')) return fail('not_allowed');
-      g.members = g.members.filter((m) => m.user_id !== user); return wait(undefined);
+      g.members = g.members.filter((m) => m.user_id !== user); g.removed.push(user); return wait(undefined);
     },
     async transferOwnership(groupId, user) {
       const g = myGroup(groupId);
@@ -309,7 +484,9 @@ export function createDemoApi(): Api {
       if (myRole(i.groupId) === 'member') return fail('not_allowed');
       if (activeSeason(i.groupId)) return fail('season_active');
       const id = uid('s');
-      seasons.push({ id, group_id: i.groupId, name: i.name.trim(), timezone: i.timezone, starts_on: i.startsOn, weeks: i.weeks, min_minutes: i.minMinutes, threshold_pct: i.thresholdPct, target_strong_weeks: i.targetStrongWeeks, mode: 'together', max_rest_weeks: 2, status: 'active' });
+      seasons.push({ id, group_id: i.groupId, name: i.name.trim(), timezone: i.timezone, starts_on: i.startsOn, weeks: i.weeks, min_minutes: i.minMinutes,
+        threshold_pct: i.thresholdPct, target_strong_weeks: i.targetStrongWeeks, mode: 'together', max_rest_weeks: 2, status: 'active',
+        goal_mode: i.goalMode, weekly_points: i.goalMode === 'points' ? i.weeklyPoints : null, body_target: i.goalMode === 'body' ? i.bodyTarget : null });
       return wait(id);
     },
     async endSeason(seasonId) {
@@ -348,8 +525,7 @@ export function createDemoApi(): Api {
       return wait(list.map((a) => toItem(a)));
     },
     async getActivity(id) {
-      const visible = activities.filter(canSee);
-      const a = visible.find((x) => x.id === id);
+      const a = activities.filter(canSee).find((x) => x.id === id);
       if (!a) return wait(null);
       const cs: Comment[] = comments.filter((c) => c.activity_id === id && !c.deleted).map((c) => ({ id: c.id, user_id: c.user_id, author: person(c.user_id), body: c.body, created_at: c.created_at }));
       return wait({ item: toItem(a), comments: cs });
@@ -361,11 +537,12 @@ export function createDemoApi(): Api {
       const dup = activities.find((a) => a.user_id === ME && a.client_key === input.clientKey);
       const prev = activities.filter((a) => a.user_id === ME && !a.deleted && a.started_at < input.startedAt.toISOString()).sort((a, b) => b.started_at.localeCompare(a.started_at))[0];
       const comeback = !dup && !!prev && isComeback(input.startedAt.toISOString(), [prev.started_at]);
-      const a: Activity = dup ?? {
-        id: uid('a'), user_id: ME, client_key: input.clientKey, activity_type: input.type, started_at: input.startedAt.toISOString(), duration_min: input.durationMin,
-        note: input.note.trim() || null, visibility: input.visibility, created_at: new Date().toISOString(), deleted: false, photo: input.photoUri ? { uri: input.photoUri } : null,
-      };
-      if (!dup) { activities.push(a); activities.sort((x, y) => y.started_at.localeCompare(x.started_at)); }
+      const muscles = input.muscles.length ? cleanMuscles(input.muscles) : defaultMuscles(input.type);
+      const a: Activity = dup ?? addActivity(ME, input.type, input.startedAt.toISOString(), input.durationMin, {
+        client_key: input.clientKey, note: input.note.trim() || null, visibility: input.visibility, created_at: new Date().toISOString(),
+        photo: input.photoUri ? { uri: input.photoUri } : null, muscles, share_public: input.sharePublic && input.visibility === 'group',
+      });
+      if (!dup) sortActivities();
       const results: CheckInOutcome['results'] = [];
       for (const s of seasons.filter((x) => x.status === 'active' && isActiveMember(x.group_id, ME))) {
         const local = localDate(s.timezone, input.startedAt);
@@ -377,11 +554,11 @@ export function createDemoApi(): Api {
         else if (week < 1 || week > s.weeks) result = 'outside_season';
         else if (input.visibility === 'private') result = 'private';
         else if (input.durationMin !== null && input.durationMin < s.min_minutes) result = 'too_short';
-        else if (commitmentFor(s.id, ME, week) === null) result = 'no_commitment';
+        else if (s.goal_mode === 'commitment' && commitmentFor(s.id, ME, week) === null) result = 'no_commitment';
         else result = 'daily_cap';
-        results.push({ group_id: s.group_id, group_name: groups.find((g) => g.id === s.group_id)?.name ?? '', season_id: s.id, week, result });
+        results.push({ group_id: s.group_id, group_name: groupOf(s.group_id)?.name ?? '', season_id: s.id, week, result });
       }
-      return wait({ activityId: a.id, duplicate: !!dup, comeback, photoFailed: false, results }, 400);
+      return wait({ activityId: a.id, duplicate: !!dup, comeback, photoFailed: false, points: a.points, muscles: a.muscles, results }, 400);
     },
     async deleteActivity(id) {
       const a = activities.find((x) => x.id === id && x.user_id === ME && !x.deleted);
@@ -409,13 +586,33 @@ export function createDemoApi(): Api {
     },
     async report() { return wait(undefined, 300); },
 
+    async messages(groupId) {
+      myGroup(groupId);
+      return wait(messages.filter((m) => m.group_id === groupId && !m.deleted).sort((a, b) => a.created_at.localeCompare(b.created_at))
+        .map((m): Message => ({ id: m.id, user_id: m.user_id, author: person(m.user_id), body: m.body, created_at: m.created_at })), 80);
+    },
+    async postMessage(groupId, body) {
+      myGroup(groupId);
+      const text = body.trim();
+      if (!text || text.length > 1000) return fail('invalid_message');
+      if (messages.filter((m) => m.user_id === ME && Date.now() - Date.parse(m.created_at) < 60_000).length >= 20) return fail('rate_limited');
+      messages.push({ id: uid('m'), group_id: groupId, user_id: ME, body: text, created_at: new Date().toISOString(), deleted: false });
+      return wait(undefined, 60);
+    },
+    async deleteMessage(messageId) {
+      const m = messages.find((x) => x.id === messageId && !x.deleted);
+      if (!m || (m.user_id !== ME && myRole(m.group_id) === 'member')) return fail('not_allowed');
+      m.deleted = true; return wait(undefined);
+    },
+
     async exportData() {
       return wait({
         exported_at: new Date().toISOString(), note: 'Sample data from demo mode', profile: { id: ME, ...people[ME] },
-        memberships: groups.filter((g) => g.members.some((m) => m.user_id === ME)).map((g) => ({ group: g.name, role: myRole(g.id) })),
+        memberships: myGroups().map((g) => ({ group: g.name, role: myRole(g.id) })),
         activities: activities.filter((a) => a.user_id === ME && !a.deleted).map(({ photo: _p, ...a }) => a),
         commitments: commitments.filter((c) => c.user_id === ME), rest_weeks: restWeeks.filter((r) => r.user_id === ME),
         comments: comments.filter((c) => c.user_id === ME), reactions: reactions.filter((r) => r.user_id === ME),
+        messages: messages.filter((m) => m.user_id === ME && !m.deleted),
       });
     },
     async requestDeletion() { deletionRequested = true; return wait(undefined); },

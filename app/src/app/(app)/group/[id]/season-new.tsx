@@ -11,7 +11,9 @@ import { Chip, Segmented, Stepper } from '@/components/Controls';
 import { Section } from '@/components/Section';
 import { InlineError } from '@/components/Feedback';
 import { useApi } from '@/lib/auth';
-import { invalidate } from '@/data/query';
+import { invalidate, useQuery } from '@/data/query';
+import { GoalModePicker } from '@/components/GameParts';
+import { suggestedWeeklyPoints, type GoalMode } from '@/data/game';
 import { addDays, formatDay, localDate, mondayOf } from '@/data/season';
 import { errorMessage } from '@/lib/errors';
 import { tap } from '@/lib/haptics';
@@ -38,9 +40,17 @@ export default function SeasonNew() {
   const [target, setTarget] = useState(4);
   const [threshold, setThreshold] = useState(75);
   const [minMinutes, setMinMinutes] = useState(20);
+  const [mode, setMode] = useState<GoalMode>('points');
+  const group = useQuery(() => api.getGroup(id), [api, id]);
+  const suggested = suggestedWeeklyPoints(group.data?.members.length ?? 4);
+  const [pointsEdit, setPointsEdit] = useState<number | null>(null);
+  const weeklyPoints = pointsEdit ?? suggested;
+  const [bodyTarget, setBodyTarget] = useState(7);
+  const m = copy.game.modes;
+  const goalSentence = mode === 'points' ? m.summary.points(weeklyPoints) : mode === 'body' ? m.summary.body(bodyTarget) : m.summary.commitment(threshold);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const summary = useMemo(() => t.summary(weeks, Math.min(target, weeks), threshold, minMinutes), [weeks, target, threshold, minMinutes]);
+  const summary = useMemo(() => t.summary(weeks, Math.min(target, weeks), goalSentence, minMinutes), [weeks, target, goalSentence, minMinutes]);
 
   const pickWeeks = (w: number) => { setWeeks(w); setTarget(Math.max(1, Math.round(w * 0.66))); };
 
@@ -49,9 +59,10 @@ export default function SeasonNew() {
     if (n.length < 1 || n.length > 60) return setError(copy.errors.seasonName);
     setBusy(true); setError(null);
     try {
-      await api.startSeason({ groupId: id, name: n, timezone: TZ, startsOn: start === 'this' ? thisMonday : nextMonday, weeks, targetStrongWeeks: Math.min(target, weeks), minMinutes, thresholdPct: threshold });
+      await api.startSeason({ groupId: id, name: n, timezone: TZ, startsOn: start === 'this' ? thisMonday : nextMonday, weeks, targetStrongWeeks: Math.min(target, weeks), minMinutes, thresholdPct: threshold, goalMode: mode, weeklyPoints, bodyTarget });
       invalidate();
-      router.replace({ pathname: '/group/[id]/commitment', params: { id, fresh: '1' } });
+      if (mode === 'commitment') router.replace({ pathname: '/group/[id]/commitment', params: { id, fresh: '1' } });
+      else router.back();
     } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
   };
 
@@ -62,6 +73,22 @@ export default function SeasonNew() {
         <Text color="textSecondary">{t.newLead}</Text>
       </View>
       <InlineError message={error} />
+
+      <Section eyebrow={m.title}>
+        <GoalModePicker value={mode} onChange={setMode} />
+        {mode === 'points' ? (
+          <View style={{ gap: space[2] }}>
+            <Text variant="footnote" color="textSecondary">{m.weeklyPointsHelp(suggested)}</Text>
+            <Stepper label={m.weeklyPoints} value={weeklyPoints} min={10} max={1000} step={5} onChange={setPointsEdit} format={(v) => copy.game.points.week(v)} />
+          </View>
+        ) : null}
+        {mode === 'body' ? (
+          <View style={{ gap: space[2] }}>
+            <Text variant="footnote" color="textSecondary">{m.bodyTarget}</Text>
+            <Segmented label={m.bodyTarget} value={String(bodyTarget)} onChange={(v) => setBodyTarget(Number(v))} options={[6, 7, 8].map((n) => ({ value: String(n), label: m.bodyTargetOption(n) }))} />
+          </View>
+        ) : null}
+      </Section>
 
       <Section eyebrow={t.template}>
         <View accessibilityRole="radiogroup" accessibilityLabel={t.template} style={{ gap: space[2] }}>
@@ -102,8 +129,12 @@ export default function SeasonNew() {
       </Section>
 
       <Section eyebrow={t.advanced}>
-        <Text variant="footnote" color="textSecondary">{t.threshold}</Text>
-        <Segmented label={t.threshold} value={String(threshold)} onChange={(v) => setThreshold(Number(v))} options={[50, 75, 100].map((p) => ({ value: String(p), label: t.thresholdOption(p) }))} />
+        {mode === 'commitment' ? (
+          <>
+            <Text variant="footnote" color="textSecondary">{t.threshold}</Text>
+            <Segmented label={t.threshold} value={String(threshold)} onChange={(v) => setThreshold(Number(v))} options={[50, 75, 100].map((p) => ({ value: String(p), label: t.thresholdOption(p) }))} />
+          </>
+        ) : null}
         <Text variant="footnote" color="textSecondary">{t.minMinutes}</Text>
         <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t.minMinutes}>
           {[0, 15, 20, 30].map((m) => <Chip key={m} label={t.minutes(m)} selected={minMinutes === m} onPress={() => setMinMinutes(m)} />)}

@@ -2,15 +2,17 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { memberColor, minTouchTarget, radius, space, useTheme } from '@/theme';
 import { copy } from '@/copy/en';
 import { tap } from '@/lib/haptics';
-import { daysLeftInWeek, membersNeededForStrong, threadState, type Milestone } from '@/data/season';
+import { daysLeftInWeek, threadState, weekQuest, type Milestone } from '@/data/season';
+import { MUSCLES, type GoalMode } from '@/data/game';
+import { useGameUi } from '@/lib/prefs';
 import type { Member, MemberWeek, Season, WeekStatus } from '@/data/types';
 import { Avatar, type AvatarState } from './Avatar';
 import { Icon, type IconName } from './Icon';
 import { ProgressBar } from './Progress';
 import { Text } from './Text';
 
-export function avatarStateFor(mw: MemberWeek | undefined, week: number | null): AvatarState {
-  const s = threadState(mw, week ?? 1, week);
+export function avatarStateFor(mw: MemberWeek | undefined, week: number | null, mode: GoalMode = 'commitment'): AvatarState {
+  const s = threadState(mw, week ?? 1, week, mode);
   return s === 'met' ? 'met' : s === 'progress' ? 'progress' : s === 'paused' ? 'paused' : 'notYet';
 }
 
@@ -22,13 +24,22 @@ export function QuestCard({ season, week, status, members, memberWeeks, onPress 
   season: Season; week: number; status: WeekStatus | null; members: Member[]; memberWeeks: MemberWeek[]; onPress?: () => void;
 }) {
   const { color } = useTheme();
+  const ui = useGameUi();
+  const mode = season.goal_mode;
+  const q = weekQuest(season, status);
   const expected = status?.expected ?? 0;
   const met = status?.met ?? 0;
-  const needTotal = Math.ceil((season.threshold_pct * expected) / 100);
-  const need = membersNeededForStrong(status, season.threshold_pct);
   const strong = !!status?.strong;
   const full = !!status?.full_week;
   const days = daysLeftInWeek(season);
+  const headline = full ? copy.group.heroFull
+    : mode === 'points' ? (ui.points ? copy.game.quest.points(q.remaining) : copy.game.quest.calm(q.done))
+    : mode === 'body' ? copy.game.quest.body(q.remaining)
+    : expected === 0 ? copy.home.noCommitHero : copy.home.questNeed(q.remaining);
+  const line = mode === 'points' ? (ui.points ? copy.game.quest.pointsLine(q.current, q.target) : copy.game.quest.calm(q.done))
+    : mode === 'body' ? copy.game.quest.bodyLine(q.current, q.target) : copy.home.questLine(met, expected);
+  const open = mode === 'body' && !strong ? MUSCLES.filter((m) => !(status?.muscles ?? []).includes(m)).map((m) => copy.game.muscle[m]) : [];
+  const showBar = mode !== 'commitment' || expected > 0;
   const body = (
     <>
       <View style={styles.questHead}>
@@ -36,19 +47,20 @@ export function QuestCard({ season, week, status, members, memberWeeks, onPress 
           <Icon name={strong ? 'award' : 'users'} size={22} color={strong ? 'onCelebrate' : 'onAccent'} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text variant="eyebrow" color="textTertiary">{`${copy.home.quest} · ${copy.home.daysLeft(days)}`}</Text>
-          <Text variant="headline">{full ? copy.group.heroFull : expected === 0 ? copy.home.noCommitHero : copy.home.questNeed(need)}</Text>
+          <Text variant="eyebrow" color="textTertiary">{ui.countdowns ? `${copy.game.modes.items[mode].short} · ${copy.home.daysLeft(days)}` : copy.game.modes.items[mode].short}</Text>
+          <Text variant="headline">{headline}</Text>
         </View>
       </View>
-      {expected > 0 ? (
+      {showBar ? (
         <View style={{ gap: space[2] }}>
           <View>
-            <ProgressBar value={met} max={Math.max(needTotal, 1)} tone={strong ? 'celebrate' : 'accent'} height={18} label={copy.home.questLine(met, expected)} />
+            <ProgressBar value={q.current} max={Math.max(q.target, 1)} tone={strong ? 'celebrate' : 'accent'} height={18} label={line} />
           </View>
           <View style={styles.questFoot}>
-            <Text variant="footnote" color="textSecondary">{copy.home.questLine(met, expected)}</Text>
-            <Text variant="footnote" color="textSecondary" style={{ fontVariant: ['tabular-nums'], fontWeight: '700' }}>{`${Math.min(met, needTotal)} / ${needTotal}`}</Text>
+            <Text variant="footnote" color="textSecondary" style={{ flex: 1 }}>{mode === 'commitment' ? line : copy.home.questLine(met, expected)}</Text>
+            {mode === 'points' && !ui.points ? null : <Text variant="footnote" color="textSecondary" style={{ fontVariant: ['tabular-nums'], fontWeight: '700' }}>{`${Math.min(q.current, q.target)} / ${q.target}`}</Text>}
           </View>
+          {open.length > 0 && open.length <= 5 ? <Text variant="footnote" color="textSecondary">{copy.game.quest.missing(open.join(', '))}</Text> : null}
         </View>
       ) : null}
       <View style={styles.avatars}>
@@ -56,7 +68,7 @@ export function QuestCard({ season, week, status, members, memberWeeks, onPress 
           const mw = memberWeeks.find((x) => x.user_id === m.user_id && x.week === week);
           return (
             <View key={m.user_id} style={{ alignItems: 'center', gap: 2, width: 52 }}>
-              <Avatar name={m.display_name} colorIndex={m.color_index} size={44} state={avatarStateFor(mw, week)} />
+              <Avatar name={m.display_name} colorIndex={m.color_index} size={44} state={avatarStateFor(mw, week, mode)} />
               <Text variant="caption" color="textSecondary" numberOfLines={1}>{m.display_name}</Text>
             </View>
           );
@@ -68,7 +80,7 @@ export function QuestCard({ season, week, status, members, memberWeeks, onPress 
   const style = [styles.quest, { backgroundColor: tone, borderColor: strong ? color.celebrate : color.divider }];
   if (!onPress) return <View style={style}>{body}</View>;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${copy.home.quest}: ${copy.home.questLine(met, expected)}. ${copy.home.questNeed(need)}. ${copy.home.daysLeft(days)}.`}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${copy.game.modes.items[mode].short}: ${line}. ${headline}.${ui.countdowns ? ` ${copy.home.daysLeft(days)}.` : ''}`}
       onPress={() => { tap(); onPress(); }} style={({ pressed }) => [...style, pressed && { opacity: 0.9 }]}>
       {body}
     </Pressable>
@@ -76,16 +88,18 @@ export function QuestCard({ season, week, status, members, memberWeeks, onPress 
 }
 
 /** Member list with this week's status in words (never only colour). */
-export function MemberWeekList({ members, memberWeeks, week, myId, onPress }: { members: Member[]; memberWeeks: MemberWeek[]; week: number; myId: string; onPress?: (m: Member) => void }) {
+export function MemberWeekList({ members, memberWeeks, week, myId, onPress, mode = 'commitment' }: { members: Member[]; memberWeeks: MemberWeek[]; week: number; myId: string; onPress?: (m: Member) => void; mode?: GoalMode }) {
   const { color } = useTheme();
   return (
     <View style={[styles.list, { backgroundColor: color.surface, borderColor: color.divider }]}>
       {members.map((m, i) => {
         const mw = memberWeeks.find((x) => x.user_id === m.user_id && x.week === week);
-        const st = avatarStateFor(mw, week);
-        const n = mw?.commitment ?? 0;
-        const status = !mw || mw.commitment === null ? (mw?.paused ? copy.group.memberStatus.paused : copy.group.memberStatus.uncommitted)
-          : mw.paused ? copy.group.memberStatus.paused : mw.met ? copy.group.memberStatus.met : copy.group.memberStatus.progress(mw.counted, n);
+        const st = avatarStateFor(mw, week, mode);
+        const goal = mw?.commitment ?? (mode === 'commitment' ? null : 1);
+        const status = mw?.paused ? copy.group.memberStatus.paused
+          : !mw || goal === null ? copy.group.memberStatus.uncommitted
+          : mw.met ? copy.group.memberStatus.met : copy.group.memberStatus.progress(mw.counted, goal);
+        const n = goal ?? 0;
         const row = (
           <>
             <Avatar name={m.display_name} colorIndex={m.color_index} size={40} state={st} />
@@ -95,7 +109,7 @@ export function MemberWeekList({ members, memberWeeks, week, myId, onPress }: { 
             </View>
             <View style={{ alignItems: 'flex-end', gap: 4 }}>
               <Text variant="footnote" color={st === 'met' ? 'success' : 'textSecondary'} style={{ fontWeight: st === 'met' ? '700' : '500' }}>{status}</Text>
-              {mw && mw.commitment !== null && !mw.paused ? <Dots done={mw.counted} total={mw.commitment} /> : null}
+              {mw && goal !== null && !mw.paused ? <Dots done={mw.counted} total={n} /> : null}
             </View>
           </>
         );

@@ -20,6 +20,7 @@ import { memberColor, radius, space, useTheme } from '@/theme';
 export default function Groups() {
   const api = useApi();
   const groups = useQuery(() => api.listGroups(), [api]);
+  const { color } = useTheme();
   return (
     <Screen edges={['top']} onRefresh={groups.reload} refreshing={groups.refreshing} gap={space[4]}>
       <DemoBanner />
@@ -29,6 +30,16 @@ export default function Groups() {
       ) : (
         groups.data!.map((g) => <GroupCard key={g.id} group={g} />)
       )}
+      <Card tone="accent" onPress={() => router.push('/discover')} accessibilityLabel={`${copy.discover.entry}. ${copy.discover.lead}`}>
+        <View style={styles.row}>
+          <View style={[styles.mark, { backgroundColor: color.accent }]}><Icon name="globe" size={24} color="onAccent" /></View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="headline">{copy.discover.entry}</Text>
+            <Text variant="footnote" color="textSecondary">{copy.discover.lead}</Text>
+          </View>
+          <Icon name="chevron-right" size="md" color="textTertiary" />
+        </View>
+      </Card>
       <View style={styles.actions}>
         <Button label={copy.home.create} icon="plus" variant="secondary" onPress={() => router.push('/group/new')} />
         <Button label={copy.home.join} icon="log-in" variant="quiet" onPress={() => router.push('/join')} />
@@ -40,7 +51,7 @@ export default function Groups() {
 function GroupCard({ group }: { group: GroupSummary }) {
   const { memberColors, color } = useTheme();
   const s = group.season;
-  const status = s ? `${copy.home.weekOf(Math.max(1, Math.min(group.currentWeek ?? 1, s.weeks)), s.weeks)} · ${copy.groups.strongSoFar(group.strongWeeks, s.target_strong_weeks)}` : copy.groups.noSeason;
+  const status = s ? `${copy.game.modes.items[s.goal_mode].short} · ${copy.home.weekOf(Math.max(1, Math.min(group.currentWeek ?? 1, s.weeks)), s.weeks)} · ${copy.groups.strongSoFar(group.strongWeeks, s.target_strong_weeks)}` : copy.groups.noSeason;
   return (
     <Card onPress={() => router.push({ pathname: '/group/[id]', params: { id: group.id } })} accessibilityLabel={`${group.name}, ${copy.home.members(group.member_count)}, ${status}`}>
       <View style={styles.row}>
@@ -54,11 +65,12 @@ function GroupCard({ group }: { group: GroupSummary }) {
         <Icon name="chevron-right" size="md" color="textTertiary" />
       </View>
       {s ? (
-        <Weave members={group.members} memberWeeks={group.memberWeeks} weeks={group.weeks} totalWeeks={s.weeks} current={group.currentWeek} compact />
+        <Weave mode={s.goal_mode} members={group.members} memberWeeks={group.memberWeeks} weeks={group.weeks} totalWeeks={s.weeks} current={group.currentWeek} compact />
       ) : null}
       <View style={styles.row}>
         <AvatarStack people={group.members.map((m) => ({ name: m.display_name, colorIndex: m.color_index }))} size={28} max={6} />
         <Text variant="footnote" color="textSecondary" style={{ flex: 1 }}>{copy.home.members(group.member_count)}</Text>
+        {group.visibility === 'public' ? <Tag icon="globe" label={copy.visibility.badge} tone="accent" /> : null}
         {group.role !== 'member' ? <Tag icon="shield" label={group.role === 'owner' ? copy.group.owner : copy.group.admin} /> : null}
       </View>
     </Card>

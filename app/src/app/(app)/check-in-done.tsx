@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
@@ -14,6 +14,8 @@ import { closeModal, leaveModalsTo } from '@/lib/nav';
 import { draft } from '@/lib/checkInDraft';
 import { useReducedMotion } from '@/lib/motion';
 import { sessionsToGo } from '@/data/season';
+import { useGameUi } from '@/lib/prefs';
+import { BodyMap } from '@/components/BodyMap';
 import type { GroupSummary } from '@/data/types';
 import { copy } from '@/copy/en';
 import { layout, radius, space, useTheme } from '@/theme';
@@ -33,6 +35,7 @@ export default function CheckInDone() {
   const { color } = useTheme();
   const [{ outcome, before }] = useState(() => draft.get());
   const after = useQuery(() => api.listGroups(), [api]);
+  const ui = useGameUi();
 
   useEffect(() => { invalidate(); }, []);
 
@@ -51,7 +54,7 @@ export default function CheckInDone() {
     if (a.thisWeek?.strong && !b?.thisWeek?.strong) moment = 'strong';
     else if (moment !== 'strong' && a.myWeek?.met && !b?.myWeek?.met && !outcome.comeback) moment = 'partDone';
   }
-  const big = moment === 'full' || moment === 'strong';
+  const big = (moment === 'full' || moment === 'strong') && ui.celebrations;
   const meta: Record<Moment, { icon: IconName; title: string; body: string }> = {
     full: { icon: 'award', title: t.fullNow, body: t.fullNowBody },
     strong: { icon: 'star', title: t.strongNow, body: t.strongNowBody },
@@ -66,7 +69,7 @@ export default function CheckInDone() {
 
   return (
     <View style={[styles.root, { backgroundColor: bg, paddingTop: insets.top + space[6], paddingBottom: insets.bottom + space[4] }]}>
-      <View style={styles.content}>
+      <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Badge icon={m.icon} big={big} tone={big || moment === 'partDone' ? 'celebrate' : 'accent'} />
         <View style={{ gap: space[2], alignItems: 'center' }} accessibilityLiveRegion="assertive">
           <Text variant="hero" align="center">{m.title}</Text>
@@ -75,10 +78,20 @@ export default function CheckInDone() {
           {outcome.photoFailed ? <Text variant="footnote" color="textSecondary" align="center">{t.photoFailed}</Text> : null}
         </View>
 
+        {counted.length > 0 && ui.points && !outcome.duplicate ? (
+          <View style={[styles.pointsPill, { backgroundColor: color.surface, borderColor: color.celebrate }]}>
+            <Icon name="zap" size={18} color="celebrateShade" />
+            <Text variant="headline" style={{ fontVariant: ['tabular-nums'] }}>{copy.game.points.earned(outcome.points)}</Text>
+          </View>
+        ) : null}
+        {outcome.muscles.length > 0 ? <BodyMap selected={outcome.muscles} size={120} /> : null}
+
         <View style={{ alignSelf: 'stretch', gap: space[2] }}>
           {outcome.results.map((r) => {
             const a = find(after.data, r.group_id);
             const mw = a?.myWeek;
+            const mode = a?.season?.goal_mode ?? 'commitment';
+            const goal = mw ? mw.commitment ?? (mode === 'commitment' ? null : 1) : null;
             const ok = r.result === 'counted';
             return (
               <Card key={r.season_id} style={{ gap: space[2] }}>
@@ -90,14 +103,14 @@ export default function CheckInDone() {
                     <Text variant="headline" numberOfLines={1}>{r.group_name}</Text>
                     <Text variant="footnote" color="textSecondary">{ok ? `${copy.week.title(r.week)} · ${copy.feed.counted}` : t.reasons[r.result]}</Text>
                   </View>
-                  {ok && mw?.commitment ? <Dots done={mw.counted} total={mw.commitment} /> : null}
+                  {ok && mw && goal ? <Dots done={mw.counted} total={goal} /> : null}
                 </View>
-                {ok && mw && !mw.met && mw.commitment ? <Text variant="footnote" color="textSecondary">{t.toGo(sessionsToGo(mw))}</Text> : null}
+                {ok && mw && !mw.met && goal ? <Text variant="footnote" color="textSecondary">{t.toGo(sessionsToGo(mw, mode))}</Text> : null}
               </Card>
             );
           })}
         </View>
-      </View>
+      </ScrollView>
       <View style={styles.footer}>
         {noGoal ? (
           <Button label={t.setGoal} icon="target" variant="secondary" onPress={() => {
@@ -150,11 +163,12 @@ function Badge({ icon, big, tone }: { icon: IconName; big: boolean; tone: 'celeb
 
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: layout.screenMargin, justifyContent: 'space-between' },
-  content: { alignItems: 'center', gap: space[6], width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
+  content: { alignItems: 'center', gap: space[5], paddingBottom: space[4], width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
   footer: { gap: space[2], width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
   badgeWrap: { width: 160, height: 160, alignItems: 'center', justifyContent: 'center' },
   badge: { width: 128, height: 128, borderRadius: 64, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 8 },
   thread: { position: 'absolute', width: 22, height: 7, borderRadius: 4 },
+  pointsPill: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[4], paddingVertical: space[2], borderRadius: radius.full, borderWidth: 1.5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   dot: { width: 28, height: 28, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
 });

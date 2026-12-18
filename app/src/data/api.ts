@@ -1,11 +1,17 @@
 import type {
-  CheckInInput, CheckInOutcome, Comment, FeedItem, GroupDetail, GroupSummary, Invite, Profile, ReactionKind, ReportReason,
-  Role, StartSeasonInput,
+  CheckInInput, CheckInOutcome, Comment, FeedItem, GroupDetail, GroupFocus, GroupSummary, GroupVisibility, Invite, Message,
+  NewGroupInput, Profile, PublicGroup, ReactionKind, ReportReason, Role, StartSeasonInput,
 } from './types';
+import type { Badge, Muscle } from './game';
 
 export type FeedFilter = { groupId?: string; userId?: string; limit?: number };
 
 export type MyStats = { checkInsThisMonth: number; checkInsTotal: number; weeksMet: number; groups: number; firstCheckIn: string | null };
+
+/** Your own game progress. Only ever shown to you. */
+export type MyProgress = { weekPoints: number; weekHeat: Partial<Record<Muscle, number>>; badges: Badge[] };
+
+export type ReportTarget = 'activity' | 'comment' | 'member' | 'message' | 'group';
 
 /**
  * Everything the screens can ask of the backend. Two implementations: live (Supabase, RLS reads + RPC writes)
@@ -18,11 +24,15 @@ export interface Api {
   me(): Promise<Profile | null>;
   updateProfile(name: string, colorIndex: number): Promise<void>;
   myStats(): Promise<MyStats>;
+  myProgress(): Promise<MyProgress>;
 
   listGroups(): Promise<GroupSummary[]>;
   getGroup(id: string): Promise<GroupDetail>;
-  createGroup(name: string, colorIndex: number): Promise<string>;
+  createGroup(input: NewGroupInput): Promise<string>;
   updateGroup(id: string, name: string, colorIndex: number): Promise<void>;
+  updateGroupProfile(id: string, profile: { description: string; focus: GroupFocus; visibility: GroupVisibility }): Promise<void>;
+  discoverGroups(query: string, focus: GroupFocus | null): Promise<PublicGroup[]>;
+  joinPublicGroup(id: string): Promise<string>;
   leaveGroup(id: string): Promise<void>;
 
   previewInvite(code: string): Promise<{ group_name: string; member_count: number } | null>;
@@ -47,7 +57,11 @@ export interface Api {
   toggleReaction(activityId: string, kind: ReactionKind): Promise<boolean>;
   addComment(activityId: string, body: string): Promise<void>;
   deleteComment(commentId: string): Promise<void>;
-  report(type: 'activity' | 'comment' | 'member', targetId: string, reason: ReportReason, details: string, groupId?: string): Promise<void>;
+  report(type: ReportTarget, targetId: string, reason: ReportReason, details: string, groupId?: string): Promise<void>;
+
+  messages(groupId: string): Promise<Message[]>;
+  postMessage(groupId: string, body: string): Promise<void>;
+  deleteMessage(messageId: string): Promise<void>;
 
   exportData(): Promise<Record<string, unknown>>;
   requestDeletion(): Promise<void>;

@@ -16,7 +16,10 @@ import { useApi } from '@/lib/auth';
 import { useQuery } from '@/data/query';
 import { draft, useDraft } from '@/lib/checkInDraft';
 import { preparePhoto } from '@/lib/photo';
-import { readPrefs, writePrefs } from '@/lib/prefs';
+import { readPrefs, useGameUi, writePrefs } from '@/lib/prefs';
+import { BodyMap } from '@/components/BodyMap';
+import { PointsBreakdownView } from '@/components/GameParts';
+import { defaultMuscles, pointsFor, type Muscle } from '@/data/game';
 import { errorMessage } from '@/lib/errors';
 import { success, tap } from '@/lib/haptics';
 import type { ActivityType } from '@/data/types';
@@ -41,6 +44,10 @@ export default function CheckIn() {
   const [duration, setDuration] = useState<number | null>(prefs.lastDuration ?? 45);
   const [note, setNote] = useState('');
   const [shared, setShared] = useState(true);
+  const [sharePublic, setSharePublic] = useState(false);
+  // Body areas per activity type: the defaults until the person changes them (derived, so no effect needed).
+  const [picked, setPicked] = useState<Partial<Record<ActivityType, Muscle[]>>>({});
+  const ui = useGameUi();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [clientKey] = useState(() => Crypto.randomUUID());
@@ -50,6 +57,13 @@ export default function CheckIn() {
   const hourNow = new Date().getHours();
   const slots = when === 'today' ? SLOTS.filter((s) => s.hour < hourNow) : SLOTS;
   const minMinutes = Math.max(0, ...(groups.data ?? []).map((g) => g.season?.min_minutes ?? 0));
+  const inPublic = (groups.data ?? []).some((g) => g.visibility === 'public');
+  const muscles = picked[type] ?? defaultMuscles(type);
+  const toggleMuscle = (m: Muscle) => setPicked((p) => {
+    const cur = p[type] ?? defaultMuscles(type);
+    return { ...p, [type]: cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m] };
+  });
+  const points = pointsFor(duration, muscles);
 
   const startedAt = (): Date => {
     const d = new Date();
@@ -71,7 +85,7 @@ export default function CheckIn() {
     setBusy(true); setError(null);
     try {
       const before = groups.data ?? (await api.listGroups());
-      const outcome = await api.logActivity({ clientKey, type, startedAt: startedAt(), durationMin: duration, note, visibility: shared ? 'group' : 'private', photoUri });
+      const outcome = await api.logActivity({ clientKey, type, startedAt: startedAt(), durationMin: duration, note, visibility: shared ? 'group' : 'private', photoUri, muscles, sharePublic: shared && sharePublic && inPublic });
       writePrefs({ lastActivity: type, lastDuration: duration });
       success();
       draft.set({ outcome, before, photoUri: null });
@@ -153,10 +167,17 @@ export default function CheckIn() {
         {duration !== null && minMinutes > 0 && duration < minMinutes ? <Text variant="footnote" color="textSecondary" accessibilityLiveRegion="polite">{t.shortWarning(minMinutes)}</Text> : null}
       </Section>
 
+      <Section eyebrow={copy.game.body.title} hint={copy.game.body.help}>
+        <BodyMap selected={muscles} onToggle={toggleMuscle} />
+      </Section>
+
+      {ui.points && shared ? <PointsBreakdownView points={points} /> : null}
+
       <TextField label={t.note} placeholder={t.notePlaceholder} value={note} onChangeText={setNote} maxLength={280} multiline style={{ minHeight: 88, textAlignVertical: 'top' }} />
 
       <RowGroup>
         <SwitchRow title={t.visibility} subtitle={t.visibilityHelp} value={shared} onValueChange={setShared} />
+        {shared && inPublic ? <SwitchRow title={t.sharePublic} subtitle={t.sharePublicHelp} value={sharePublic} onValueChange={setSharePublic} /> : null}
       </RowGroup>
     </Screen>
   );

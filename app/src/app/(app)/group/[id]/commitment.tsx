@@ -62,7 +62,7 @@ export default function Commitment() {
     <Screen edges={['bottom']} footer={<Button label={t.save} icon="check" onPress={save} loading={busy} />}>
       <View style={{ gap: space[2] }}>
         <Text variant="title1">{t.title}</Text>
-        <Text color="textSecondary">{t.lead}</Text>
+        <Text color="textSecondary">{s.goal_mode === 'commitment' ? t.lead : t.leadOptional(copy.game.modes.items[s.goal_mode].short)}</Text>
       </View>
       <InlineError message={error} />
       <Card style={{ gap: space[4], paddingVertical: space[6] }}>

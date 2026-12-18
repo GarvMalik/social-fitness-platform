@@ -3,11 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addDays, currentWeek, daysLeftInWeek, formatRange, localDate, membersNeededForStrong, milestones, mondayOf,
-  seasonWeek, sessionsToGo, strongWeeksSoFar, targetStillReachable, threadState, weekDates,
+  seasonWeek, sessionsToGo, strongWeeksSoFar, targetStillReachable, threadState, weekDates, weekQuest,
 } from './season.ts';
+import type { Muscle } from './game.ts';
 
 const w = (week: number, expected: number, met: number, strong = false, full = false) =>
-  ({ week, expected, met, paused: 0, strong, full_week: full });
+  ({ week, expected, met, paused: 0, strong, full_week: full, points: 0, muscles: [] as never[] });
 
 test('season week matches the SQL definition', () => {
   assert.equal(seasonWeek('2026-12-14', '2026-12-14'), 1);
@@ -48,7 +49,7 @@ test('strong weeks, reachability and members needed', () => {
 
 test('thread states: misses are neutral, future is future', () => {
   const mw = (o: Partial<{ counted: number; commitment: number | null; paused: boolean; met: boolean }>) =>
-    ({ user_id: 'u', week: 1, counted: 0, commitment: 3, paused: false, met: false, ...o });
+    ({ user_id: 'u', week: 1, counted: 0, commitment: 3, paused: false, met: false, points: 0, muscles: [], ...o });
   assert.equal(threadState(mw({ met: true, counted: 3 }), 1, 2), 'met');
   assert.equal(threadState(mw({ counted: 1 }), 2, 2), 'progress');
   assert.equal(threadState(mw({}), 1, 2), 'notYet');
@@ -59,7 +60,7 @@ test('thread states: misses are neutral, future is future', () => {
 });
 
 test('sessions to go', () => {
-  const base = { user_id: 'u', week: 1, paused: false, met: false };
+  const base = { user_id: 'u', week: 1, paused: false, met: false, points: 0, muscles: [] };
   assert.equal(sessionsToGo({ ...base, counted: 1, commitment: 3 }), 2);
   assert.equal(sessionsToGo({ ...base, counted: 4, commitment: 3, met: true }), 0);
   assert.equal(sessionsToGo({ ...base, counted: 0, commitment: null }), 0);
@@ -84,4 +85,20 @@ test('comeback: a gap of 14+ days after an earlier session, never a first check-
   assert.equal(isComeback(d('2026-12-18T12:00'), [d('2026-11-28T12:00')]), true);
   assert.equal(isComeback(d('2026-12-18T12:00'), [d('2026-11-28T12:00'), d('2026-12-16T12:00')]), false);
   assert.equal(isComeback(d('2026-12-18T12:00'), [d('2026-09-01T12:00')]), false); // outside the lookback
+});
+
+test('goal modes: no personal goal needed outside commitment mode', () => {
+  const base = { user_id: 'u', week: 1, paused: false, met: false, points: 0, muscles: [] };
+  assert.equal(sessionsToGo({ ...base, counted: 0, commitment: null }, 'points'), 1);
+  assert.equal(sessionsToGo({ ...base, counted: 1, commitment: null, met: true }, 'body'), 0);
+  assert.equal(threadState({ ...base, counted: 0, commitment: null }, 1, 1, 'points'), threadState({ ...base, counted: 0, commitment: 1 }, 1, 1));
+  assert.equal(threadState({ ...base, counted: 0, commitment: null }, 1, 1), 'uncommitted');
+});
+
+test('weekQuest speaks in the season’s unit', () => {
+  const w = { week: 1, expected: 4, met: 2, paused: 0, strong: false, full_week: false, points: 60, muscles: ['legs', 'back', 'core'] as Muscle[] };
+  const s = { threshold_pct: 75, weekly_points: 100, body_target: 6 };
+  assert.deepEqual(weekQuest({ ...s, goal_mode: 'points' }, w), { mode: 'points', current: 60, target: 100, remaining: 40, done: false });
+  assert.deepEqual(weekQuest({ ...s, goal_mode: 'body' }, w), { mode: 'body', current: 3, target: 6, remaining: 3, done: false });
+  assert.deepEqual(weekQuest({ ...s, goal_mode: 'commitment' }, w), { mode: 'commitment', current: 2, target: 3, remaining: 1, done: false });
 });

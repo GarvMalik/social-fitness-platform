@@ -22,7 +22,8 @@ export function Chip({ label, selected, onPress, icon, leading, role = 'radio', 
     >
       {leading}
       {icon ? <Icon name={icon} size="sm" color={selected ? 'accent' : 'textSecondary'} /> : null}
-      <Text variant="callout" color={selected ? 'text' : 'textSecondary'} style={selected ? { fontWeight: '600' } : null}>{label}</Text>
+      {/* Same weight in both states, so selecting a chip never changes its width and shifts the row. */}
+      <Text variant="callout" color={selected ? 'text' : 'textSecondary'} style={{ fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -49,7 +50,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
 }
 
 /** − value + stepper with a big tabular number. */
-export function Stepper({ value, min, max, onChange, label, format }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string; format?: (v: number) => string }) {
+export function Stepper({ value, min, max, onChange, label, format, step = 1 }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string; format?: (v: number) => string; step?: number }) {
   const { color } = useTheme();
   const btn = (delta: number, icon: IconName, name: string) => {
     const disabled = value + delta < min || value + delta > max;
@@ -68,16 +69,16 @@ export function Stepper({ value, min, max, onChange, label, format }: { value: n
       accessibilityValue={{ min, max, now: value, text: format ? format(value) : String(value) }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => {
-        if (e.nativeEvent.actionName === 'increment' && value < max) onChange(value + 1);
-        if (e.nativeEvent.actionName === 'decrement' && value > min) onChange(value - 1);
+        if (e.nativeEvent.actionName === 'increment' && value < max) onChange(Math.min(max, value + step));
+        if (e.nativeEvent.actionName === 'decrement' && value > min) onChange(Math.max(min, value - step));
       }}
     >
-      {btn(-1, 'minus', 'Decrease')}
+      {btn(-step, 'minus', 'Decrease')}
       <View style={{ flex: 1, alignItems: 'center' }}>
         <Text variant="display" style={{ fontVariant: ['tabular-nums'] }}>{value}</Text>
         {format ? <Text variant="footnote" color="textSecondary">{format(value)}</Text> : null}
       </View>
-      {btn(1, 'plus', 'Increase')}
+      {btn(step, 'plus', 'Increase')}
     </View>
   );
 }

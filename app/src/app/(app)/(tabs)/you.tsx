@@ -11,6 +11,10 @@ import { activityLine } from '@/components/FeedCard';
 import { useApi, useAuth } from '@/lib/auth';
 import { useQuery } from '@/data/query';
 import { monthYear } from '@/lib/format';
+import { BodyMap } from '@/components/BodyMap';
+import { BadgeGrid } from '@/components/GameParts';
+import { Card } from '@/components/Card';
+import { useGameUi } from '@/lib/prefs';
 import { copy } from '@/copy/en';
 import { radius, space, useTheme } from '@/theme';
 
@@ -22,10 +26,14 @@ export default function You() {
   const { color } = useTheme();
   const stats = useQuery(() => api.myStats(), [api]);
   const history = useQuery(() => api.feed({ userId: api.userId, limit: 8 }), [api]);
+  const progress = useQuery(() => api.myProgress(), [api]);
+  const ui = useGameUi();
   const s = stats.data;
+  const pr = progress.data;
+  const earned = pr?.badges.filter((b) => b.earned).length ?? 0;
 
   return (
-    <Screen edges={['top']} onRefresh={() => { stats.reload(); history.reload(); }} refreshing={stats.refreshing}>
+    <Screen edges={['top']} onRefresh={() => { stats.reload(); history.reload(); progress.reload(); }} refreshing={stats.refreshing}>
       <DemoBanner />
       <View style={styles.profile}>
         <Avatar name={profile?.display_name ?? '?'} colorIndex={profile?.color_index ?? 0} size={88} />
@@ -50,6 +58,19 @@ export default function You() {
         </View>
       </Section>
 
+      <Section eyebrow={copy.game.body.week}>
+        <Card>
+          <BodyMap heat={pr?.weekHeat ?? {}} size={170} />
+          {pr && Object.keys(pr.weekHeat).length === 0 ? <Text variant="footnote" color="textSecondary" align="center">{copy.game.body.weekEmpty}</Text> : null}
+        </Card>
+      </Section>
+
+      {ui.badges && pr ? (
+        <Section eyebrow={`${copy.game.badges.title} · ${copy.game.badges.earned(earned, pr.badges.length)}`} hint={copy.game.badges.lead}>
+          <BadgeGrid badges={pr.badges} />
+        </Section>
+      ) : null}
+
       <Section eyebrow={t.history}>
         {(history.data ?? []).length === 0 ? (
           <Text color="textSecondary">{t.noHistory}</Text>
@@ -70,6 +91,7 @@ export default function You() {
       <Section eyebrow={t.settings}>
         <RowGroup>
           <ListRow icon="user" title={t.profile} onPress={() => router.push('/settings/profile')} />
+          <ListRow icon="sliders" title={copy.game.settings.title} value={ui.calm ? copy.game.calm.title : undefined} onPress={() => router.push('/settings/game')} />
           <ListRow icon="bell" title={t.notifications} onPress={() => router.push('/settings/notifications')} />
           <ListRow icon="shield" title={t.privacy} onPress={() => router.push('/settings/privacy')} />
           <ListRow icon="info" title={t.about} onPress={() => router.push('/settings/about')} />

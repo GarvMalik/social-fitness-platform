@@ -29,8 +29,13 @@ All decisions below were proposed on **2026-12-14** at the end of Phase 0 (Disco
 | [D-017](#d-017-working-codename-talkoot) | Working codename "Talkoot"; real name chosen in Phase 1 | Brand | Easy | Proposed |
 | [D-018](#d-018-north-star-metric-strong-group-weeks) | North Star: strong group-weeks, with wellbeing guardrails | Metrics | Easy | Proposed |
 | [D-019](#d-019-english-and-finnish-at-launch) | English and Finnish at launch | Product | Easy | Proposed |
-| [D-020](#d-020-no-in-app-chat-in-the-mvp) | No in-app chat in the MVP | Product | Easy | Proposed |
+| [D-020](#d-020-no-in-app-chat-in-the-mvp) | No in-app chat in the MVP | Product | Easy | **Superseded by D-026** |
 | [D-021](#d-021-go-straight-to-development-validate-in-a-closed-beta) | Go straight to development; validate in a closed beta instead of a concierge pilot | Process | Easy | **Approved 2026-12-14** |
+| [D-022](#d-022-effort-points-with-hard-caps) | Effort points per counted check-in, with hard caps (max 14 a day) | Product / behavioural | Easy | **Requested by founder 2026-12-18** |
+| [D-023](#d-023-body-map-and-muscle-areas) | Body map: 8 trained areas per check-in, gym-centred | Product / privacy | Easy | **Requested by founder 2026-12-18** |
+| [D-024](#d-024-group-goal-modes) | Three group goal modes per season: personal goals, team points, full body | Product | Medium | **Requested by founder 2026-12-18** |
+| [D-025](#d-025-public-groups-and-discover) | Public groups and Discover; check-ins reach public groups only when shared there | Product / privacy / legal | Hard to undo once public | **Requested by founder 2026-12-18** (supersedes part of D-006 and D-007) |
+| [D-026](#d-026-group-chat) | Text chat inside groups | Product / moderation | Medium | **Requested by founder 2026-12-18** (supersedes D-020) |
 
 ---
 
@@ -134,3 +139,29 @@ All decisions below were proposed on **2026-12-14** at the end of Phase 0 (Disco
 - **Decision:** Skip the concierge pilot and move into development. The core mechanic is validated with real groups in a closed beta instead.
 - **Consequences (accepted):** The mechanic (D-004) is tested only after it is built, so a wrong mechanic costs build time rather than pilot weeks. "Should have" MVP items that were pilot-gated (teams, standings, share cards, goal helper, co-admins, dispute flag) now need a decision on judgement alone.
 - **Mitigations:** Build the season engine so that modes (Together, Teams, standings) are configuration, not separate code; ship to a small closed beta (TestFlight / Play closed testing) as early as possible and treat the first 2–3 seasons as the pilot; keep the beta success criteria in `MVP_DEFINITION.md` §5 as the gate.
+
+## D-022: Effort points with hard caps
+- **Date:** 2026-12-18. **Status:** Requested by the founder; built. Details in [GAME_DESIGN.md](../product/GAME_DESIGN.md) §4.
+- **Decision:** Each counted check-in earns points on the server: 4 for showing up, 1 per 15 minutes up to 90 minutes, and a body-area bonus up to 4. At most 14 a day, because only one check-in a day counts.
+- **Why it changes the earlier stance:** The strategy rejected points for intensity, calories and distance. These points are for time and variety, and the caps keep the spread between people small (about 2× on a given day).
+- **Guardrails:** No rankings; no per-person points on screen (only group totals); calm mode; nothing to win against strangers, so there is nothing worth faking.
+
+## D-023: Body map and muscle areas
+- **Date:** 2026-12-18. **Status:** Requested by the founder; built.
+- **Decision:** Check-ins record which of 8 broad areas were trained (chest, back, shoulders, arms, core, glutes, legs, cardio). Non-gym activities pre-fill areas.
+- **Privacy:** Broad areas only; no weights, measurements or body photos. Still treated as potential health data (D-013).
+
+## D-024: Group goal modes
+- **Date:** 2026-12-18. **Status:** Requested by the founder; built.
+- **Decision:** A season's goal is one of: personal goals (original D-004 mechanic), team points (weekly points target) or full body (cover N of 8 areas together). The weave, quest and milestones work for all three.
+
+## D-025: Public groups and Discover
+- **Date:** 2026-12-18. **Status:** Requested by the founder; built. Supersedes the "public groups" exclusion in D-007 and part of D-006.
+- **Decision:** Owners can make a group public. Public groups are listed in Discover and anyone 16+ can join (max 50 members). Discover shows no member information.
+- **Privacy design:** A check-in reaches co-members in public groups only when the author ticks "Also share to public groups". Photo access is checked per check-in, not per person.
+- **Risks accepted for the beta:** More DSA exposure (risk L7), moderation load, strangers in groups. Mitigations: reporting on groups, members and messages; admins can remove; no direct messages.
+
+## D-026: Group chat
+- **Date:** 2026-12-18. **Status:** Requested by the founder; built. Supersedes D-020.
+- **Decision:** Each group has a plain-text "Talk" channel for members. 1,000 characters, 20 messages a minute at most, reportable, deletable by the author and admins.
+

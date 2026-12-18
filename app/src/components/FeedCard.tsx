@@ -53,7 +53,8 @@ export function FeedCard({ item, onOpen, onReact, myId }: { item: FeedItem; onOp
     openTimer.current = setTimeout(onOpen, 300);
   };
 
-  const label = `${item.author.name}, ${activityLine(item)}${item.note ? `. ${item.note}` : ''}${item.counted.length ? `. ${copy.feed.counted}` : ''}`;
+  const areas = item.muscles.map((m) => copy.game.muscle[m]).join(' · ');
+  const label = `${item.author.name}, ${activityLine(item)}${areas ? `. ${areas}` : ''}${item.note ? `. ${item.note}` : ''}${item.counted.length ? `. ${copy.feed.counted}` : ''}`;
 
   return (
     <View style={[styles.card, { backgroundColor: color.surface, borderColor: color.divider }]}>
@@ -91,9 +92,10 @@ export function FeedCard({ item, onOpen, onReact, myId }: { item: FeedItem; onOp
           <View style={[styles.tileIcon, { backgroundColor: tint }]}>
             <ActivityIcon type={item.activity_type} size={28} color={color.surface} />
           </View>
-          <View style={{ gap: 0 }}>
+          <View style={{ gap: 0, flex: 1 }}>
             <Text variant="title2">{copy.checkIn.types[item.activity_type]}</Text>
             {item.duration_min ? <Text variant="callout" color="textSecondary" style={{ fontVariant: ['tabular-nums'] }}>{copy.feed.minutes(item.duration_min)}</Text> : null}
+            {areas ? <Text variant="footnote" color="textSecondary" numberOfLines={1}>{areas}</Text> : null}
           </View>
         </Pressable>
       )}

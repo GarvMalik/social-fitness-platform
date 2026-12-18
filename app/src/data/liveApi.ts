@@ -1,16 +1,18 @@
 import { supabase } from '@/lib/supabase';
-import type { Api, FeedFilter, MyStats } from './api';
+import type { Api, FeedFilter, MyProgress, MyStats } from './api';
 import { COMEBACK_LOOKBACK_DAYS, isComeback } from './api';
-import { currentWeek } from './season';
+import { currentWeek, localDate, mondayOf } from './season';
+import { badges, cleanMuscles, muscleHeat, type Muscle } from './game';
 import type {
-  ActivityType, CheckInInput, Profile, CheckInOutcome, Comment, FeedItem, GroupDetail, GroupSummary, Invite, Member, MemberWeek,
-  ReactionKind, ReactionSummary, Role, Season, SeasonResult, StartSeasonInput, Visibility, WeekStatus,
+  ActivityType, CheckInInput, Profile, CheckInOutcome, Comment, FeedItem, GroupDetail, GroupInfo, GroupSummary, Invite, Member, MemberWeek,
+  Message, PublicGroup, ReactionKind, ReactionSummary, Role, Season, SeasonResult, StartSeasonInput, Visibility, WeekStatus,
 } from './types';
 
 const BUCKET = 'checkin-photos';
 const ROLE_ORDER = { owner: 0, admin: 1, member: 2 } as const;
 const REACTION_ORDER: ReactionKind[] = ['clap', 'strong', 'heart', 'smile'];
-const SEASON_COLS = 'id, group_id, name, timezone, starts_on, weeks, min_minutes, threshold_pct, target_strong_weeks, mode, max_rest_weeks, status';
+const SEASON_COLS = 'id, group_id, name, timezone, starts_on, weeks, min_minutes, threshold_pct, target_strong_weeks, mode, max_rest_weeks, status, goal_mode, weekly_points, body_target';
+const GROUP_COLS = 'id, name, color_index, visibility, description, focus';
 
 function check<T>(res: { data: T; error: unknown }): T {
   if (res.error) throw res.error;
@@ -27,7 +29,10 @@ type MemberRow = { group_id: string; user_id: string; role: Role; profiles: { di
 const toMember = (m: MemberRow): Member => ({ user_id: m.user_id, role: m.role, display_name: m.profiles?.display_name ?? '—', color_index: m.profiles?.color_index ?? 0 });
 const sortMembers = (a: Member, b: Member) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.display_name.localeCompare(b.display_name);
 
-type ActivityRow = { id: string; user_id: string; activity_type: ActivityType; started_at: string; duration_min: number | null; note: string | null; visibility: Visibility; created_at: string; photo_path: string | null };
+type ActivityRow = {
+  id: string; user_id: string; activity_type: ActivityType; started_at: string; duration_min: number | null; note: string | null;
+  visibility: Visibility; created_at: string; photo_path: string | null; muscles: string[] | null; points: number; share_public: boolean;
+};
 
 export function createLiveApi(userId: string): Api {
   async function seasonData(season: Season) {
@@ -85,12 +90,13 @@ export function createLiveApi(userId: string): Api {
         counted: [...counted.values()].filter((c) => c.total > 0).map(({ group_id, group_name, week }) => ({ group_id, group_name, week })),
         reactions: summary,
         comment_count: (comments ?? []).filter((c: { activity_id: string }) => c.activity_id === r.id).length,
-        comeback,
+        comeback, muscles: cleanMuscles(r.muscles ?? []), points: r.points ?? 0, share_public: !!r.share_public,
       };
     });
   }
 
-  const ACTIVITY_COLS = 'id, user_id, activity_type, started_at, duration_min, note, visibility, created_at, photo_path';
+  const ACTIVITY_COLS = 'id, user_id, activity_type, started_at, duration_min, note, visibility, created_at, photo_path, muscles, points, share_public';
+  const groupPoints = (id: string) => rpc<number>('group_points', { p_group: id }).then((n) => n ?? 0);
 
   const api: Api = {
     mode: 'live',
@@ -120,8 +126,40 @@ export function createLiveApi(userId: string): Api {
       return { checkInsTotal: all.count ?? 0, checkInsThisMonth: month.count ?? 0, weeksMet, groups: groups.length, firstCheckIn: first.data?.[0]?.started_at ?? null };
     },
 
+    async myProgress(): Promise<MyProgress> {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      const monday = mondayOf(localDate(tz));
+      const [rows, given, groups] = await Promise.all([
+        supabase.from('activities').select('activity_type, started_at, created_at, muscles, points, visibility, photo_path')
+          .eq('user_id', userId).order('started_at', { ascending: false }).limit(500).then(check),
+        supabase.from('reactions').select('activity_id', { count: 'exact', head: true }).eq('user_id', userId),
+        api.listGroups(),
+      ]);
+      type Row = { activity_type: ActivityType; started_at: string; created_at: string; muscles: string[] | null; points: number; visibility: Visibility; photo_path: string | null };
+      const mine = (rows ?? []) as Row[];
+      // The first group check-in of each day counts for points, as in the database.
+      const seen = new Set<string>();
+      const week = [...mine].sort((a, b) => a.created_at.localeCompare(b.created_at)).filter((a) => {
+        const d = localDate(tz, new Date(a.started_at));
+        if (a.visibility !== 'group' || mondayOf(d) !== monday || seen.has(d)) return false;
+        seen.add(d); return true;
+      });
+      let strongWeeksPart = 0;
+      for (const g of groups) strongWeeksPart += g.weeks.filter((w) => w.strong && g.memberWeeks.some((m) => m.week === w.week && m.user_id === userId && m.met)).length;
+      const ended = groups.length ? await supabase.from('seasons').select('id', { count: 'exact', head: true }).eq('status', 'ended').in('group_id', groups.map((g) => g.id)) : { count: 0 };
+      const starts = mine.map((a) => a.started_at);
+      return {
+        weekPoints: week.reduce((s, a) => s + (a.points ?? 0), 0),
+        weekHeat: muscleHeat(week.map((a) => cleanMuscles(a.muscles ?? []))),
+        badges: badges({
+          activities: mine.map((a) => ({ type: a.activity_type, startedAt: a.started_at, muscles: cleanMuscles(a.muscles ?? []) as Muscle[], photo: !!a.photo_path, comeback: isComeback(a.started_at, starts) })),
+          reactionsGiven: given.count ?? 0, strongWeeksPart, seasonsFinished: ended.count ?? 0, restedAndBack: false,
+        }),
+      };
+    },
+
     async listGroups() {
-      const mine = check(await supabase.from('group_members').select('role, groups(id, name, color_index)').eq('user_id', userId).eq('state', 'active')) as unknown as { role: Role; groups: { id: string; name: string; color_index: number } | null }[];
+      const mine = check(await supabase.from('group_members').select(`role, groups(${GROUP_COLS})`).eq('user_id', userId).eq('state', 'active')) as unknown as { role: Role; groups: GroupInfo | null }[];
       const rows = (mine ?? []).filter((r) => r.groups);
       if (rows.length === 0) return [];
       const ids = rows.map((r) => r.groups!.id);
@@ -133,6 +171,7 @@ export function createLiveApi(userId: string): Api {
         const g = r.groups!;
         const gm = ((members ?? []) as unknown as MemberRow[]).filter((m) => m.group_id === g.id).map(toMember).sort(sortMembers);
         const season = ((seasons ?? []) as Season[]).find((s) => s.group_id === g.id) ?? null;
+        const totalPoints = await groupPoints(g.id);
         let thisWeek: WeekStatus | null = null; let myWeek: MemberWeek | null = null; let strongWeeks = 0; let cw: number | null = null; let now: MemberWeek[] = []; let allMw: MemberWeek[] = []; let allW: WeekStatus[] = [];
         if (season) {
           cw = currentWeek(season);
@@ -143,16 +182,17 @@ export function createLiveApi(userId: string): Api {
           strongWeeks = d.weeks.filter((w) => w.strong && w.week <= (cw ?? 0)).length;
           allMw = d.memberWeeks; allW = d.weeks;
         }
-        return { id: g.id, name: g.name, color_index: g.color_index, role: r.role, member_count: gm.length, season, currentWeek: cw, thisWeek, myWeek, strongWeeks, members: gm, memberWeeksNow: now, memberWeeks: allMw, weeks: allW };
+        return { ...g, role: r.role, member_count: gm.length, totalPoints, season, currentWeek: cw, thisWeek, myWeek, strongWeeks, members: gm, memberWeeksNow: now, memberWeeks: allMw, weeks: allW };
       }));
       return out.sort((a, b) => a.name.localeCompare(b.name));
     },
 
     async getGroup(id): Promise<GroupDetail> {
-      const [group, members, seasons] = await Promise.all([
-        supabase.from('groups').select('id, name, color_index').eq('id', id).maybeSingle().then(check),
+      const [group, members, seasons, totalPoints] = await Promise.all([
+        supabase.from('groups').select(GROUP_COLS).eq('id', id).maybeSingle().then(check),
         supabase.from('group_members').select('group_id, user_id, role, profiles(display_name, color_index)').eq('group_id', id).eq('state', 'active').then(check),
         supabase.from('seasons').select(SEASON_COLS).eq('group_id', id).order('starts_on', { ascending: false }).then(check),
+        groupPoints(id),
       ]);
       if (!group) throw new Error('not_allowed');
       const list = ((members ?? []) as unknown as MemberRow[]).map(toMember).sort(sortMembers);
@@ -164,15 +204,22 @@ export function createLiveApi(userId: string): Api {
         memberWeeks = d.memberWeeks; weeks = d.weeks; restWeeks = (rw ?? []) as { user_id: string; week: number }[];
       }
       return {
-        group: group as GroupDetail['group'], members: list, myRole: list.find((m) => m.user_id === userId)?.role ?? 'member',
+        group: group as GroupInfo, totalPoints, members: list, myRole: list.find((m) => m.user_id === userId)?.role ?? 'member',
         season, currentWeek: season ? currentWeek(season) : null, memberWeeks, weeks, restWeeks,
         pastSeasons: all.filter((s) => s.status === 'ended').map((s) => ({ id: s.id, name: s.name, weeks: s.weeks, starts_on: s.starts_on })),
       };
     },
 
-    async createGroup(name, colorIndex) {
-      return rpc<string>('create_group', { p_name: name.trim(), p_color_index: colorIndex });
+    async createGroup(i) {
+      return rpc<string>('create_group', { p_name: i.name.trim(), p_color_index: i.colorIndex, p_visibility: i.visibility, p_description: i.description.trim() || null, p_focus: i.focus });
     },
+    async updateGroupProfile(id, p) {
+      await rpc('update_group_profile', { p_group: id, p_description: p.description.trim() || null, p_focus: p.focus, p_visibility: p.visibility });
+    },
+    async discoverGroups(query, focus) {
+      return (await rpc<PublicGroup[]>('discover_groups', { p_query: query.trim() || null, p_focus: focus })) ?? [];
+    },
+    async joinPublicGroup(id) { return rpc<string>('join_public_group', { p_group: id }); },
     async updateGroup(id, name, colorIndex) {
       await rpc('update_group', { p_group: id, p_name: name.trim(), p_color_index: colorIndex });
     },
@@ -203,6 +250,7 @@ export function createLiveApi(userId: string): Api {
       return rpc<string>('start_season', {
         p_group: i.groupId, p_name: i.name.trim(), p_timezone: i.timezone, p_starts_on: i.startsOn, p_weeks: i.weeks,
         p_target_strong_weeks: i.targetStrongWeeks, p_min_minutes: i.minMinutes, p_threshold_pct: i.thresholdPct,
+        p_goal_mode: i.goalMode, p_weekly_points: i.goalMode === 'points' ? i.weeklyPoints : null, p_body_target: i.goalMode === 'body' ? i.bodyTarget : null,
       });
     },
     async endSeason(seasonId) { await rpc('end_season', { p_season: seasonId }); },
@@ -238,9 +286,10 @@ export function createLiveApi(userId: string): Api {
       const prev = check(await supabase.from('activities').select('started_at').eq('user_id', userId).lt('started_at', input.startedAt.toISOString()).order('started_at', { ascending: false }).limit(1));
       const last = (prev as { started_at: string }[] | null)?.[0];
       const comeback = !!last && isComeback(input.startedAt.toISOString(), [last.started_at]);
-      const res = await rpc<{ activity_id: string; duplicate: boolean; seasons: { season_id: string; group_id: string; week: number; result: SeasonResult }[] }>('log_activity', {
+      const res = await rpc<{ activity_id: string; duplicate: boolean; points: number; muscles: string[]; seasons: { season_id: string; group_id: string; week: number; result: SeasonResult }[] }>('log_activity', {
         p_client_key: input.clientKey, p_type: input.type, p_started_at: input.startedAt.toISOString(),
         p_duration_min: input.durationMin, p_note: input.note.trim() || null, p_visibility: input.visibility,
+        p_muscles: input.muscles.length ? input.muscles : null, p_share_public: input.sharePublic && input.visibility === 'group',
       });
       let photoFailed = false;
       if (input.photoUri && !res.duplicate) {
@@ -256,7 +305,7 @@ export function createLiveApi(userId: string): Api {
       const names = gids.length ? check(await supabase.from('groups').select('id, name').in('id', gids)) : [];
       const nm = new Map((names ?? []).map((g: { id: string; name: string }) => [g.id, g.name]));
       return {
-        activityId: res.activity_id, duplicate: res.duplicate, comeback, photoFailed,
+        activityId: res.activity_id, duplicate: res.duplicate, comeback, photoFailed, points: res.points ?? 0, muscles: cleanMuscles(res.muscles ?? []),
         results: res.seasons.map((s) => ({ ...s, group_name: nm.get(s.group_id) ?? '' })),
       };
     },
@@ -269,8 +318,20 @@ export function createLiveApi(userId: string): Api {
       await rpc('report_content', { p_type: type, p_target: targetId, p_reason: reason, p_details: details || null, p_group: groupId ?? null });
     },
 
+    async messages(groupId) {
+      const rows = check(await supabase.from('group_messages').select('id, user_id, body, created_at').eq('group_id', groupId)
+        .is('deleted_at', null).order('created_at', { ascending: false }).limit(100)) as { id: string; user_id: string; body: string; created_at: string }[] | null;
+      const list = (rows ?? []).reverse();
+      const ids = [...new Set(list.map((m) => m.user_id))];
+      const ps = ids.length ? check(await supabase.from('profiles').select('id, display_name, color_index').in('id', ids)) : [];
+      const pm = new Map((ps ?? []).map((p: { id: string; display_name: string; color_index: number }) => [p.id, { name: p.display_name, colorIndex: p.color_index }]));
+      return list.map((m): Message => ({ ...m, author: pm.get(m.user_id) ?? { name: 'Former member', colorIndex: 0 } }));
+    },
+    async postMessage(groupId, body) { await rpc('post_message', { p_group: groupId, p_body: body.trim() }); },
+    async deleteMessage(messageId) { await rpc('delete_message', { p_message: messageId }); },
+
     async exportData() {
-      const [profile, memberships, activities, commitments, restWeeks, comments, reactions] = await Promise.all([
+      const [profile, memberships, activities, commitments, restWeeks, comments, reactions, messages] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', userId).maybeSingle().then(check),
         supabase.from('group_members').select('group_id, role, state, joined_at, groups(name)').eq('user_id', userId).then(check),
         supabase.from('activities').select('*').eq('user_id', userId).then(check),
@@ -278,8 +339,9 @@ export function createLiveApi(userId: string): Api {
         supabase.from('rest_weeks').select('*').eq('user_id', userId).then(check),
         supabase.from('comments').select('*').eq('user_id', userId).then(check),
         supabase.from('reactions').select('*').eq('user_id', userId).then(check),
+        supabase.from('group_messages').select('*').eq('user_id', userId).then(check),
       ]);
-      return { exported_at: new Date().toISOString(), profile, memberships, activities, commitments, rest_weeks: restWeeks, comments, reactions };
+      return { exported_at: new Date().toISOString(), profile, memberships, activities, commitments, rest_weeks: restWeeks, comments, reactions, messages };
     },
     async requestDeletion() { await rpc('request_account_deletion'); },
     async deletionRequested() {

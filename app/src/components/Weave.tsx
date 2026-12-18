@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { memberColor, radius, space, useTheme } from '@/theme';
 import { threadState, type ThreadState } from '@/data/season';
+import type { GoalMode } from '@/data/game';
 import type { Member, MemberWeek, WeekStatus } from '@/data/types';
 import { Text } from './Text';
 import { Icon } from './Icon';
@@ -13,6 +14,7 @@ type Props = {
   weeks: WeekStatus[];
   totalWeeks: number;
   current: number | null;
+  mode?: GoalMode;
   /** Compact = no labels, for cards. */
   compact?: boolean;
   onWeekPress?: (week: number) => void;
@@ -25,7 +27,7 @@ type Props = {
  * a row. Meeting your commitment weaves your colour across that row. When everyone meets it, the row becomes
  * a complete band. Missed weeks stay a plain thin thread, never red. Each row has a text equivalent.
  */
-export function Weave({ members, memberWeeks, weeks, totalWeeks, current, compact, onWeekPress, only }: Props) {
+export function Weave({ members, memberWeeks, weeks, totalWeeks, current, compact, onWeekPress, only, mode = 'commitment' }: Props) {
   const { color, memberColors } = useTheme();
   const byKey = new Map(memberWeeks.map((mw) => [`${mw.user_id}:${mw.week}`, mw]));
   const statusByWeek = new Map(weeks.map((w) => [w.week, w]));
@@ -51,7 +53,7 @@ export function Weave({ members, memberWeeks, weeks, totalWeeks, current, compac
       ) : null}
       {(only ?? Array.from({ length: totalWeeks }, (_, i) => i + 1)).map((week) => {
         const st = statusByWeek.get(week);
-        const states = members.map((m) => threadState(byKey.get(`${m.user_id}:${week}`), week, current));
+        const states = members.map((m) => threadState(byKey.get(`${m.user_id}:${week}`), week, current, mode));
         const isCurrent = week === current;
         const future = current !== null && week > current;
         const label = weekLabel(week, st, future, isCurrent);
@@ -89,7 +91,7 @@ export function Weave({ members, memberWeeks, weeks, totalWeeks, current, compac
 function weekLabel(week: number, st: WeekStatus | undefined, future: boolean, current: boolean): string {
   if (future) return `Week ${week}: not started yet`;
   if (!st || st.expected === 0) return `Week ${week}: no commitments yet`;
-  const base = `Week ${week}${current ? ' (this week)' : ''}: ${st.met} of ${st.expected} members met their commitment`;
+  const base = `Week ${week}${current ? ' (this week)' : ''}: ${st.met} of ${st.expected} members did their part`;
   return st.full_week ? `${base}. Complete band.` : st.strong ? `${base}. Strong week.` : `${base}.`;
 }
 

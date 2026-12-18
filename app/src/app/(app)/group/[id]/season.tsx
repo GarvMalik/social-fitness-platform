@@ -53,7 +53,7 @@ export default function SeasonDetail() {
           <Text variant="eyebrow" color="textSecondary">{t.ended}</Text>
           <Text variant="title2">{t.keepsake}</Text>
           <Text>{t.keepsakeBody(strong, s.target_strong_weeks)}</Text>
-          <Weave members={d.members} memberWeeks={d.memberWeeks} weeks={d.weeks} totalWeeks={s.weeks} current={cw} />
+          <Weave mode={s.goal_mode} members={d.members} memberWeeks={d.memberWeeks} weeks={d.weeks} totalWeeks={s.weeks} current={cw} />
           {admin ? <Button label={t.next} icon="play" variant="celebrate" onPress={async () => {
             try { await api.endSeason(s.id); invalidate(); router.replace({ pathname: '/group/[id]/season-new', params: { id } }); } catch (e) { toast({ message: errorMessage(e), icon: 'alert-circle' }); }
           }} /> : null}
@@ -69,7 +69,7 @@ export default function SeasonDetail() {
       {!over ? (
         <Section eyebrow={copy.group.weave}>
           <Card>
-            <Weave members={d.members} memberWeeks={d.memberWeeks} weeks={d.weeks} totalWeeks={s.weeks} current={cw}
+            <Weave mode={s.goal_mode} members={d.members} memberWeeks={d.memberWeeks} weeks={d.weeks} totalWeeks={s.weeks} current={cw}
               onWeekPress={(w) => router.push({ pathname: '/group/[id]/week/[week]', params: { id, week: String(w) } })} />
             <WeaveLegend />
           </Card>
@@ -93,7 +93,7 @@ export default function SeasonDetail() {
       </Section>
 
       <Section eyebrow={t.rules}>
-        <Card tone="muted"><Text variant="callout">{t.summary(s.weeks, s.target_strong_weeks, s.threshold_pct, s.min_minutes)}</Text></Card>
+        <Card tone="muted"><Text variant="callout">{t.summary(s.weeks, s.target_strong_weeks, s.goal_mode === 'points' ? copy.game.modes.summary.points(s.weekly_points ?? 0) : s.goal_mode === 'body' ? copy.game.modes.summary.body(s.body_target ?? 8) : copy.game.modes.summary.commitment(s.threshold_pct), s.min_minutes)}</Text></Card>
       </Section>
 
       {d.pastSeasons.length > 0 ? (

@@ -6,16 +6,17 @@ import { Icon, type IconName } from './Icon';
 import { tap } from '@/lib/haptics';
 
 /** A titled group of content: eyebrow, optional title, optional trailing action. */
-export function Section({ eyebrow, title, action, children, gap = space[3] }: {
-  eyebrow?: string; title?: string; action?: { label: string; onPress: () => void }; children: ReactNode; gap?: number;
+export function Section({ eyebrow, title, hint, action, children, gap = space[3] }: {
+  eyebrow?: string; title?: string; hint?: string; action?: { label: string; onPress: () => void }; children: ReactNode; gap?: number;
 }) {
   return (
     <View style={{ gap }}>
-      {eyebrow || title || action ? (
+      {eyebrow || title || hint || action ? (
         <View style={styles.head}>
           <View style={{ flex: 1, gap: 2 }}>
             {eyebrow ? <Text variant="eyebrow" color="textTertiary">{eyebrow}</Text> : null}
             {title ? <Text variant="title2">{title}</Text> : null}
+            {hint ? <Text variant="footnote" color="textSecondary">{hint}</Text> : null}
           </View>
           {action ? <LinkButton label={action.label} onPress={action.onPress} /> : null}
         </View>
