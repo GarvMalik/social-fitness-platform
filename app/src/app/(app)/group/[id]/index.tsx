@@ -64,7 +64,7 @@ export default function GroupHome() {
   const react = async (aid: string, kind: ReactionKind) => {
     const item = feed.data?.find((f) => f.id === aid);
     if (!item) return;
-    reactions.apply(item, kind, { name: profile?.display_name ?? '', colorIndex: profile?.color_index ?? 0 });
+    reactions.apply(item, kind, { name: profile?.display_name ?? '', colorIndex: profile?.color_index ?? 0, avatar: profile?.avatar });
     try { await api.toggleReaction(aid, kind); } finally { await feed.reload(); reactions.reset(); }
   };
 

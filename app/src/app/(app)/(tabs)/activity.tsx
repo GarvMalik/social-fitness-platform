@@ -25,7 +25,7 @@ export default function Activity() {
   const react = useCallback(async (id: string, kind: ReactionKind) => {
     const item = feed.data?.find((f) => f.id === id);
     if (!item) return;
-    reactions.apply(item, kind, { name: profile?.display_name ?? '', colorIndex: profile?.color_index ?? 0 });
+    reactions.apply(item, kind, { name: profile?.display_name ?? '', colorIndex: profile?.color_index ?? 0, avatar: profile?.avatar });
     try { await api.toggleReaction(id, kind); } finally { await feed.reload(); reactions.reset(); }
   }, [api, feed, reactions, profile]);
 

@@ -3,6 +3,7 @@ import type {
   NewGroupInput, Profile, PublicGroup, ReactionKind, ReportReason, Role, StartSeasonInput,
 } from './types';
 import type { Badge, Muscle } from './game';
+import type { AvatarConfig } from '@/characters/avatar';
 import type { Equipment, Exercise } from './exercises';
 import type { WorkoutInput, WorkoutRecord } from './workout';
 
@@ -27,6 +28,8 @@ export interface Api {
 
   me(): Promise<Profile | null>;
   updateProfile(name: string, colorIndex: number): Promise<void>;
+  /** Save the caller's avatar config, or null to go back to the initial. */
+  setAvatar(avatar: AvatarConfig | null): Promise<void>;
   myStats(): Promise<MyStats>;
   myProgress(): Promise<MyProgress>;
 

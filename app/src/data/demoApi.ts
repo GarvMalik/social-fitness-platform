@@ -5,6 +5,7 @@ import type { Api, FeedFilter } from './api';
 import { findExercise, type Exercise } from './exercises';
 import type { WorkoutRecord } from './workout';
 import { isComeback } from './api';
+import { randomAvatar } from '@/characters/avatar';
 import { addDays, currentWeek, localDate, mondayOf, seasonWeek } from './season';
 import { badges, cleanMuscles, defaultMuscles, muscleHeat, pointsFor, suggestedWeeklyPoints, type GoalMode, type GroupFocus, type Muscle } from './game';
 import type {
@@ -77,14 +78,15 @@ export function createDemoApi(): Api {
   const todayDow = Math.round((Date.parse(today) - Date.parse(monday)) / 86_400_000); // 0 = Monday
   const seasonStart = addDays(monday, -14); // so this is week 3
 
-  const people: Record<string, { display_name: string; color_index: number }> = {
-    [ME]: { display_name: 'Garv', color_index: 0 },
-    aino: { display_name: 'Aino', color_index: 1 },
-    mikko: { display_name: 'Mikko', color_index: 2 },
+  // Some sample people have made an avatar and some haven't, so both looks show. You start with your initial.
+  const people: Record<string, { display_name: string; color_index: number; avatar?: unknown }> = {
+    [ME]: { display_name: 'Garv', color_index: 0, avatar: null },
+    aino: { display_name: 'Aino', color_index: 1, avatar: randomAvatar(11) },
+    mikko: { display_name: 'Mikko', color_index: 2, avatar: randomAvatar(23) },
     sanna: { display_name: 'Sanna', color_index: 3 },
-    leo: { display_name: 'Leo', color_index: 5 },
+    leo: { display_name: 'Leo', color_index: 5, avatar: randomAvatar(47) },
     emil: { display_name: 'Emil', color_index: 6 },
-    noora: { display_name: 'Noora', color_index: 7 },
+    noora: { display_name: 'Noora', color_index: 7, avatar: randomAvatar(5) },
   };
 
   const groups: GroupRow[] = [
@@ -320,7 +322,7 @@ export function createDemoApi(): Api {
 
   const toMembers = (g: GroupRow): Member[] => {
     const order = { owner: 0, admin: 1, member: 2 } as const;
-    return g.members.map((m) => ({ user_id: m.user_id, role: m.role, display_name: people[m.user_id]?.display_name ?? '—', color_index: people[m.user_id]?.color_index ?? 0 }))
+    return g.members.map((m) => ({ user_id: m.user_id, role: m.role, display_name: people[m.user_id]?.display_name ?? '—', color_index: people[m.user_id]?.color_index ?? 0, avatar: people[m.user_id]?.avatar ?? null }))
       .sort((a, b) => order[a.role] - order[b.role] || a.display_name.localeCompare(b.display_name));
   };
   const info = (g: GroupRow): GroupInfo => ({ id: g.id, name: g.name, color_index: g.color_index, visibility: g.visibility, description: g.description, focus: g.focus });
@@ -331,7 +333,7 @@ export function createDemoApi(): Api {
   const sharesGroup = (user: string, privateOnly: boolean) => user === ME || myGroups().some((g) => (!privateOnly || g.visibility === 'private') && g.members.some((m) => m.user_id === user));
   // Same rule as private.can_see_activity.
   const canSee = (a: Activity) => !a.deleted && (a.user_id === ME || (a.visibility === 'group' && (sharesGroup(a.user_id, true) || (a.share_public && sharesGroup(a.user_id, false)))));
-  const person = (id: string) => ({ name: people[id]?.display_name ?? 'Former member', colorIndex: people[id]?.color_index ?? 0 });
+  const person = (id: string) => ({ name: people[id]?.display_name ?? 'Former member', colorIndex: people[id]?.color_index ?? 0, avatar: people[id]?.avatar ?? null });
 
   function toItem(a: Activity): FeedItem {
     const counted: FeedItem['counted'] = [];
@@ -380,7 +382,8 @@ export function createDemoApi(): Api {
     userId: ME,
 
     async me() { return wait({ id: ME, ...people[ME]! }, 30); },
-    async updateProfile(name, colorIndex) { people[ME] = { display_name: name.trim(), color_index: colorIndex }; return wait(undefined); },
+    async updateProfile(name, colorIndex) { people[ME] = { ...people[ME], display_name: name.trim(), color_index: colorIndex }; return wait(undefined); },
+    async setAvatar(avatar) { people[ME] = { ...people[ME]!, avatar }; return wait(undefined); },
     async myStats() {
       const mine = activities.filter((a) => a.user_id === ME && !a.deleted);
       const month = today.slice(0, 7);

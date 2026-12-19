@@ -34,7 +34,7 @@ export default function Home() {
   const groups = useQuery(() => api.listGroups(), [api]);
   const feed = useQuery(() => api.feed({ limit: 3 }), [api]);
   const reactions = useOptimisticReactions();
-  const me = useMemo(() => ({ name: profile?.display_name ?? '', colorIndex: profile?.color_index ?? 0 }), [profile]);
+  const me = useMemo(() => ({ name: profile?.display_name ?? '', colorIndex: profile?.color_index ?? 0, avatar: profile?.avatar }), [profile]);
 
   const react = useCallback(async (id: string, kind: ReactionKind) => {
     const item = feed.data?.find((f) => f.id === id);
@@ -61,7 +61,7 @@ export default function Home() {
           <Text variant="title1">{t.greeting(profile?.display_name ?? '')}</Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={copy.tabs.you} onPress={() => router.push('/you')} hitSlop={8}>
-          <Avatar name={profile?.display_name ?? '?'} colorIndex={profile?.color_index ?? 0} size={44} />
+          <Avatar name={profile?.display_name ?? '?'} colorIndex={profile?.color_index ?? 0} avatar={profile?.avatar} size={44} />
         </Pressable>
       </View>
 
@@ -190,7 +190,7 @@ function NoSeasonCard({ group }: { group: GroupSummary }) {
           <Text variant="headline">{group.name}</Text>
           <Text variant="footnote" color="textSecondary">{`${t.members(group.member_count)} · ${copy.groups.noSeason}`}</Text>
         </View>
-        <AvatarStack people={group.members.map((m) => ({ name: m.display_name, colorIndex: m.color_index }))} size={30} />
+        <AvatarStack people={group.members.map((m) => ({ name: m.display_name, colorIndex: m.color_index, avatar: m.avatar }))} size={30} />
       </Pressable>
       {admin ? <Button label={t.startSeason} size="sm" variant="secondary" icon="play" onPress={() => router.push({ pathname: '/group/[id]/season-new', params: { id: group.id } })} /> : null}
     </Card>

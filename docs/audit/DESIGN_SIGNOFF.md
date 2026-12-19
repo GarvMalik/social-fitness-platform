@@ -7,7 +7,7 @@ Audit round 1 · 2026-12-19 · audit-only, no design or code was changed. Findin
 | Core screens | Approved with minor changes (after fix round 1); device and screen-reader pass still due | — |
 | Design system | Approved (tokens v1.2.0) | — |
 | Panda mascot | Approved | — |
-| Human avatars | Blocked — not built | DA-001 |
+| Human avatars | Ported and live; needs an in-use review with a screen reader | DA-001 |
 | Animation | Blocked by missing evidence | DA-010, DA-013 |
 | Handoff | Requires revision | DA-003 |
 

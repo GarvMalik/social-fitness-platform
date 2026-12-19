@@ -69,7 +69,7 @@ function GroupCard({ group }: { group: GroupSummary }) {
       ) : null}
       {/* Wraps on small phones so the role and public tags are never cut (audit DA-005). */}
       <View style={[styles.row, styles.foot]}>
-        <AvatarStack people={group.members.map((m) => ({ name: m.display_name, colorIndex: m.color_index }))} size={28} max={6} />
+        <AvatarStack people={group.members.map((m) => ({ name: m.display_name, colorIndex: m.color_index, avatar: m.avatar }))} size={28} max={6} />
         <Text variant="footnote" color="textSecondary" style={styles.count}>{copy.home.members(group.member_count)}</Text>
         {group.visibility === 'public' ? <Tag icon="globe" label={copy.visibility.badge} tone="accent" /> : null}
         {group.role !== 'member' ? <Tag icon="shield" label={group.role === 'owner' ? copy.group.owner : copy.group.admin} /> : null}

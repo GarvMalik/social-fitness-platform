@@ -61,7 +61,7 @@ export function FeedCard({ item, onOpen, onReact, myId }: { item: FeedItem; onOp
   return (
     <View style={[styles.card, { backgroundColor: color.surface, borderColor: color.divider }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint="Opens the check-in" onPress={() => { tap(); onOpen(); }} style={styles.header}>
-        <Avatar name={item.author.name} colorIndex={item.author.colorIndex} size={40} />
+        <Avatar name={item.author.name} colorIndex={item.author.colorIndex} avatar={item.author.avatar} size={40} />
         <View style={{ flex: 1, gap: 1 }}>
           <Text variant="headline" numberOfLines={1}>{isMine ? `${item.author.name} (${copy.group.you})` : item.author.name}</Text>
           {/* Without a photo the tile below names the activity and time, so the header gives only when (audit DA-012). */}
@@ -175,7 +175,7 @@ export function Tag({ icon, label, tone = 'muted' }: { icon?: React.ComponentPro
 export function useOptimisticReactions() {
   // Optimistic toggle so reactions feel instant; the server result arrives on the next refresh.
   const [overrides, setOverrides] = useState<Record<string, ReactionSummary[]>>({});
-  const apply = (item: FeedItem, kind: ReactionKind, me: { name: string; colorIndex: number }) => {
+  const apply = (item: FeedItem, kind: ReactionKind, me: { name: string; colorIndex: number; avatar?: unknown }) => {
     const current = overrides[item.id] ?? item.reactions;
     const existing = current.find((r) => r.kind === kind);
     let next: ReactionSummary[];

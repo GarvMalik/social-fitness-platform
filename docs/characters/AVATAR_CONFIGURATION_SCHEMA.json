@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talkoot.app/schemas/avatar/1.json",
+  "title": "Talkoot avatar configuration",
+  "description": "What is stored per user (profiles.avatar). Proposal v0.1, 2026-12-19. Part ids are validated against the catalogue named in `catalogue`, not enumerated here, so new parts never need a schema change. Expression is runtime state and is never stored.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "catalogue", "face", "skin", "hair", "hairColor", "eyes", "outfit", "outfitColor", "background"],
+  "properties": {
+    "schema": { "const": "talkoot.avatar/1", "description": "Bumped only for a breaking change to this structure." },
+    "catalogue": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Catalogue version the ids were chosen from. Used by migrate() when an id is retired." },
+    "face": { "$ref": "#/$defs/partId", "examples": ["face-oval"] },
+    "skin": { "$ref": "#/$defs/partId", "examples": ["skin-04"] },
+    "hair": { "$ref": "#/$defs/partId", "examples": ["hair-crop"] },
+    "hairColor": { "$ref": "#/$defs/partId", "examples": ["hc-espresso"] },
+    "eyes": { "$ref": "#/$defs/partId", "examples": ["eyes-dot"] },
+    "eyeColor": { "$ref": "#/$defs/partId", "default": "ec-brown" },
+    "brows": { "$ref": "#/$defs/partId", "default": "brows-soft" },
+    "nose": { "$ref": "#/$defs/partId", "default": "nose-button" },
+    "mouth": { "$ref": "#/$defs/partId", "default": "mouth-soft" },
+    "facialHair": { "$ref": "#/$defs/partId", "default": "fh-none" },
+    "details": { "$ref": "#/$defs/partId", "default": "det-none" },
+    "glasses": { "$ref": "#/$defs/partId", "default": "gl-none" },
+    "earItem": { "$ref": "#/$defs/partId", "default": "ear-none" },
+    "audio": { "$ref": "#/$defs/partId", "default": "audio-none" },
+    "headwear": { "$ref": "#/$defs/partId", "default": "hw-none" },
+    "headwearColor": { "$ref": "#/$defs/partId", "default": "cc-rust" },
+    "outfit": { "$ref": "#/$defs/partId", "examples": ["top-tee"] },
+    "outfitColor": { "$ref": "#/$defs/partId", "examples": ["cc-lake"] },
+    "outfitAccent": { "$ref": "#/$defs/partId", "default": "cc-snow" },
+    "background": { "$ref": "#/$defs/partId", "examples": ["bg-paper"] },
+    "body": {
+      "description": "Reserved for full-body framing (Phase 4): optional mobility aids and body options. Absent = bust only.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mobilityAid": { "$ref": "#/$defs/partId", "examples": ["mob-none", "mob-wheelchair", "mob-crutches"] }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "idle": { "$ref": "#/$defs/motionId", "default": "idle-calm" },
+        "celebrate": { "$ref": "#/$defs/motionId", "default": "celebrate-small" },
+        "reduced": { "enum": ["system", "on", "off"], "default": "system", "description": "'system' follows the OS setting. 'off' cannot override an OS reduce-motion setting; it only matters when the OS allows motion." }
+      }
+    }
+  },
+  "$defs": {
+    "partId": { "type": "string", "pattern": "^[a-z]{1,6}-[a-z0-9]{1,16}$", "maxLength": 24 },
+    "motionId": { "type": "string", "pattern": "^[a-z]+-[a-z0-9-]+$", "maxLength": 32 }
+  },
+  "examples": [
+    {
+      "schema": "talkoot.avatar/1",
+      "catalogue": "0.1.0",
+      "face": "face-round", "skin": "skin-03", "hair": "hair-bun", "hairColor": "hc-espresso",
+      "eyes": "eyes-upturn", "eyeColor": "ec-dark", "brows": "brows-soft", "nose": "nose-button", "mouth": "mouth-soft",
+      "facialHair": "fh-none", "details": "det-blush", "glasses": "gl-none", "earItem": "ear-hoops", "audio": "audio-none",
+      "headwear": "hw-none", "headwearColor": "cc-rust", "outfit": "top-vneck", "outfitColor": "cc-iris", "outfitAccent": "cc-snow",
+      "background": "bg-iris",
+      "motion": { "idle": "idle-calm", "celebrate": "celebrate-small", "reduced": "system" }
+    }
+  ]
+}

@@ -7,7 +7,7 @@ Audit round 1 · 2026-12-19 · audit-only, no design or code was changed. Findin
 
 ## Findings
 - **Rive:** disabled (`PANU_RIV = null`) after the free runtime showed a "RIVE" splash; the `.riv` is unused (DA-010).
-- **Avatars:** no animation exists (DA-001).
+- **Avatars:** a Rive rig spike (wave, reduced-motion capture) is on the character branch, not in this build (DA-001).
 - **Reduced motion:** implemented in 7 places; animations become short fades. Not tested with the OS setting (DA-013).
 - **Feeds:** avatars in feeds and lists are static — good for scrolling.
 - **Triggers:** celebration only after a check-in or a record; no continuous decorative loop seen on Home besides the panda's idle.

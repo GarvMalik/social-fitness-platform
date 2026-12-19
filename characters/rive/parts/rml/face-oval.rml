@@ -1,0 +1,16 @@
+<Artboard width="240" height="240" name="face-oval" id="0:1">
+    <Shape x="120" y="105.75" name="path">
+        <PointsPath isClosed="true" name="Path">
+            <CubicDetachedVertex x="-50" y="-1.75" inRotation="1.63322" inDistance="16.0312" outRotation="-1.5708" outDistance="30.9279"/>
+            <CubicMirroredVertex x="-7.62939e-06" y="-57.75" rotation="0" distance="27.6142"/>
+            <CubicDetachedVertex x="50" y="-1.75" inRotation="-1.5708" inDistance="30.9279" outRotation="1.50838" outDistance="16.0312"/>
+            <CubicDetachedVertex x="45" y="34.25" inRotation="-1.49949" inDistance="14.0357" outRotation="1.83705" outDistance="11.4018"/>
+            <CubicDetachedVertex x="16" y="56.75" inRotation="-0.0624188" inDistance="8.01561" outRotation="3.01724" outDistance="10.7497"/>
+            <CubicDetachedVertex x="-16" y="56.75" inRotation="0.124355" inDistance="10.7497" outRotation="-3.07917" outDistance="8.01561"/>
+            <CubicDetachedVertex x="-45" y="34.25" inRotation="1.30454" inDistance="11.4018" outRotation="-1.6421" outDistance="14.0357"/>
+        </PointsPath>
+        <Fill name="Fill">
+            <SolidColor colorValue="FFE2B287" name="Color"/>
+        </Fill>
+    </Shape>
+</Artboard>

@@ -6,7 +6,7 @@ Status after fix round 1 (2026-12-19): see the Status column. Resolved items wer
 
 | ID | Severity | Category | Location | One line | Status |
 |---|---|---|---|---|---|
-| DA-001 | High | Avatar | `app/src/components/CharacterAvatar.tsx`, `app/src/data/avatar.ts` | Human avatar system exists in code but is used nowhere; no builder | Open — needs product decision |
+| DA-001 | High | Avatar | `app/src/components/CharacterAvatar.tsx`, `app/src/data/avatar.ts` | Avatar builder is built on branch `claude/character-systems-motion-design-16abf6` but not merged; this branch shows initials only | Fixed 2026-12-19 (live migration 20261219175122 applied) |
 | DA-002 | High | Mobile UX | Home `(tabs)/index.tsx` | At 320×640 the primary "Check in" button is below the fold | Resolved |
 | DA-003 | High | Handoff | Repository | No Figma source, component specs or state specs to audit or build against | Open — needs decision on source of truth |
 | DA-004 | Medium | Mobile UX | Check-in `check-in.tsx` | At 320×640 the Track card and photo step are below the fold; panda greeting takes the top | Resolved |
@@ -25,10 +25,12 @@ Status after fix round 1 (2026-12-19): see the Status column. Resolved items wer
 ### DA-001 · High · Avatar
 **Location:** `app/src/components/CharacterAvatar.tsx`, `app/src/data/avatar.ts`.
 **Evidence:** `grep -rn "CharacterAvatar\|AvatarSpec\|data/avatar" app/src` returns only those two files. Profile (`/you`), feed, chat and group screens render `Avatar` (a coloured initial). Screenshot: You tab at 320 px shows "G" in a circle.
-**Problem:** The customisable human avatar is defined (6 skins, 8 hair styles, 8 hair colours, 3 glasses, 4 facial hair, 5 hats, 3 expressions, 8 tops, 8 backgrounds) but has no builder, no storage and no place in the UI.
+**Correction (2026-12-19):** Round 1 only searched this branch and wrongly said there is no builder. Branch `claude/character-systems-motion-design-16abf6` (commits `eb5441f`, `25ce625`) has the full system: builder screen `app/src/app/(app)/avatar.tsx` (tabs, preview, Surprise me, contrast warnings, accessible description), renderer `app/src/characters/`, `Avatar.tsx` drawing the saved avatar, entry points on its home screen, catalogue and schema in `characters/manifests/` and `docs/characters/`, Rive rig spike, migration `20261219000000_avatars.sql` (`profiles.avatar` + `set_avatar`) with tests.
+**Problem:** That branch split off at slice 1 and was never merged here. On this branch `CharacterAvatar.tsx` and `data/avatar.ts` are an older, unused set of parts, and the avatars migration is not applied to the live database (`profiles.avatar` does not exist).
 **Impact:** A core identity feature in the brief does not exist for users. Nothing in Part VI can be verified in use.
-**Recommendation:** Decide whether avatars are in the MVP. If yes: an avatar builder screen, a profile column, and use in profile, feed, chat. Remove gender-coded presets; add a mobility-aid option outside any reward system.
+**Recommendation:** Port the character branch's avatar system onto this branch (a plain merge conflicts in 13 files, because this branch moved to tabs and rewrote home, groups, auth and copy). Retire the unused `CharacterAvatar.tsx`/`data/avatar.ts`. Apply the avatars migration once approved. Then audit the builder in use; still check for a mobility-aid option and head coverings.
 **Acceptance:** A new user can build, preview, undo, reset and save an avatar, and it shows on every surface that shows the initial today.
+**Fix (2026-12-19):** Ported by hand. Builder at `/avatar` (opened from the You tab), renderer in `app/src/characters/`, `Avatar` draws a saved avatar wherever it showed an initial (feed, comments, chat, members, week, group cards, stacks, Home) and keeps the week ring and badge. `api.setAvatar` in live and demo; live reads fall back to initials until migration `20261219175122_avatars.sql` is applied. Old `CharacterAvatar.tsx` and `data/avatar.ts` removed. Checked at 375 and 320 px in demo: build, Surprise me, Hair tab, save, shows on You and group cards. DB tests 37/37 (4 avatar tests). Not yet checked: mobility-aid option, head coverings beyond turban/beanie, VoiceOver on the builder.
 
 ### DA-002 · High · Mobile UX
 **Location:** Home, card "Your part this week".
@@ -112,4 +114,4 @@ Feed post header reads "Walk · 40 min · Yesterday" and the block below repeats
 
 Tokens v1.2.0 (`docs/design/DESIGN_TOKENS.json`): added `color.photo`, `type.timer`. Rationale: both were needed by existing screens and had been hard-coded.
 
-Still open: DA-001 (avatars — build or drop for MVP), DA-003 (Figma vs code as the source of truth), DA-010 (Rive licence or stay with SVG), DA-013 (device test with reduced motion). Not re-tested: VoiceOver, TalkBack, Dynamic Type, real devices.
+Still open: DA-003 (Figma vs code as the source of truth), DA-010 (Rive licence or stay with SVG), DA-013 (device test with reduced motion). Not re-tested: VoiceOver, TalkBack, Dynamic Type, real devices.

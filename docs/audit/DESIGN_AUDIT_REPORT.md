@@ -25,7 +25,7 @@ Audit round 1 · 2026-12-19 · audit-only, no design or code was changed. Findin
 | Information hierarchy | 3 | Strong; one repeated detail in posts (DA-012) |
 | Accessibility | 2 | Text contrast passes everywhere (≥4.7:1); labels present (114 labels, 0 unnamed controls on `/activity`); targets and non-text contrast fall short; no AT testing |
 | Mascot quality | 3 | Consistent single SVG character; overused (DA-009) |
-| Human avatar quality | 0 | Not in the product (DA-001) |
+| Human avatar quality | — | Built on the character branch, not merged into this build; not yet scored (DA-001) |
 | Animation quality | 2 | Purposeful, reduced-motion aware; Rive unused, no avatar motion |
 | Gamification presentation | 3 | Points explained, no ranking of individuals, effort is fair |
 | Interaction consistency | 3 | Shared Button, IconButton, rows, sheets |
@@ -37,7 +37,7 @@ No overall score is given, so DA-001 and DA-002 are not averaged away.
 - **Core app screens (Home, Check-in, Feed, Groups, You, tracking, workout):** Requires revision. Fix DA-002, DA-004, DA-005, DA-006, DA-007 before release.
 - **Design system:** Approved with minor changes (DA-008, DA-011).
 - **Panda mascot:** Approved with minor changes (DA-009).
-- **Human avatar system:** Not ready for implementation review: blocked, it is not built (DA-001).
+- **Human avatar system:** Built on branch `claude/character-systems-motion-design-16abf6` but not merged into this build, so not reviewed in use (DA-001).
 - **Animation:** Blocked by missing evidence (DA-010, no device testing).
 - **Handoff:** Requires revision (DA-003).
 

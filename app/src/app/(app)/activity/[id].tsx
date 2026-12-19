@@ -76,7 +76,7 @@ export default function ActivityDetail() {
     }>
       <Stack.Screen options={{ title: t.title, headerRight: () => <IconButton icon="more-horizontal" label={copy.common.more} onPress={() => setMenu(true)} /> }} />
       <View style={styles.head}>
-        <Avatar name={item.author.name} colorIndex={item.author.colorIndex} size={48} />
+        <Avatar name={item.author.name} colorIndex={item.author.colorIndex} avatar={item.author.avatar} size={48} />
         <View style={{ flex: 1 }}>
           <Text variant="headline">{item.author.name}</Text>
           <Text variant="footnote" color="textSecondary">{dateTime(item.started_at)}</Text>
@@ -111,7 +111,7 @@ export default function ActivityDetail() {
       <Section eyebrow={`${t.comments} · ${comments.length}`}>
         {comments.length === 0 ? <Text color="textSecondary">{t.noComments}</Text> : comments.map((cm) => (
           <View key={cm.id} style={styles.comment}>
-            <Avatar name={cm.author.name} colorIndex={cm.author.colorIndex} size={32} />
+            <Avatar name={cm.author.name} colorIndex={cm.author.colorIndex} avatar={cm.author.avatar} size={32} />
             <View style={[styles.bubble, { backgroundColor: color.surface, borderColor: color.divider }]}>
               <Text variant="footnote" style={{ fontWeight: '700' }}>{`${cm.author.name} · `}<Text variant="footnote" color="textTertiary">{relativeTime(cm.created_at)}</Text></Text>
               <Text variant="callout">{cm.body}</Text>

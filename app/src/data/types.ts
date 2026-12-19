@@ -12,10 +12,11 @@ export type SeasonMode = 'together' | 'together_standings' | 'teams';
 /** A remote (signed URL) or bundled (demo) image. */
 export type PhotoSource = { uri: string } | number;
 
-export type Profile = { id: string; display_name: string; color_index: number };
-export type Person = { name: string; colorIndex: number };
+/** avatar: a stored avatar config (part ids, see src/characters/avatar.ts) or null for the initial. Untrusted: narrow with asAvatarConfig. */
+export type Profile = { id: string; display_name: string; color_index: number; avatar?: unknown };
+export type Person = { name: string; colorIndex: number; avatar?: unknown };
 
-export type Member = { user_id: string; role: Role; display_name: string; color_index: number };
+export type Member = { user_id: string; role: Role; display_name: string; color_index: number; avatar?: unknown };
 
 export type Season = {
   id: string; group_id: string; name: string; timezone: string; starts_on: string; weeks: number;

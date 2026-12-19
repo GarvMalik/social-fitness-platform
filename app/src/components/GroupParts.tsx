@@ -68,7 +68,7 @@ export function QuestCard({ season, week, status, members, memberWeeks, onPress 
           const mw = memberWeeks.find((x) => x.user_id === m.user_id && x.week === week);
           return (
             <View key={m.user_id} style={{ alignItems: 'center', gap: 2, width: 52 }}>
-              <Avatar name={m.display_name} colorIndex={m.color_index} size={44} state={avatarStateFor(mw, week, mode)} />
+              <Avatar name={m.display_name} colorIndex={m.color_index} avatar={m.avatar} size={44} state={avatarStateFor(mw, week, mode)} />
               <Text variant="caption" color="textSecondary" numberOfLines={1}>{m.display_name}</Text>
             </View>
           );
@@ -102,7 +102,7 @@ export function MemberWeekList({ members, memberWeeks, week, myId, onPress, mode
         const n = goal ?? 0;
         const row = (
           <>
-            <Avatar name={m.display_name} colorIndex={m.color_index} size={40} state={st} />
+            <Avatar name={m.display_name} colorIndex={m.color_index} avatar={m.avatar} size={40} state={st} />
             <View style={{ flex: 1 }}>
               <Text variant="body">{m.user_id === myId ? `${m.display_name} (${copy.group.you})` : m.display_name}</Text>
               {m.role !== 'member' ? <Text variant="caption" color="textTertiary">{m.role === 'owner' ? copy.group.owner : copy.group.admin}</Text> : null}

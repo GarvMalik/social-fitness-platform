@@ -1,0 +1,22 @@
+<Artboard width="240" height="240" name="outfit-tee" id="0:1">
+    <Shape x="120" y="188.25" name="path">
+        <PointsPath name="Path">
+            <CubicDetachedVertex x="-20" y="-3.25" outRotation="0.576375" outDistance="15.9025"/>
+            <CubicDetachedVertex x="20" y="-3.25" inRotation="2.56522" inDistance="15.9025"/>
+        </PointsPath>
+        <Stroke thickness="3" cap="round" join="round" name="Stroke">
+            <SolidColor colorValue="FF17535A" name="Color"/>
+        </Stroke>
+    </Shape>
+    <Shape x="120" y="214" name="path">
+        <PointsPath isClosed="true" name="Path">
+            <CubicDetachedVertex x="-84" y="30" outRotation="-1.5708" outDistance="38"/>
+            <CubicDetachedVertex x="-20" y="-30" inRotation="3.03094" inDistance="36.2215" outRotation="0.540419" outDistance="15.5492"/>
+            <CubicDetachedVertex x="20" y="-30" inRotation="2.60117" inDistance="15.5492" outRotation="0.110657" outDistance="36.2215"/>
+            <CubicDetachedVertex x="84" y="30" inRotation="-1.5708" inDistance="38"/>
+        </PointsPath>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF1E6B73" name="Color"/>
+        </Fill>
+    </Shape>
+</Artboard>

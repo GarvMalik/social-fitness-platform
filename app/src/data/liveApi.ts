@@ -14,6 +14,22 @@ import type {
 const BUCKET = 'checkin-photos';
 /** Whether the database has activities.distance_m; set to false the first time a read says it doesn't. */
 let distanceColumn = true;
+/** Whether the database has profiles.avatar (migration 20261219175122_avatars); set to false the first time a read says it doesn't. */
+let avatarColumn = true;
+const profileCols = () => (avatarColumn ? 'id, display_name, color_index, avatar' : 'id, display_name, color_index');
+const memberCols = () => `group_id, user_id, role, profiles(${avatarColumn ? 'display_name, color_index, avatar' : 'display_name, color_index'})`;
+function isMissingColumn(e: unknown): boolean {
+  const code = (e as { code?: string } | null)?.code ?? '';
+  return code === '42703' || /column .*avatar.* does not exist/i.test(String((e as { message?: string } | null)?.message ?? ''));
+}
+/** Runs a read that names profile columns; if the avatar column isn't there yet, retries once without it. */
+async function withProfiles<T>(run: () => PromiseLike<{ data: T; error: unknown }>): Promise<T> {
+  const res = await run();
+  if (res.error && avatarColumn && isMissingColumn(res.error)) { avatarColumn = false; return check(await run()); }
+  return check(res);
+}
+type ProfileRow = { id: string; display_name: string; color_index: number; avatar?: unknown };
+const toPerson = (p: ProfileRow) => ({ name: p.display_name, colorIndex: p.color_index, avatar: p.avatar ?? null });
 const ROLE_ORDER = { owner: 0, admin: 1, member: 2 } as const;
 const REACTION_ORDER: ReactionKind[] = ['clap', 'strong', 'heart', 'smile'];
 const SEASON_COLS = 'id, group_id, name, timezone, starts_on, weeks, min_minutes, threshold_pct, target_strong_weeks, mode, max_rest_weeks, status, goal_mode, weekly_points, body_target';
@@ -41,8 +57,8 @@ const localId = () => `${Date.now().toString(36)}${Math.random().toString(36).sl
 
 type LogResult = { activity_id: string; duplicate: boolean; points: number; muscles: string[]; seasons: { season_id: string; group_id: string; week: number; result: SeasonResult }[] };
 
-type MemberRow = { group_id: string; user_id: string; role: Role; profiles: { display_name: string; color_index: number } | null };
-const toMember = (m: MemberRow): Member => ({ user_id: m.user_id, role: m.role, display_name: m.profiles?.display_name ?? '—', color_index: m.profiles?.color_index ?? 0 });
+type MemberRow = { group_id: string; user_id: string; role: Role; profiles: { display_name: string; color_index: number; avatar?: unknown } | null };
+const toMember = (m: MemberRow): Member => ({ user_id: m.user_id, role: m.role, display_name: m.profiles?.display_name ?? '—', color_index: m.profiles?.color_index ?? 0, avatar: m.profiles?.avatar ?? null });
 const sortMembers = (a: Member, b: Member) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.display_name.localeCompare(b.display_name);
 
 type ActivityRow = {
@@ -68,7 +84,7 @@ export function createLiveApi(userId: string): Api {
     const oldest = rows.reduce((m, r) => (r.started_at < m ? r.started_at : m), rows[0]!.started_at);
     const since = new Date(Date.parse(oldest) - COMEBACK_LOOKBACK_DAYS * 86_400_000).toISOString();
     const [profiles, reactions, comments, ledger, signed, history] = await Promise.all([
-      supabase.from('profiles').select('id, display_name, color_index').in('id', authors).then(check),
+      withProfiles(() => supabase.from('profiles').select(profileCols()).in('id', authors)),
       supabase.from('reactions').select('activity_id, user_id, kind').in('activity_id', ids).then(check),
       supabase.from('comments').select('activity_id').in('activity_id', ids).then(check),
       supabase.from('season_ledger').select('activity_id, season_id, week, delta').in('activity_id', ids).then(check),
@@ -76,8 +92,8 @@ export function createLiveApi(userId: string): Api {
       supabase.from('activities').select('user_id, started_at').in('user_id', authors).gte('started_at', since).order('started_at', { ascending: false }).limit(1000).then(check),
     ]);
     const reactorIds = [...new Set((reactions ?? []).map((r: { user_id: string }) => r.user_id))].filter((id) => !authors.includes(id));
-    const extra = reactorIds.length ? check(await supabase.from('profiles').select('id, display_name, color_index').in('id', reactorIds)) : [];
-    const people = new Map([...(profiles ?? []), ...(extra ?? [])].map((p: { id: string; display_name: string; color_index: number }) => [p.id, { name: p.display_name, colorIndex: p.color_index }]));
+    const extra = reactorIds.length ? await withProfiles(() => supabase.from('profiles').select(profileCols()).in('id', reactorIds)) : [];
+    const people = new Map(([...(profiles ?? []), ...(extra ?? [])] as unknown as ProfileRow[]).map((p) => [p.id, toPerson(p)]));
 
     const seasonIds = [...new Set((ledger ?? []).map((l: { season_id: string }) => l.season_id))];
     const seasons = seasonIds.length ? check(await supabase.from('seasons').select('id, group_id, groups(name)').in('id', seasonIds)) : [];
@@ -146,10 +162,13 @@ export function createLiveApi(userId: string): Api {
     userId,
 
     async me() {
-      return check(await supabase.from('profiles').select('id, display_name, color_index').eq('id', userId).maybeSingle()) as Profile | null;
+      return (await withProfiles(() => supabase.from('profiles').select(profileCols()).eq('id', userId).maybeSingle())) as unknown as Profile | null;
     },
     async updateProfile(name, colorIndex) {
       await rpc('upsert_profile', { p_display_name: name.trim(), p_color_index: colorIndex });
+    },
+    async setAvatar(avatar) {
+      await rpc('set_avatar', { p_avatar: avatar });
     },
 
     async myStats(): Promise<MyStats> {
@@ -207,7 +226,7 @@ export function createLiveApi(userId: string): Api {
       if (rows.length === 0) return [];
       const ids = rows.map((r) => r.groups!.id);
       const [members, seasons] = await Promise.all([
-        supabase.from('group_members').select('group_id, user_id, role, profiles(display_name, color_index)').eq('state', 'active').in('group_id', ids).then(check),
+        withProfiles(() => supabase.from('group_members').select(memberCols()).eq('state', 'active').in('group_id', ids)),
         supabase.from('seasons').select(SEASON_COLS).eq('status', 'active').in('group_id', ids).order('created_at', { ascending: false }).then(check),
       ]);
       const out: GroupSummary[] = await Promise.all(rows.map(async (r) => {
@@ -233,7 +252,7 @@ export function createLiveApi(userId: string): Api {
     async getGroup(id): Promise<GroupDetail> {
       const [group, members, seasons, totalPoints] = await Promise.all([
         supabase.from('groups').select(GROUP_COLS).eq('id', id).maybeSingle().then(check),
-        supabase.from('group_members').select('group_id, user_id, role, profiles(display_name, color_index)').eq('group_id', id).eq('state', 'active').then(check),
+        withProfiles(() => supabase.from('group_members').select(memberCols()).eq('group_id', id).eq('state', 'active')),
         supabase.from('seasons').select(SEASON_COLS).eq('group_id', id).order('starts_on', { ascending: false }).then(check),
         groupPoints(id),
       ]);
@@ -322,8 +341,8 @@ export function createLiveApi(userId: string): Api {
       ]);
       const cr = (rows ?? []) as { id: string; user_id: string; body: string; created_at: string }[];
       const ids = [...new Set(cr.map((c) => c.user_id))];
-      const ps = ids.length ? check(await supabase.from('profiles').select('id, display_name, color_index').in('id', ids)) : [];
-      const pm = new Map((ps ?? []).map((p: { id: string; display_name: string; color_index: number }) => [p.id, { name: p.display_name, colorIndex: p.color_index }]));
+      const ps = ids.length ? await withProfiles(() => supabase.from('profiles').select(profileCols()).in('id', ids)) : [];
+      const pm = new Map(((ps ?? []) as unknown as ProfileRow[]).map((p) => [p.id, toPerson(p)]));
       const comments: Comment[] = cr.map((c) => ({ ...c, author: pm.get(c.user_id) ?? { name: 'Former member', colorIndex: 0 } }));
       return item ? { item, comments } : null;
     },
@@ -443,8 +462,8 @@ export function createLiveApi(userId: string): Api {
         .is('deleted_at', null).order('created_at', { ascending: false }).limit(100)) as { id: string; user_id: string; body: string; created_at: string }[] | null;
       const list = (rows ?? []).reverse();
       const ids = [...new Set(list.map((m) => m.user_id))];
-      const ps = ids.length ? check(await supabase.from('profiles').select('id, display_name, color_index').in('id', ids)) : [];
-      const pm = new Map((ps ?? []).map((p: { id: string; display_name: string; color_index: number }) => [p.id, { name: p.display_name, colorIndex: p.color_index }]));
+      const ps = ids.length ? await withProfiles(() => supabase.from('profiles').select(profileCols()).in('id', ids)) : [];
+      const pm = new Map(((ps ?? []) as unknown as ProfileRow[]).map((p) => [p.id, toPerson(p)]));
       return list.map((m): Message => ({ ...m, author: pm.get(m.user_id) ?? { name: 'Former member', colorIndex: 0 } }));
     },
     async postMessage(groupId, body) { await rpc('post_message', { p_group: groupId, p_body: body.trim() }); },

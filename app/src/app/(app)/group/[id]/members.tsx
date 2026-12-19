@@ -58,7 +58,7 @@ export default function Members() {
             <ListRow
               key={m.user_id}
               title={isMe ? `${m.display_name} (${copy.group.you})` : m.display_name}
-              leading={<Avatar name={m.display_name} colorIndex={m.color_index} size={40} />}
+              leading={<Avatar name={m.display_name} colorIndex={m.color_index} avatar={m.avatar} size={40} />}
               trailing={m.role !== 'member' ? <Tag icon={m.role === 'owner' ? 'award' : 'shield'} label={m.role === 'owner' ? copy.group.owner : copy.group.admin} /> : undefined}
               onPress={isMe ? undefined : () => setTarget(m)}
               accessibilityHint={isMe ? undefined : t.actionsFor(m.display_name)}
@@ -69,7 +69,7 @@ export default function Members() {
       {mine !== 'member' ? <Button label={copy.group.invite} icon="user-plus" variant="secondary" onPress={() => router.push({ pathname: '/group/[id]/invite', params: { id } })} /> : null}
       <ActionSheet
         visible={!!target} onClose={() => setTarget(null)} title={target ? t.actionsFor(target.display_name) : ''} actions={target ? actionsFor(target) : []}
-        header={target ? <View style={{ alignItems: 'center', gap: space[2] }}><Avatar name={target.display_name} colorIndex={target.color_index} size={56} /><Text variant="headline">{target.display_name}</Text></View> : undefined}
+        header={target ? <View style={{ alignItems: 'center', gap: space[2] }}><Avatar name={target.display_name} colorIndex={target.color_index} avatar={target.avatar} size={56} /><Text variant="headline">{target.display_name}</Text></View> : undefined}
       />
     </Screen>
   );

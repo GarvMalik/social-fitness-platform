@@ -1,0 +1,65 @@
+<Artboard width="240" height="240" name="headwear-beanie" id="0:1">
+    <Shape x="120" y="26" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="18" height="18" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FFC47858" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="122" y="82" opacity="0.6" name="path">
+        <PointsPath name="Path">
+            <StraightVertex x="-48" y="-6"/>
+            <StraightVertex x="-48" y="6"/>
+        </PointsPath>
+        <PointsPath name="Path">
+            <StraightVertex x="-36" y="-6"/>
+            <StraightVertex x="-36" y="6"/>
+        </PointsPath>
+        <PointsPath name="Path">
+            <StraightVertex x="-24" y="-6"/>
+            <StraightVertex x="-24" y="6"/>
+        </PointsPath>
+        <PointsPath name="Path">
+            <StraightVertex x="-12" y="-6"/>
+            <StraightVertex x="-12" y="6"/>
+        </PointsPath>
+        <PointsPath name="Path">
+            <StraightVertex x="0" y="-6"/>
+            <StraightVertex x="0" y="6"/>
+        </PointsPath>
+        <PointsPath name="Path">
+            <StraightVertex x="12" y="-6"/>
+            <StraightVertex x="12" y="6"/>
+        </PointsPath>
+        <PointsPath name="Path">
+            <StraightVertex x="24" y="-6"/>
+            <StraightVertex x="24" y="6"/>
+        </PointsPath>
+        <PointsPath name="Path">
+            <StraightVertex x="36" y="-6"/>
+            <StraightVertex x="36" y="6"/>
+        </PointsPath>
+        <PointsPath name="Path">
+            <StraightVertex x="48" y="-4"/>
+            <StraightVertex x="48" y="6"/>
+        </PointsPath>
+        <Stroke thickness="2" cap="round" join="round" name="Stroke">
+            <SolidColor colorValue="FF7B3A1F" name="Color"/>
+        </Stroke>
+    </Shape>
+    <Shape x="120" y="82" name="rect">
+        <Rectangle originX="0.5" originY="0.5" width="120" height="20" cornerRadiusTL="8" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF9A4927" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="120" y="56" name="path">
+        <PointsPath isClosed="true" name="Path">
+            <CubicDetachedVertex x="-56" y="28" outRotation="-1.62075" outDistance="40.05"/>
+            <CubicMirroredVertex x="0" y="-28" rotation="0" distance="30"/>
+            <CubicDetachedVertex x="56" y="28" inRotation="-1.52084" inDistance="40.05"/>
+        </PointsPath>
+        <Fill name="Fill">
+            <SolidColor colorValue="FFB5562E" name="Color"/>
+        </Fill>
+    </Shape>
+</Artboard>

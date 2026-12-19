@@ -82,7 +82,7 @@ export default function GroupChat() {
           const grouped = !!prev && prev.user_id === m.user_id && Date.parse(m.created_at) - Date.parse(prev.created_at) < 10 * 60_000;
           return (
             <View key={m.id} style={[styles.msgRow, mine && { justifyContent: 'flex-end' }, grouped && { marginTop: -space[2] }]}>
-              {!mine ? <View style={{ width: 32 }}>{grouped ? null : <Avatar name={m.author.name} colorIndex={m.author.colorIndex} size={32} />}</View> : null}
+              {!mine ? <View style={{ width: 32 }}>{grouped ? null : <Avatar name={m.author.name} colorIndex={m.author.colorIndex} avatar={m.author.avatar} size={32} />}</View> : null}
               <Pressable
                 accessibilityRole="button" accessibilityLabel={`${mine ? 'You' : m.author.name}, ${relativeTime(m.created_at)}: ${m.body}`} accessibilityHint={t.actions}
                 onPress={() => setMenu(m)} onLongPress={() => setMenu(m)} delayLongPress={350}

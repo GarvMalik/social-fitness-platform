@@ -87,7 +87,7 @@ function Group({ title, people, rows, mode }: { title: string; people: Member[];
           const goal = r.commitment ?? (mode === 'commitment' ? null : 1);
           return (
             <View key={m.user_id} style={styles.row} accessible accessibilityLabel={`${m.display_name}: ${r.paused ? t.rest : goal ? copy.group.memberStatus.progress(r.counted, goal) : copy.group.memberStatus.uncommitted}`}>
-              <Avatar name={m.display_name} colorIndex={m.color_index} size={40} state={r.paused ? 'paused' : r.met ? 'met' : 'notYet'} />
+              <Avatar name={m.display_name} colorIndex={m.color_index} avatar={m.avatar} size={40} state={r.paused ? 'paused' : r.met ? 'met' : 'notYet'} />
               <Text style={{ flex: 1 }}>{m.display_name}</Text>
               {goal && !r.paused ? <Dots done={r.counted} total={goal} /> : <Text variant="footnote" color="textSecondary">{r.paused ? t.rest : t.sessions(r.counted)}</Text>}
             </View>

@@ -54,7 +54,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test": "node --test \"src/**/*.test.ts\"",
-    "tokens": "node scripts/sync-tokens.mjs"
+    "tokens": "node scripts/sync-tokens.mjs",
+    "characters": "node scripts/sync-characters.mjs"
   },
   "private": true
 }
