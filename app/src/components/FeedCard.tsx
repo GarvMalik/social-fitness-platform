@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Animated, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { memberColor, radius, space, useTheme } from '@/theme';
 import { copy } from '@/copy/en';
+import { formatKm } from '@/data/effort';
 import { relativeTime } from '@/lib/format';
 import { tap } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
@@ -13,8 +14,9 @@ import { Text } from './Text';
 const KINDS: ReactionKind[] = ['clap', 'strong', 'heart', 'smile'];
 
 /** One-line description: "Run · 35 min · 2 h ago". */
-export function activityLine(item: Pick<FeedItem, 'activity_type' | 'duration_min' | 'started_at'>) {
-  return [copy.checkIn.types[item.activity_type], item.duration_min ? copy.feed.minutes(item.duration_min) : null, relativeTime(item.started_at)].filter(Boolean).join(' · ');
+export function activityLine(item: Pick<FeedItem, 'activity_type' | 'duration_min' | 'started_at' | 'distance_m'>) {
+  return [copy.checkIn.types[item.activity_type], item.distance_m ? `${formatKm(item.distance_m)} ${copy.track.km}` : null,
+    item.duration_min ? copy.feed.minutes(item.duration_min) : null, relativeTime(item.started_at)].filter(Boolean).join(' · ');
 }
 
 /**
@@ -94,7 +96,7 @@ export function FeedCard({ item, onOpen, onReact, myId }: { item: FeedItem; onOp
           </View>
           <View style={{ gap: 0, flex: 1 }}>
             <Text variant="title2">{copy.checkIn.types[item.activity_type]}</Text>
-            {item.duration_min ? <Text variant="callout" color="textSecondary" style={{ fontVariant: ['tabular-nums'] }}>{copy.feed.minutes(item.duration_min)}</Text> : null}
+            {item.duration_min ? <Text variant="callout" color="textSecondary" style={{ fontVariant: ['tabular-nums'] }}>{[item.distance_m ? `${formatKm(item.distance_m)} ${copy.track.km}` : null, copy.feed.minutes(item.duration_min)].filter(Boolean).join(' · ')}</Text> : null}
             {areas ? <Text variant="footnote" color="textSecondary" numberOfLines={1}>{areas}</Text> : null}
           </View>
         </Pressable>

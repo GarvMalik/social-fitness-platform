@@ -98,7 +98,7 @@ export default function FinishWorkout() {
         <Stepper value={minutes} min={1} max={300} step={5} onChange={(v) => setMinutes(Math.max(1, Math.min(300, v)))} label={s.duration} format={s.minutes} />
         {minMinutes > 0 && minutes < minMinutes ? <Text variant="footnote" color="textSecondary" accessibilityLiveRegion="polite">{s.shortWarning(minMinutes)}</Text> : null}
       </Section>
-      {ui.points && shared && done > 0 ? <PointsBreakdownView points={pointsFor(minutes, muscles)} compact /> : null}
+      {ui.points && shared && done > 0 ? <PointsBreakdownView points={pointsFor(minutes, muscles, 'gym')} compact /> : null}
       <TextField label={s.note} placeholder={s.notePlaceholder} value={note} onChangeText={setNote} maxLength={280} multiline style={{ minHeight: 88, textAlignVertical: 'top' }} />
       <RowGroup>
         <SwitchRow title={copy.checkIn.visibility} subtitle={copy.checkIn.visibilityHelp} value={shared} onValueChange={setShared} />

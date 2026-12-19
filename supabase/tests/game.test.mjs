@@ -36,25 +36,53 @@ test('points: show up + time (max 90 min) + body bonus (max 4); areas cleaned or
   assert.deepEqual((await db.query(`select private.default_muscles('swim') as m`)).rows[0].m, ['back', 'cardio', 'shoulders']);
 });
 
+test('effort points: how hard × how long, by pace for walks, runs and rides (mirrors app/src/data/effort.ts)', async () => {
+  const pts = async (type, minutes, muscles, distance = null) =>
+    (await db.query('select private.activity_points($1, $2, $3, $4) as p', [type, minutes, muscles, distance])).rows[0].p;
+  const met = async (type, minutes, distance) => Number((await db.query('select private.activity_met($1, $2, $3) as m', [type, minutes, distance])).rows[0].m);
+  assert.equal(await met('walk', 60, 4800), 3.5);
+  assert.equal(await met('walk', 60, 4400), 3.3);
+  assert.equal(await met('run', 30, 5000), 10);
+  assert.equal(await met('run', 30, 20000), 14.5);
+  assert.equal(await met('yoga', 60, 3000), 2.5);
+  assert.equal(await pts('walk', 30, ['legs', 'cardio'], 2400), 9); // a 30-minute walk earns what it did before
+  assert.equal(await pts('run', 30, ['legs', 'cardio'], 5000), 10);
+  assert.equal(await pts('yoga', 60, ['core']), 4 + 3 + 1);
+  assert.equal(await pts('gym', 90, ['chest', 'back', 'legs', 'glutes', 'arms']), 14);
+  assert.equal(await pts('cycle', 300, ['legs'], 100000), 4 + 6 + 2); // effort stops at 6
+});
+
+test('a tracked session stores its distance; impossible ones are refused', async () => {
+  const track = (type, minutes, distance) => one(ana, `select public.log_activity($1, $2, now(), $3, null, 'private', null, false, $4) as r`,
+    [randomUUID(), type, minutes, distance]).then((x) => x.r);
+  const r = await track('run', 30, 5000);
+  assert.equal(r.points, 4 + 3 + 3);
+  const row = (await db.query('select distance_m from public.activities where id = $1', [r.activity_id])).rows[0];
+  assert.equal(row.distance_m, 5000);
+  await rejects(track('walk', 10, 5000), 'implausible_distance'); // 30 km/h is not a walk
+  await rejects(track('yoga', 30, 1000), 'distance_not_allowed');
+  await rejects(track('run', null, 1000), 'distance_not_allowed');
+});
+
 test('team points mode: no personal goal needed; strong when the weekly target is reached', async () => {
   const g = await groupWith(ana, 'Points crew', [ben, cai]);
   const s = (await one(ana, `select public.start_season($1,'Points',$2,$3,4,2,20,75,'together','points',25) as id`, [g, TZ, monday])).id;
-  const a = await log(ana, 'gym', 60, ['chest', 'legs']); // 4+4+4 = 12
-  assert.equal(a.points, 12);
+  const a = await log(ana, 'gym', 60, ['chest', 'legs']); // 4 + effort 5 (gym is a bit harder than moderate) + 4 = 13
+  assert.equal(a.points, 13);
   assert.equal(a.seasons[0].result, 'counted');
-  await log(ben, 'run', 30); // 9, default legs+cardio
+  await log(ben, 'run', 30); // 4 + 3 + 3 = 10, default legs+cardio
   let wk = (await rpc(ana, 'select * from public.season_week_status($1) where week = 1', [s]))[0];
-  assert.equal(wk.points, 21);
+  assert.equal(wk.points, 23);
   assert.equal(wk.strong, false);
-  await log(cai, 'walk', 30); // 9
+  await log(cai, 'walk', 30); // 4 + 2 + 3 = 9
   wk = (await rpc(ana, 'select * from public.season_week_status($1) where week = 1', [s]))[0];
-  assert.equal(wk.points, 30);
+  assert.equal(wk.points, 32);
   assert.equal(wk.strong, true);
   assert.equal(wk.full_week, true); // everyone did their part
   assert.deepEqual(wk.muscles, ['cardio', 'chest', 'legs']);
   const second = await log(ana, 'gym', 60, ['back']); // daily cap: no extra points
   assert.equal(second.seasons[0].result, 'daily_cap');
-  assert.equal((await one(ana, 'select public.group_points($1) as p', [g])).p, 30);
+  assert.equal((await one(ana, 'select public.group_points($1) as p', [g])).p, 32);
   assert.equal((await one(olli, 'select public.group_points($1) as p', [g])).p, 0); // outsiders learn nothing
 });
 

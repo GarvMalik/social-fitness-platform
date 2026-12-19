@@ -12,6 +12,8 @@ import type {
 } from './types';
 
 const BUCKET = 'checkin-photos';
+/** Whether the database has activities.distance_m; set to false the first time a read says it doesn't. */
+let distanceColumn = true;
 const ROLE_ORDER = { owner: 0, admin: 1, member: 2 } as const;
 const REACTION_ORDER: ReactionKind[] = ['clap', 'strong', 'heart', 'smile'];
 const SEASON_COLS = 'id, group_id, name, timezone, starts_on, weeks, min_minutes, threshold_pct, target_strong_weeks, mode, max_rest_weeks, status, goal_mode, weekly_points, body_target';
@@ -46,6 +48,7 @@ const sortMembers = (a: Member, b: Member) => ROLE_ORDER[a.role] - ROLE_ORDER[b.
 type ActivityRow = {
   id: string; user_id: string; activity_type: ActivityType; started_at: string; duration_min: number | null; note: string | null;
   visibility: Visibility; created_at: string; photo_path: string | null; muscles: string[] | null; points: number; share_public: boolean;
+  distance_m?: number | null;
 };
 
 export function createLiveApi(userId: string): Api {
@@ -104,12 +107,22 @@ export function createLiveApi(userId: string): Api {
         counted: [...counted.values()].filter((c) => c.total > 0).map(({ group_id, group_name, week }) => ({ group_id, group_name, week })),
         reactions: summary,
         comment_count: (comments ?? []).filter((c: { activity_id: string }) => c.activity_id === r.id).length,
-        comeback, muscles: cleanMuscles(r.muscles ?? []), points: r.points ?? 0, share_public: !!r.share_public,
+        comeback, muscles: cleanMuscles(r.muscles ?? []), points: r.points ?? 0, share_public: !!r.share_public, distance_m: r.distance_m ?? null,
       };
     });
   }
 
-  const ACTIVITY_COLS = 'id, user_id, activity_type, started_at, duration_min, note, visibility, created_at, photo_path, muscles, points, share_public';
+  const BASE_COLS = 'id, user_id, activity_type, started_at, duration_min, note, visibility, created_at, photo_path, muscles, points, share_public';
+  // distance_m arrives with migration 20261219090000. Until a database has it, read without it instead of failing.
+  const activityCols = () => (distanceColumn ? `${BASE_COLS}, distance_m` : BASE_COLS);
+  async function readActivities<T>(run: (cols: string) => PromiseLike<{ data: T; error: unknown }>): Promise<T> {
+    const res = await run(activityCols());
+    if (res.error && distanceColumn && String((res.error as { message?: string }).message ?? '').includes('distance_m')) {
+      distanceColumn = false;
+      return check(await run(BASE_COLS));
+    }
+    return check(res);
+  }
   const groupPoints = (id: string) => rpc<number>('group_points', { p_group: id }).then((n) => n ?? 0);
 
   async function comebackAt(startedAt: Date): Promise<boolean> {
@@ -288,17 +301,20 @@ export function createLiveApi(userId: string): Api {
     async setRestWeek(seasonId, week, rest) { await rpc('set_rest_week', { p_season: seasonId, p_week: week, p_rest: rest }); },
 
     async feed(filter: FeedFilter = {}) {
-      let q = supabase.from('activities').select(ACTIVITY_COLS).order('started_at', { ascending: false }).limit(filter.limit ?? 40);
-      if (filter.userId) q = q.eq('user_id', filter.userId);
-      if (filter.groupId) {
-        const ids = check(await supabase.from('group_members').select('user_id').eq('group_id', filter.groupId).eq('state', 'active'));
-        q = q.in('user_id', (ids ?? []).map((r: { user_id: string }) => r.user_id)).eq('visibility', 'group');
-      }
-      return hydrate(check(await q) as ActivityRow[]);
+      const members = filter.groupId
+        ? (check(await supabase.from('group_members').select('user_id').eq('group_id', filter.groupId).eq('state', 'active')) ?? []).map((r: { user_id: string }) => r.user_id)
+        : null;
+      const rows = await readActivities((cols) => {
+        let q = supabase.from('activities').select(cols).order('started_at', { ascending: false }).limit(filter.limit ?? 40);
+        if (filter.userId) q = q.eq('user_id', filter.userId);
+        if (members) q = q.in('user_id', members).eq('visibility', 'group');
+        return q;
+      });
+      return hydrate(rows as unknown as ActivityRow[]);
     },
 
     async getActivity(id) {
-      const row = check(await supabase.from('activities').select(ACTIVITY_COLS).eq('id', id).maybeSingle()) as ActivityRow | null;
+      const row = (await readActivities((cols) => supabase.from('activities').select(cols).eq('id', id).maybeSingle())) as unknown as ActivityRow | null;
       if (!row) return null;
       const [[item], rows] = await Promise.all([
         hydrate([row]),
@@ -318,6 +334,8 @@ export function createLiveApi(userId: string): Api {
         p_client_key: input.clientKey, p_type: input.type, p_started_at: input.startedAt.toISOString(),
         p_duration_min: input.durationMin, p_note: input.note.trim() || null, p_visibility: input.visibility,
         p_muscles: input.muscles.length ? input.muscles : null, p_share_public: input.sharePublic && input.visibility === 'group',
+        // Only sent with a distance, so check-ins keep working on a database without migration 20261219090000.
+        ...(input.distanceM ? { p_distance_m: Math.round(input.distanceM) } : {}),
       });
       let photoFailed = false;
       if (input.photoUri && !res.duplicate) {

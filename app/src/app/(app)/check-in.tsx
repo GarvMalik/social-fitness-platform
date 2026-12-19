@@ -24,6 +24,8 @@ import { PointsBreakdownView } from '@/components/GameParts';
 import { StartWorkoutCard } from '@/components/WorkoutParts';
 import { workoutStore } from '@/lib/workoutStore';
 import { defaultMuscles, pointsFor, type Muscle } from '@/data/game';
+import { isTrackable } from '@/data/effort';
+import { StartTrackCard } from '@/components/TrackParts';
 import { errorMessage } from '@/lib/errors';
 import { success, tap } from '@/lib/haptics';
 import type { ActivityType } from '@/data/types';
@@ -67,12 +69,14 @@ export default function CheckIn() {
   const slots = when === 'today' ? SLOTS.filter((s) => s.hour < hourNow) : SLOTS;
   const minMinutes = Math.max(0, ...(groups.data ?? []).map((g) => g.season?.min_minutes ?? 0));
   const inPublic = (groups.data ?? []).some((g) => g.visibility === 'public');
-  const muscles = picked[type] ?? defaultMuscles(type);
+  // Walks, runs and rides train the same thing every time, so they skip the body picker.
+  const autoBody = isTrackable(type);
+  const muscles = autoBody ? defaultMuscles(type) : picked[type] ?? defaultMuscles(type);
   const toggleMuscle = (m: Muscle) => setPicked((p) => {
     const cur = p[type] ?? defaultMuscles(type);
     return { ...p, [type]: cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m] };
   });
-  const points = pointsFor(duration, muscles);
+  const points = pointsFor(duration, muscles, type);
 
   const startedAt = (): Date => {
     const d = new Date();
@@ -134,6 +138,8 @@ export default function CheckIn() {
 
       {/* Gym: log the session set by set instead; finishing the workout checks you in. */}
       {type === 'gym' ? <StartWorkoutCard onStart={() => { workoutStore.start(api.userId); router.replace('/workout'); }} /> : null}
+      {/* Walk, run, ride: track it live with GPS, or log a time below if you already went. */}
+      {autoBody ? <StartTrackCard type={type} onStart={() => router.replace({ pathname: '/track', params: { type } })} /> : null}
 
       <Section eyebrow={t.photo}>
         {photoUri ? (
@@ -180,9 +186,15 @@ export default function CheckIn() {
         {duration !== null && minMinutes > 0 && duration < minMinutes ? <Text variant="footnote" color="textSecondary" accessibilityLiveRegion="polite">{t.shortWarning(minMinutes)}</Text> : null}
       </Section>
 
-      <Section eyebrow={copy.game.body.title} hint={copy.game.body.help}>
-        <BodyMap selected={muscles} onToggle={toggleMuscle} />
-      </Section>
+      {autoBody ? (
+        <Section eyebrow={copy.game.body.title} hint={copy.track.autoBody}>
+          <BodyMap selected={muscles} activity={type} size={120} />
+        </Section>
+      ) : (
+        <Section eyebrow={copy.game.body.title} hint={copy.game.body.help}>
+          <BodyMap selected={muscles} onToggle={toggleMuscle} />
+        </Section>
+      )}
 
       {ui.points && shared ? <PointsBreakdownView points={points} /> : null}
 

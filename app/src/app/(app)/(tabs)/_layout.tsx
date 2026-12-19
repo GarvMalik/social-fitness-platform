@@ -8,6 +8,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Text } from '@/components/Text';
 import { tap } from '@/lib/haptics';
 import { WorkoutMiniBar } from '@/components/WorkoutParts';
+import { TrackMiniBar } from '@/components/TrackParts';
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
   index: { label: copy.tabs.home, icon: 'home' },
@@ -55,6 +56,7 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
     <View>
       {/* A workout in progress stays one tap away while you browse. */}
       <WorkoutMiniBar />
+      <TrackMiniBar />
       <View style={[styles.bar, { backgroundColor: color.surface, borderTopColor: color.divider, paddingBottom: Math.max(insets.bottom, space[2]) }]}>
         <View accessibilityRole="tablist" style={styles.row}>{[...items.slice(0, 2), action, ...items.slice(2)]}</View>
       </View>

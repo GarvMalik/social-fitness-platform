@@ -53,6 +53,8 @@ export type FeedItem = {
   id: string; user_id: string; author: Person; activity_type: ActivityType; started_at: string;
   duration_min: number | null; note: string | null; visibility: Visibility; created_at: string; photo: PhotoSource | null;
   muscles: Muscle[]; points: number; share_public: boolean;
+  /** GPS distance of a tracked walk, run or ride. */
+  distance_m?: number | null;
   counted: { group_id: string; group_name: string; week: number }[];
   reactions: ReactionSummary[]; comment_count: number; comeback: boolean;
 };
@@ -62,6 +64,8 @@ export type Comment = { id: string; user_id: string; author: Person; body: strin
 export type CheckInInput = {
   clientKey: string; type: ActivityType; startedAt: Date; durationMin: number | null; note: string;
   visibility: Visibility; photoUri: string | null; muscles: Muscle[]; sharePublic: boolean;
+  /** GPS distance, for a tracked walk, run or ride. */
+  distanceM?: number | null;
 };
 
 export type SeasonResult = 'counted' | 'not_counted' | 'outside_season' | 'private' | 'too_short' | 'no_commitment' | 'daily_cap';

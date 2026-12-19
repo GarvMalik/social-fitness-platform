@@ -32,7 +32,7 @@ export default function GameSettings() {
         <Card tone="muted">
           <View style={{ gap: space[2] }}>
             <Rule icon="check-circle" text={`${copy.game.points.showUp}: ${POINTS.showUp}`} />
-            <Rule icon="clock" text={`${copy.game.points.time}: 1 per ${POINTS.minutesPerPoint} min, up to ${POINTS.timeMax}`} />
+            <Rule icon="clock" text={`${copy.game.points.time}: ${copy.game.points.effortRule(POINTS.minutesPerPoint, POINTS.timeMax)}`} />
             <Rule icon="user" text={`${copy.game.points.body}: big areas 2, small areas 1, up to ${POINTS.bodyMax}`} />
             <Text variant="footnote" color="textSecondary">{copy.game.points.noRanking}</Text>
           </View>

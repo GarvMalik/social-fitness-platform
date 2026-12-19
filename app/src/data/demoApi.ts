@@ -25,7 +25,7 @@ const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Helsinki'
 type Activity = {
   id: string; user_id: string; client_key: string; activity_type: ActivityType; started_at: string; duration_min: number | null;
   note: string | null; visibility: Visibility; created_at: string; deleted: boolean; photo: PhotoSource | null;
-  muscles: Muscle[]; points: number; share_public: boolean;
+  muscles: Muscle[]; points: number; share_public: boolean; distance_m?: number | null;
 };
 // joined_at: the database writes the season ledger when a check-in is logged, so check-ins from before joining never count.
 type GroupRow = GroupInfo & { members: { user_id: string; role: Role; joined_at?: string }[]; removed: string[]; bonusPoints: number };
@@ -120,7 +120,7 @@ export function createDemoApi(): Api {
     const a: Activity = {
       id: uid('a'), user_id: user, client_key: uid('k'), activity_type: type, started_at: startedAt, duration_min: minutes, note: null,
       visibility: 'group', created_at: startedAt, deleted: false, photo: null, share_public: false, ...extra,
-      muscles, points: pointsFor(minutes, muscles).total,
+      muscles, points: pointsFor(minutes, muscles, type, extra.distance_m).total,
     };
     activities.push(a);
     return a;
@@ -178,7 +178,7 @@ export function createDemoApi(): Api {
     const exercises = w.map(([exerciseId, sets]) => ({ exerciseId, sets: sets.map(([kg, reps]) => ({ kg, reps })) }));
     workouts.push({ id: uid('w'), activityId: a.id, startedAt: a.started_at, exercises });
     a.muscles = cleanMuscles(exercises.flatMap((e) => findExercise(e.exerciseId).primary));
-    a.points = pointsFor(a.duration_min, a.muscles).total;
+    a.points = pointsFor(a.duration_min, a.muscles, 'gym').total;
   });
   const customExercises: Exercise[] = [];
 
@@ -342,7 +342,7 @@ export function createDemoApi(): Api {
     const kinds: ReactionKind[] = ['clap', 'strong', 'heart', 'smile'];
     return {
       id: a.id, user_id: a.user_id, author: person(a.user_id), activity_type: a.activity_type, started_at: a.started_at, duration_min: a.duration_min,
-      note: a.note, visibility: a.visibility, created_at: a.created_at, photo: a.photo, counted, muscles: a.muscles, points: a.points, share_public: a.share_public,
+      note: a.note, visibility: a.visibility, created_at: a.created_at, photo: a.photo, counted, muscles: a.muscles, points: a.points, share_public: a.share_public, distance_m: a.distance_m ?? null,
       reactions: kinds.map((k) => { const of = rs.filter((r) => r.kind === k); return { kind: k, count: of.length, mine: of.some((r) => r.user_id === ME), people: of.map((r) => person(r.user_id)) }; }).filter((r) => r.count > 0),
       comment_count: comments.filter((c) => c.activity_id === a.id && !c.deleted).length,
       comeback: isComeback(a.started_at, activities.filter((o) => o.user_id === a.user_id && !o.deleted).map((o) => o.started_at)),
@@ -567,6 +567,7 @@ export function createDemoApi(): Api {
       const a: Activity = dup ?? addActivity(ME, input.type, input.startedAt.toISOString(), input.durationMin, {
         client_key: input.clientKey, note: input.note.trim() || null, visibility: input.visibility, created_at: new Date().toISOString(),
         photo: input.photoUri ? { uri: input.photoUri } : null, muscles, share_public: input.sharePublic && input.visibility === 'group',
+        distance_m: input.distanceM ? Math.round(input.distanceM) : null,
       });
       if (!dup) sortActivities();
       const results: CheckInOutcome['results'] = [];

@@ -1,6 +1,7 @@
 // The game layer (docs/product/GAME_DESIGN.md). Pure functions, shared by the live and demo data sources
 // and the screens. Point rules mirror private.activity_points in the database: change both together.
 import type { ActivityType } from '@/components/Icon';
+import { effortPoints } from './effort.ts';
 
 export const MUSCLES = ['chest', 'back', 'shoulders', 'arms', 'core', 'glutes', 'legs', 'cardio'] as const;
 export type Muscle = (typeof MUSCLES)[number];
@@ -33,10 +34,13 @@ export function defaultMuscles(type: ActivityType): Muscle[] {
 
 export type PointsBreakdown = { showUp: number; time: number; body: number; total: number };
 
-/** 4 for showing up + 1 per 15 minutes (max 6) + body bonus (big areas 2, small 1, max 4). */
-export function pointsFor(durationMin: number | null, muscles: readonly Muscle[]): PointsBreakdown {
+/**
+ * 4 for showing up + effort (1 per 15 moderate minutes, max 6; see effort.ts) + body bonus (big areas 2, small 1,
+ * max 4). Without a type the session counts as moderate, so its effort is simply its minutes.
+ */
+export function pointsFor(durationMin: number | null, muscles: readonly Muscle[], type: ActivityType = 'other', distanceM?: number | null): PointsBreakdown {
   const showUp = POINTS.showUp;
-  const time = Math.min(POINTS.timeMax, Math.floor((durationMin ?? 30) / POINTS.minutesPerPoint));
+  const time = effortPoints(type, durationMin, distanceM);
   const raw = cleanMuscles(muscles).reduce((sum, m) => sum + (BIG_MUSCLES.includes(m) ? 2 : 1), 0);
   const body = Math.min(POINTS.bodyMax, raw);
   return { showUp, time, body, total: showUp + time + body };

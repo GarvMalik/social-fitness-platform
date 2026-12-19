@@ -41,7 +41,7 @@ test('a workout is a counted gym check-in with its detail, and a retry saves not
   assert.ok(r.workout_id);
   assert.equal(r.seasons.find((s) => s.season_id === seasonId).result, 'counted');
   assert.deepEqual(r.muscles, ['back', 'chest']);
-  assert.equal(r.points, 4 + 3 + 4); // 50 min → 3, back + chest → 4
+  assert.equal(r.points, 4 + 4 + 4); // 50 gym minutes → effort 4, back + chest → 4
 
   const act = await one(ana, 'select activity_type, duration_min, note, muscles from public.activities where id = $1', [r.activity_id]);
   assert.deepEqual(act, { activity_type: 'gym', duration_min: 50, note: 'Push day', muscles: ['back', 'chest'] });

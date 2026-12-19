@@ -41,7 +41,7 @@ Calculated **on the server** when a check-in is logged, and only for check-ins t
 | Part | Rule | Max |
 |---|---|---|
 | Show up | Every counted check-in | 4 |
-| Time | 1 point per 15 minutes, up to 90 minutes | 6 |
+| Effort | 1 point per 15 moderate minutes; intensity (MET, by pace for walks, runs and rides) scales the minutes 0.75×–1.5×. No body weight, so it is the same for everyone. See `app/src/data/effort.ts` | 6 |
 | Body bonus | 2 per big area (legs, back, chest, glutes), 1 per small area (shoulders, arms, core, cardio) | 4 |
 | **Per day** | | **14** |
 
