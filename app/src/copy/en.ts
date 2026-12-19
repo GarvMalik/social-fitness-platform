@@ -4,6 +4,7 @@ import type { ActivityType, ReactionKind, SeasonResult } from '@/data/types';
 import type { BadgeId, GoalMode, GroupFocus, Muscle } from '@/data/game';
 import type { PandaMood } from '@/components/Panda';
 import type { Equipment } from '@/data/exercises';
+import { ordinal } from '@/lib/share';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -309,6 +310,43 @@ export const en = {
     view: 'See it in the feed',
     close: 'Done',
     setGoal: 'Set my weekly goal',
+  },
+  share: {
+    title: 'Your check-in card',
+    nth: (n: number) => (n === 1 ? 'This is your first check-in. Welcome!' : `This is your ${ordinal(n)} check-in.`),
+    from: (date: string) => `From ${date}`,
+    optional: 'Keep it, share it or skip it. Nothing is posted unless you choose to.',
+    open: 'Make a share card',
+    looks: { photo: 'Photo', plain: 'Colour', weave: 'Weave', panu: 'Panu' },
+    look: (name: string, i: number, n: number) => `${name} card, ${i} of ${n}`,
+    showLook: (name: string, i: number, n: number) => `Show the ${name.toLowerCase()} card, ${i} of ${n}`,
+    changeBackground: 'Tap the card to change the background',
+    changeBackgroundA11y: (name: string) => `Background: ${name}. Tap to change`,
+    backgrounds: { teal: 'Teal', amber: 'Amber', dusk: 'Dusk', paper: 'Paper', night: 'Night' },
+    stats: { time: 'Time', activity: 'Activity', points: 'Effort', volume: 'Volume', records: 'Records', body: 'Body' },
+    pointsValue: (n: number) => `+${n}`,
+    actions: 'Share options',
+    share: 'Share',
+    shareHint: 'Opens your phone’s share sheet with the card image',
+    save: 'Save image',
+    saveWeb: 'Download',
+    saveHint: 'Saves the card image to your photos',
+    copy: 'Copy text',
+    copyHint: 'Copies a short text summary',
+    copied: 'Summary copied',
+    saved: 'Saved to Photos',
+    downloaded: 'Image downloaded',
+    saveDenied: 'Talkoot needs permission to save to Photos. You can allow it in Settings.',
+    failed: 'Couldn’t make the image this time. Try again, or copy the text instead.',
+    text: {
+      trained: (list: string) => `Trained: ${list}`,
+      points: (n: number) => `+${n} effort points`,
+      records: (n: number) => (n === 1 ? '1 personal record' : `${n} personal records`),
+      nth: (n: number) => `My ${ordinal(n)} check-in.`,
+      signature: 'Logged with Talkoot',
+    },
+    imageTitle: 'My check-in',
+    done: 'Done',
   },
   feed: {
     title: 'Activity',

@@ -18,6 +18,7 @@ import { useGameUi } from '@/lib/prefs';
 import { BodyMap } from '@/components/BodyMap';
 import { Panda, useMascot, type PandaMood } from '@/components/Panda';
 import { Confetti } from '@/components/Mascot';
+import { CheckInShare } from '@/components/ShareCard';
 import type { GroupSummary } from '@/data/types';
 import { copy } from '@/copy/en';
 import { layout, radius, space, useTheme } from '@/theme';
@@ -115,6 +116,7 @@ export default function CheckInDone() {
             );
           })}
         </View>
+        <CheckInShare activityId={outcome.activityId} />
       </ScrollView>
       <View style={styles.footer}>
         {noGoal ? (

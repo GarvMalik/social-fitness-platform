@@ -103,6 +103,7 @@ export default function ActivityDetail() {
         {item.visibility === 'private' ? <Tag icon="lock" label={copy.feed.private} /> : null}
         {item.counted.map((g) => <Tag key={g.group_id} icon="check-circle" tone="success" label={t.countedIn(g.group_name, g.week)} />)}
       </View>
+      {mine ? <Button label={copy.share.open} icon="share-2" variant="secondary" onPress={() => router.push({ pathname: '/share/[id]', params: { id: item.id } })} /> : null}
       <InlineError message={error} />
       <ReactionBar reactions={item.reactions} onReact={react} disabled={mine} />
       <WhoReacted reactions={item.reactions} />

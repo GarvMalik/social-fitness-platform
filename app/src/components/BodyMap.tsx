@@ -20,7 +20,12 @@ type Props = {
   onToggle?: (m: Muscle) => void;
   size?: number;
   showChips?: boolean;
+  /** Fixed colours instead of the theme's, for drawing on a coloured surface (the share card). Display only. */
+  palette?: BodyPalette;
 };
+
+/** `on` marks trained areas, `off` the rest of the figure, `ink` the Front/Back labels and the cardio heart. */
+export type BodyPalette = { on: string; onInk: string; off: string; line: string; ink: string };
 
 type Shape = { m: Muscle | null; x: number; y: number; w: number; h: number; r?: number };
 
@@ -54,8 +59,13 @@ const BACK: Shape[] = [
 const SVG_TAPS = Platform.OS !== 'web';
 const press = (fn: (() => void) | undefined) => (SVG_TAPS && fn ? { onPress: fn } : {});
 
-export function BodyMap({ selected = [], heat, onToggle, size = 150, showChips = !!onToggle }: Props) {
-  const { color } = useTheme();
+export function BodyMap({ selected = [], heat, onToggle, size = 150, showChips = !!onToggle, palette }: Props) {
+  const theme = useTheme();
+  const color = palette
+    ? { ...theme.color, accent: palette.on, onAccent: palette.onInk, track: palette.off, surfaceMuted: palette.off, divider: palette.line, textTertiary: palette.ink }
+    : theme.color;
+  const labelStyle = palette ? { color: palette.ink } : undefined;
+  const fixedScale = palette ? { maxFontSizeMultiplier: 1.2 } : {};
   const on = new Set(selected);
   const maxHeat = Math.max(1, ...Object.values(heat ?? {}).map((n) => n ?? 0));
 
@@ -84,7 +94,7 @@ export function BodyMap({ selected = [], heat, onToggle, size = 150, showChips =
           );
         })}
       </Svg>
-      <Text variant="caption" color="textTertiary">{label}</Text>
+      <Text variant="caption" color="textTertiary" style={labelStyle} {...fixedScale}>{label}</Text>
     </View>
   );
 
@@ -103,7 +113,7 @@ export function BodyMap({ selected = [], heat, onToggle, size = 150, showChips =
             <Circle cx={12} cy={12} r={12} fill={cardio ? color.accent : color.track} />
             <Path d="M12 18.2s-5.6-3.4-6.9-6.9A3.4 3.4 0 0 1 12 8.6a3.4 3.4 0 0 1 6.9 2.7c-1.3 3.5-6.9 6.9-6.9 6.9z" fill={cardio ? color.onAccent : color.textTertiary} />
           </Svg>
-          <Text variant="caption" color="textTertiary">{copy.game.muscle.cardio}</Text>
+          <Text variant="caption" color="textTertiary" style={labelStyle} {...fixedScale}>{copy.game.muscle.cardio}</Text>
         </View>
       </View>
       {heat ? <Text variant="caption" color="textTertiary" align="center">{copy.game.body.heatLegend}</Text> : null}
