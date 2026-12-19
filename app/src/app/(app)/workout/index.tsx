@@ -10,7 +10,7 @@ import { ActionSheet, type SheetAction } from '@/components/Sheet';
 import { EmptyState } from '@/components/EmptyState';
 import { confirm, useToast } from '@/components/Feedback';
 import {
-  Elapsed, ExerciseGlyph, MuscleDistribution, NewBestToast, RestCountdown, SheetModal, TrophyMark,
+  Elapsed, ExerciseGlyph, openExercise, MuscleDistribution, NewBestToast, RestCountdown, SheetModal, TrophyMark,
 } from '@/components/WorkoutParts';
 import { useApi } from '@/lib/auth';
 import { closeModal } from '@/lib/nav';
@@ -213,7 +213,7 @@ const ExerciseCard = memo(function ExerciseCard({ ex, exercise, history, onTick,
   return (
     <View style={[styles.card, { backgroundColor: color.surface, borderColor: color.divider }, tag ? { borderLeftColor: tag, borderLeftWidth: 5 } : null]}>
       <View style={styles.cardHead}>
-        <ExerciseGlyph exercise={exercise} />
+        <ExerciseGlyph exercise={exercise} onPress={() => openExercise(exercise.id)} />
         <View style={{ flex: 1, gap: 2 }}>
           {tag ? <Text variant="caption" style={{ color: tag, fontWeight: '700' }}>{t.supersetTag(ex.superset!)}</Text> : null}
           <Text variant="headline" color="accent" numberOfLines={2}>{exercise.name}</Text>

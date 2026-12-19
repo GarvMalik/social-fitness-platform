@@ -6,7 +6,7 @@ import { Text } from '@/components/Text';
 import { Button, IconButton } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { ActionSheet } from '@/components/Sheet';
-import { ExerciseGlyph, exerciseSubtitle } from '@/components/WorkoutParts';
+import { ExerciseGlyph, exerciseSubtitle, openExercise } from '@/components/WorkoutParts';
 import { useApi } from '@/lib/auth';
 import { closeModal } from '@/lib/nav';
 import { tap } from '@/lib/haptics';
@@ -68,7 +68,7 @@ export default function AddExercise() {
         accessibilityLabel={`${e.name}, ${exerciseSubtitle(e)}`} onPress={() => choose(e)}
         style={({ pressed }) => [styles.row, { borderBottomColor: color.divider }, on && { backgroundColor: color.accentSubtle }, pressed && { opacity: 0.75 }]}>
         <View style={[styles.mark, { backgroundColor: on ? color.accent : 'transparent' }]} />
-        <ExerciseGlyph exercise={e} />
+        <ExerciseGlyph exercise={e} onPress={() => openExercise(e.id)} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="headline" numberOfLines={2}>{e.name}</Text>
           <Text variant="footnote" color="textSecondary" numberOfLines={1}>{exerciseSubtitle(e)}</Text>

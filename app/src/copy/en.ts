@@ -4,6 +4,7 @@ import type { ActivityType, ReactionKind, SeasonResult } from '@/data/types';
 import type { BadgeId, GoalMode, GroupFocus, Muscle } from '@/data/game';
 import type { PandaMood } from '@/components/Panda';
 import type { Equipment } from '@/data/exercises';
+import type { Anatomy } from '@/data/anatomy';
 import { ordinal } from '@/lib/share';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -469,6 +470,10 @@ export const en = {
   },
   game: {
     muscle: { chest: 'Chest', back: 'Back', shoulders: 'Shoulders', arms: 'Arms', core: 'Core', glutes: 'Glutes', legs: 'Legs', cardio: 'Cardio' } satisfies Record<Muscle, string>,
+    anatomy: {
+      pecs: 'Chest', delts: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms', abs: 'Abs', obliques: 'Obliques',
+      traps: 'Traps', lats: 'Lats', lowerBack: 'Lower back', glutes: 'Glutes', quads: 'Quads', hamstrings: 'Hamstrings', calves: 'Calves',
+    } satisfies Record<Anatomy, string>,
     body: {
       title: 'What did you train?',
       help: 'Tap the body or the chips. Bigger areas give a little more. Optional.',
@@ -478,6 +483,10 @@ export const en = {
       trained: (list: string) => `Trained: ${list}`,
       none: 'No body areas yet',
       heatLegend: 'Stronger colour means trained more often',
+      focus: (main: string, also: string) => (also ? `Main: ${main}. Also: ${also}.` : `Main: ${main}.`),
+      main: 'Main muscles',
+      also: 'Also works',
+      focusLegend: 'Bright: main muscles. Light: helpers.',
       week: 'Your body this week',
       weekEmpty: 'Check in to start filling the map.',
       groupWeek: 'The group’s body this week',
@@ -605,6 +614,13 @@ export const en = {
   },
   common: { cancel: 'Cancel', save: 'Save', done: 'Done', close: 'Close', retry: 'Try again', loading: 'Loading', more: 'More options', back: 'Back', ok: 'OK', off: 'Off' },
   workout: {
+    about: {
+      open: (name: string) => `${name}: muscles worked`,
+      yours: 'Your numbers',
+      last: (sets: string) => `Last time: ${sets}`,
+      best: (kg: string) => `Best estimated one-rep max: ${kg} kg`,
+      none: 'Nothing logged yet. Your last sets and best show here once you do.',
+    },
     title: 'Workout',
     start: 'Start a workout',
     startBody: 'Log exercises, sets and reps as you go. Finishing saves it as a gym check-in.',

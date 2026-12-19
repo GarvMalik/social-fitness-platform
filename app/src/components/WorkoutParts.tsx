@@ -1,10 +1,11 @@
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MUSCLES, type Muscle } from '@/data/game';
-import { findExercise, type Equipment, type Exercise } from '@/data/exercises';
+import { findExercise, type Exercise } from '@/data/exercises';
+import { exerciseFocus } from '@/data/anatomy';
 import { currentExercise, formatClock, formatElapsed } from '@/data/workout';
 import { useApi } from '@/lib/auth';
 import { tap } from '@/lib/haptics';
@@ -12,8 +13,8 @@ import { useReducedMotion } from '@/lib/motion';
 import { knownCustom } from '@/lib/useWorkoutData';
 import { useNow, useWorkout } from '@/lib/workoutStore';
 import { copy } from '@/copy/en';
-import { memberColor, minTouchTarget, radius, space, useTheme } from '@/theme';
-import { BodyMap } from './BodyMap';
+import { minTouchTarget, radius, space, useTheme } from '@/theme';
+import { BodyMap, MuscleThumb } from './BodyMap';
 import { Card } from './Card';
 import { Icon } from './Icon';
 import { Panda, useMascot } from './Panda';
@@ -21,24 +22,25 @@ import { Text } from './Text';
 
 const t = copy.workout;
 
-type Glyph = ComponentProps<typeof MaterialCommunityIcons>['name'];
-const EQUIPMENT_GLYPH: Record<Equipment, Glyph> = {
-  barbell: 'weight-lifter', dumbbell: 'dumbbell', cable: 'cable-data', machine: 'seat-recline-normal',
-  bodyweight: 'human-handsup', band: 'gesture', kettlebell: 'kettlebell', other: 'shape-outline',
-};
-/** Each body area gets one of the member colours, so the library reads by area at a glance. */
-const MUSCLE_TINT: Record<Muscle, number> = { back: 0, chest: 1, shoulders: 2, legs: 3, arms: 4, glutes: 5, core: 6, cardio: 7 };
-
-/** Equipment glyph on a tile tinted by the main body area. Decorative: the name next to it carries the meaning. */
-export function ExerciseGlyph({ exercise, size = 44 }: { exercise: Pick<Exercise, 'equipment' | 'primary'>; size?: number }) {
-  const { memberColors } = useTheme();
-  const tint = memberColor(memberColors, MUSCLE_TINT[exercise.primary[0] ?? 'core']);
+/**
+ * The exercise's muscles on a small body figure (the side that shows its main muscles). Decorative: the name next to
+ * it carries the meaning. With `onPress` it opens the exercise's page.
+ */
+export function ExerciseGlyph({ exercise, size = 44, onPress }: {
+  exercise: Pick<Exercise, 'name' | 'primary' | 'secondary' | 'custom'>; size?: number; onPress?: () => void;
+}) {
+  const thumb = <MuscleThumb focus={exerciseFocus(exercise)} size={size} />;
+  if (!onPress) return thumb;
   return (
-    <View aria-hidden style={[styles.glyph, { width: size, height: size, borderRadius: size * 0.3, backgroundColor: `${tint}22` }]}>
-      <MaterialCommunityIcons name={EQUIPMENT_GLYPH[exercise.equipment]} size={size * 0.55} color={tint} />
-    </View>
+    <Pressable accessibilityRole="button" accessibilityLabel={t.about.open(exercise.name)} hitSlop={4}
+      onPress={() => { tap(); onPress(); }} style={({ pressed }) => [{ minWidth: minTouchTarget, minHeight: minTouchTarget, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}>
+      {thumb}
+    </Pressable>
   );
 }
+
+/** Opens an exercise's muscles page. */
+export const openExercise = (id: string) => router.push({ pathname: '/workout/exercise', params: { id } });
 
 /** "Barbell · Chest, Arms" */
 export function exerciseSubtitle(e: Exercise): string {
@@ -216,7 +218,6 @@ export function TrophyMark({ size = 22 }: { size?: number }) {
 }
 
 const styles = StyleSheet.create({
-  glyph: { alignItems: 'center', justifyContent: 'center' },
   sheetWrap: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheet: { width: '100%', maxWidth: 560, maxHeight: '88%', borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space[4], gap: space[3] },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3 },

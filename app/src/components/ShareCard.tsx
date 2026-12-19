@@ -368,7 +368,7 @@ function PlainCard({ stats, look, width, height, ref }: CardProps & { look: Look
       <Stats items={statList(stats, !!stats.title)} look={look} />
       <View style={styles.body}>
         {stats.muscles.length
-          ? <BodyMap selected={stats.muscles} size={bodySize} palette={bodyPalette(look)} />
+          ? <BodyMap selected={stats.muscles} activity={stats.activityType} size={bodySize} palette={bodyPalette(look)} />
           : <ActivityIcon type={stats.activityType} size={bodySize} color={withAlpha(look.ink, 0.16)} />}
       </View>
       <Signature look={look} name={stats.name} />

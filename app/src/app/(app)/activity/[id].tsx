@@ -94,7 +94,7 @@ export default function ActivityDetail() {
       {item.muscles.length > 0 ? (
         <Section eyebrow={copy.game.body.pick}>
           <View style={[styles.summary, { backgroundColor: color.surface, borderColor: color.divider, justifyContent: 'center' }]}>
-            <BodyMap selected={item.muscles} size={130} />
+            <BodyMap selected={item.muscles} activity={item.activity_type} size={130} />
           </View>
         </Section>
       ) : null}

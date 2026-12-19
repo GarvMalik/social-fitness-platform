@@ -58,7 +58,7 @@ export default function NewExercise() {
       <View style={styles.head}>
         <IconButton icon="arrow-left" label={copy.common.back} tone="filled" onPress={closeModal} />
         <Text variant="title2" style={{ flex: 1 }} align="center">{c.title}</Text>
-        <ExerciseGlyph exercise={{ equipment, primary }} />
+        <ExerciseGlyph exercise={{ name, primary, secondary, custom: true }} />
       </View>
       <InlineError message={error} />
       <TextField label={c.name} placeholder={c.namePlaceholder} value={name} onChangeText={setName} maxLength={60} autoFocus={!params.name} />

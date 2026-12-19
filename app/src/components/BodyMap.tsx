@@ -1,17 +1,19 @@
 import { Platform, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { MUSCLES, type Muscle } from '@/data/game';
+import { AREA_OF, bestView, sessionFocus, type Anatomy, type MuscleFocus } from '@/data/anatomy';
 import { space, useTheme } from '@/theme';
 import { copy } from '@/copy/en';
 import { Chip } from './Controls';
 import { Text } from './Text';
 
 /**
- * Front and back body figure. Three uses:
+ * Front and back body figure. Four uses:
  *  - picking (check-in): pass `selected` and `onToggle`; areas on the figure are tappable and a chip row
  *    under it gives the same choice to screen readers and keyboards;
- *  - showing one session: pass `selected` only;
- *  - a heat map (your week, the group's week): pass `heat` (times trained per area).
+ *  - showing one session: pass `selected` (and `activity`, so a run lights the legs' running muscles brightest);
+ *  - a heat map (your week, the group's week): pass `heat` (times trained per area);
+ *  - an exercise: pass `focus` (main muscles bright, helpers lighter).
  * Cardio has no place on a figure, so it is a heart beside it.
  */
 type Props = {
@@ -20,6 +22,10 @@ type Props = {
   onToggle?: (m: Muscle) => void;
   size?: number;
   showChips?: boolean;
+  /** The session's activity type, for which muscles in the ticked areas to draw brightest. */
+  activity?: string | null;
+  /** An exercise's main muscles and helpers. */
+  focus?: MuscleFocus;
   /** Fixed colours instead of the theme's, for drawing on a coloured surface (the share card). Display only. */
   palette?: BodyPalette;
 };
@@ -27,7 +33,7 @@ type Props = {
 /** `on` marks trained areas, `off` the rest of the figure, `ink` the Front/Back labels and the cardio heart. */
 export type BodyPalette = { on: string; onInk: string; off: string; line: string; ink: string };
 
-type Part = { m: Muscle; d: string };
+type Part = { a: Anatomy; d: string };
 
 // 100 × 200 figure, drawn as the left half (viewer's left) and mirrored. An anatomical outline with the main
 // muscles drawn on it, each belonging to one of the app's body areas.
@@ -45,27 +51,27 @@ const box = (x: number, y: number, w: number, h: number, r = 1.6) =>
   `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
 
 const FRONT: Part[] = [
-  { m: 'shoulders', d: DELT },
-  { m: 'chest', d: 'M37.2 33C41.5 32 46 32 49.6 33.2V47.6C45 50 40 50 36.6 48C34.6 46.2 34 43.4 34.6 40.6C35.6 37.6 36.4 35 37.2 33Z' },
-  { m: 'arms', d: 'M24.2 50C23 55 23.2 60.5 24.6 66C26.2 68 28.6 68 30 65.8C31.3 60 31.4 53.5 30.6 48C28.2 46.6 25.8 47.4 24.2 50Z' }, // biceps
-  { m: 'arms', d: FOREARM },
-  { m: 'core', d: box(43.8, 51.5, 5.8, 6.5) }, { m: 'core', d: box(43.8, 59.5, 5.8, 6.8) },
-  { m: 'core', d: box(43.8, 67.8, 5.8, 6.8) },
-  { m: 'core', d: 'M43.8 76.2H49.6V88.5C47 87.6 45 85 43.8 81.5Z' },
-  { m: 'core', d: 'M37 50.5C39 51.5 41 52.5 42.5 53.5V80C40.5 82 39 84 38 86C37 78 36.5 70 36.3 62C36.2 57 36.4 53 37 50.5Z' }, // obliques
-  { m: 'legs', d: 'M37.5 97C35.5 105 35 116 36.5 128C37.5 136 39.5 142 41.5 145C44 144 46.5 141 47.5 136C48.5 126 48.8 112 48.5 101C45 99.5 41 98 37.5 97Z' }, // quads
-  { m: 'legs', d: 'M38 152C36.8 159 36.8 167 38 175C39 179 40.2 181 41.5 181C43 175 44.3 166 44.3 158C44.2 154 43.5 151.5 42 150.5C40.5 150.3 39.2 150.8 38 152Z' }, // shins
+  { a: 'delts', d: DELT },
+  { a: 'pecs', d: 'M37.2 33C41.5 32 46 32 49.6 33.2V47.6C45 50 40 50 36.6 48C34.6 46.2 34 43.4 34.6 40.6C35.6 37.6 36.4 35 37.2 33Z' },
+  { a: 'biceps', d: 'M24.2 50C23 55 23.2 60.5 24.6 66C26.2 68 28.6 68 30 65.8C31.3 60 31.4 53.5 30.6 48C28.2 46.6 25.8 47.4 24.2 50Z' }, // biceps
+  { a: 'forearms', d: FOREARM },
+  { a: 'abs', d: box(43.8, 51.5, 5.8, 6.5) }, { a: 'abs', d: box(43.8, 59.5, 5.8, 6.8) },
+  { a: 'abs', d: box(43.8, 67.8, 5.8, 6.8) },
+  { a: 'abs', d: 'M43.8 76.2H49.6V88.5C47 87.6 45 85 43.8 81.5Z' },
+  { a: 'obliques', d: 'M37 50.5C39 51.5 41 52.5 42.5 53.5V80C40.5 82 39 84 38 86C37 78 36.5 70 36.3 62C36.2 57 36.4 53 37 50.5Z' }, // obliques
+  { a: 'quads', d: 'M37.5 97C35.5 105 35 116 36.5 128C37.5 136 39.5 142 41.5 145C44 144 46.5 141 47.5 136C48.5 126 48.8 112 48.5 101C45 99.5 41 98 37.5 97Z' }, // quads
+  { a: 'calves', d: 'M38 152C36.8 159 36.8 167 38 175C39 179 40.2 181 41.5 181C43 175 44.3 166 44.3 158C44.2 154 43.5 151.5 42 150.5C40.5 150.3 39.2 150.8 38 152Z' }, // shin muscles, drawn with the calves
 ];
 const BACK: Part[] = [
-  { m: 'back', d: 'M49.6 25C47.5 28 43 30.5 37.5 32.5C40.5 36.5 44.5 43 49.6 52.5Z' }, // traps
-  { m: 'shoulders', d: DELT },
-  { m: 'back', d: 'M37 42C35.6 48 36 57 38.2 66C41 72 45 76 49.6 78V54.5C45.5 48.5 41.5 44.5 37 42Z' }, // lats
-  { m: 'back', d: 'M42.5 79.5C44.8 81.3 47.2 82.5 49.6 83.2V88C46.5 88 43 87.5 40.5 86.5C40.8 84 41.4 81.6 42.5 79.5Z' }, // lower back
-  { m: 'arms', d: 'M23.8 49C22.6 55 22.8 61 24.2 67C26 69 28.6 69 30.3 66.5C31.4 60 31.6 53 30.6 47.5C28.2 45.8 25.4 46.5 23.8 49Z' }, // triceps
-  { m: 'arms', d: FOREARM },
-  { m: 'glutes', d: 'M49.6 89.5C45 88.6 40.5 89 37.6 92C35.4 96 35.4 102 37.2 107C40 110.5 45 111 49.6 109.2Z' },
-  { m: 'legs', d: 'M37.2 111.5C36 119 36.3 128 37.6 136C39 141 41.2 144 43.5 144C46 140 47.5 132 48 124C48.4 118 48.4 114 48 112C44.5 113.3 40.5 113 37.2 111.5Z' }, // hamstrings
-  { m: 'legs', d: 'M38 151C36.2 157 36.2 164 38 170C39.3 173 41 173.5 42.3 171.5C44.3 166 44.7 158 43.8 152.5C42 150.5 39.8 150 38 151Z' }, // calves
+  { a: 'traps', d: 'M49.6 25C47.5 28 43 30.5 37.5 32.5C40.5 36.5 44.5 43 49.6 52.5Z' }, // traps
+  { a: 'delts', d: DELT },
+  { a: 'lats', d: 'M37 42C35.6 48 36 57 38.2 66C41 72 45 76 49.6 78V54.5C45.5 48.5 41.5 44.5 37 42Z' }, // lats
+  { a: 'lowerBack', d: 'M42.5 79.5C44.8 81.3 47.2 82.5 49.6 83.2V88C46.5 88 43 87.5 40.5 86.5C40.8 84 41.4 81.6 42.5 79.5Z' }, // lower back
+  { a: 'triceps', d: 'M23.8 49C22.6 55 22.8 61 24.2 67C26 69 28.6 69 30.3 66.5C31.4 60 31.6 53 30.6 47.5C28.2 45.8 25.4 46.5 23.8 49Z' }, // triceps
+  { a: 'forearms', d: FOREARM },
+  { a: 'glutes', d: 'M49.6 89.5C45 88.6 40.5 89 37.6 92C35.4 96 35.4 102 37.2 107C40 110.5 45 111 49.6 109.2Z' },
+  { a: 'hamstrings', d: 'M37.2 111.5C36 119 36.3 128 37.6 136C39 141 41.2 144 43.5 144C46 140 47.5 132 48 124C48.4 118 48.4 114 48 112C44.5 113.3 40.5 113 37.2 111.5Z' }, // hamstrings
+  { a: 'calves', d: 'M38 151C36.2 157 36.2 164 38 170C39.3 173 41 173.5 42.3 171.5C44.3 166 44.7 158 43.8 152.5C42 150.5 39.8 150 38 151Z' }, // calves
 ];
 const MIRROR = 'translate(100 0) scale(-1 1)';
 
@@ -73,7 +79,7 @@ const MIRROR = 'translate(100 0) scale(-1 1)';
 const SVG_TAPS = Platform.OS !== 'web';
 const press = (fn: (() => void) | undefined) => (SVG_TAPS && fn ? { onPress: fn } : {});
 
-export function BodyMap({ selected = [], heat, onToggle, size = 150, showChips = !!onToggle, palette }: Props) {
+export function BodyMap({ selected = [], heat, onToggle, size = 150, showChips = !!onToggle, palette, activity, focus }: Props) {
   const theme = useTheme();
   const color = palette
     ? { ...theme.color, accent: palette.on, onAccent: palette.onInk, track: palette.off, surfaceMuted: palette.off, divider: palette.line, textTertiary: palette.ink }
@@ -85,7 +91,15 @@ export function BodyMap({ selected = [], heat, onToggle, size = 150, showChips =
 
   // Untrained muscles stay visible against the outline so the figure reads as a body, not a blob.
   const rest = palette ? color.track : color.divider;
-  const fillFor = (m: Muscle) => {
+  // Picking stays by area (that is what you tick); showing a session or an exercise draws muscle by muscle.
+  const shown = focus ?? (!heat && !onToggle ? sessionFocus(selected, activity) : null);
+  const fillFor = (a: Anatomy) => {
+    const m = AREA_OF[a];
+    if (shown) {
+      if (shown.primary.includes(a)) return { fill: color.accent, opacity: 1 };
+      if (shown.secondary.includes(a)) return { fill: color.accent, opacity: 0.5 };
+      return { fill: rest, opacity: 1 };
+    }
     if (heat) {
       const n = heat[m] ?? 0;
       return n > 0 ? { fill: color.accent, opacity: 0.35 + 0.65 * (n / maxHeat) } : { fill: rest, opacity: 1 };
@@ -94,44 +108,23 @@ export function BodyMap({ selected = [], heat, onToggle, size = 150, showChips =
   };
   const trained = heat ? MUSCLES.filter((m) => (heat[m] ?? 0) > 0) : MUSCLES.filter((m) => on.has(m));
 
-  // The outline is drawn twice: stroked, then filled, so the seam where the two halves meet disappears.
-  const outline = (stroke: boolean) => (['', MIRROR] as const).map((t) => (
-    <Path
-      key={`${stroke}${t}`} d={OUTLINE_HALF} transform={t || undefined} fill={color.surfaceMuted}
-      stroke={stroke ? color.divider : 'none'} strokeWidth={stroke ? 1.6 : 0} strokeLinejoin="round"
-    />
-  ));
   const figure = (parts: Part[], label: string) => (
     <View style={styles.figure}>
-      <Svg width={size * 0.5} height={size} viewBox="0 0 100 200">
-        {outline(true)}
-        {outline(false)}
-        {(['', MIRROR] as const).map((t) => (
-          <G key={t || 'left'} transform={t || undefined}>
-            {parts.map((p, i) => {
-              const f = fillFor(p.m);
-              return (
-                <Path
-                  key={i} d={p.d} fill={f.fill} fillOpacity={f.opacity}
-                  stroke={palette ? 'none' : color.surfaceMuted} strokeWidth={0.7} strokeLinejoin="round"
-                  {...press(onToggle ? () => onToggle(p.m) : undefined)}
-                />
-              );
-            })}
-          </G>
-        ))}
-      </Svg>
+      <FigureSvg
+        parts={parts} height={size} fillFor={fillFor} base={color.surfaceMuted} line={color.divider} seams={!palette}
+        onPart={onToggle ? (a) => onToggle(AREA_OF[a]) : undefined}
+      />
       <Text variant="caption" color="textTertiary" style={labelStyle} {...fixedScale}>{label}</Text>
     </View>
   );
 
-  const cardio = heat ? (heat.cardio ?? 0) > 0 : on.has('cardio');
+  const cardio = shown ? !!shown.cardio : heat ? (heat.cardio ?? 0) > 0 : on.has('cardio');
   return (
     <View style={{ gap: space[3] }}>
       <View
         style={styles.row}
         accessible={!onToggle}
-        accessibilityLabel={trained.length ? copy.game.body.trained(trained.map((m) => copy.game.muscle[m]).join(', ')) : copy.game.body.none}
+        accessibilityLabel={focus ? focusLabel(focus) : trained.length ? copy.game.body.trained(trained.map((m) => copy.game.muscle[m]).join(', ')) : copy.game.body.none}
       >
         {figure(FRONT, copy.game.body.front)}
         {figure(BACK, copy.game.body.back)}
@@ -155,7 +148,81 @@ export function BodyMap({ selected = [], heat, onToggle, size = 150, showChips =
   );
 }
 
+type Fill = { fill: string; opacity: number };
+
+/** One side of the figure. The outline is drawn twice (stroked, then filled) so the seam between its halves vanishes. */
+function FigureSvg({ parts, height, fillFor, base, line, seams, onPart, crop }: {
+  parts: Part[]; height: number; fillFor: (a: Anatomy) => Fill; base: string; line: string; seams: boolean; onPart?: (a: Anatomy) => void;
+  /** A square part of the figure to show instead of the whole body: [x, y, side]. */
+  crop?: [number, number, number];
+}) {
+  return (
+    <Svg width={crop ? height : height * 0.5} height={height} viewBox={crop ? `${crop[0]} ${crop[1]} ${crop[2]} ${crop[2]}` : '0 0 100 200'}>
+      {[true, false].map((stroke) => (['', MIRROR] as const).map((t) => (
+        <Path
+          key={`${stroke}${t}`} d={OUTLINE_HALF} transform={t || undefined} fill={base}
+          stroke={stroke ? line : 'none'} strokeWidth={stroke ? 1.6 : 0} strokeLinejoin="round"
+        />
+      )))}
+      {(['', MIRROR] as const).map((t) => (
+        <G key={t || 'left'} transform={t || undefined}>
+          {parts.map((p, i) => {
+            const f = fillFor(p.a);
+            return (
+              <Path
+                key={i} d={p.d} fill={f.fill} fillOpacity={f.opacity}
+                stroke={seams ? base : 'none'} strokeWidth={0.7} strokeLinejoin="round"
+                {...press(onPart ? () => onPart(p.a) : undefined)}
+              />
+            );
+          })}
+        </G>
+      ))}
+    </Svg>
+  );
+}
+
+/** "Main: Chest. Also: Shoulders, Triceps." */
+export function focusLabel(f: MuscleFocus): string {
+  const names = (list: readonly Anatomy[]) => list.map((a) => copy.game.anatomy[a]).join(', ');
+  return copy.game.body.focus(names(f.primary), names(f.secondary));
+}
+
+// Where each muscle sits on the 100 × 200 figure (top, bottom), for zooming a small figure onto the work.
+const SPAN: Record<Anatomy, [number, number]> = {
+  traps: [24, 53], delts: [30, 48], pecs: [32, 50], biceps: [46, 68], triceps: [45, 69], forearms: [69, 96], abs: [51, 89],
+  obliques: [50, 86], lats: [42, 78], lowerBack: [79, 88], glutes: [88, 111], quads: [96, 145], hamstrings: [111, 144], calves: [150, 182],
+};
+
+/** A square around the main muscles, at least wide enough for the shoulders. */
+function cropFor(focus: MuscleFocus): [number, number, number] | undefined {
+  if (!focus.primary.length) return undefined;
+  const top = Math.min(...focus.primary.map((a) => SPAN[a][0]));
+  const bottom = Math.max(...focus.primary.map((a) => SPAN[a][1]));
+  const side = Math.max(bottom - top + 16, 74);
+  const y = Math.min(Math.max((top + bottom) / 2 - side / 2, 0), 200 - side);
+  return [50 - side / 2, y, side];
+}
+
+/**
+ * One side of the figure, small, for a list row: the side that holds the exercise's main muscles. Decorative; the
+ * row's text names the exercise.
+ */
+export function MuscleThumb({ focus, size = 44 }: { focus: MuscleFocus; size?: number }) {
+  const { color } = useTheme();
+  const view = bestView(focus);
+  const fillFor = (a: Anatomy): Fill => focus.primary.includes(a)
+    ? { fill: color.accent, opacity: 1 }
+    : focus.secondary.includes(a) ? { fill: color.accent, opacity: 0.5 } : { fill: color.divider, opacity: 1 };
+  return (
+    <View aria-hidden style={[styles.thumb, { width: size, height: size, borderRadius: size * 0.3, backgroundColor: color.surfaceMuted }]}>
+      <FigureSvg parts={view === 'front' ? FRONT : BACK} height={size} fillFor={fillFor} base={color.bg} line={color.divider} seams crop={cropFor(focus)} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  thumb: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   row: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', gap: space[4] },
   figure: { alignItems: 'center', gap: space[1] },
   cardio: { alignItems: 'center', gap: space[1], paddingBottom: space[5] },
