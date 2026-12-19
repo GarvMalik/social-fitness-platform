@@ -99,6 +99,6 @@ function Group({ title, people, rows, mode }: { title: string; people: Member[];
 }
 
 const styles = StyleSheet.create({
-  badge: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 5 },
+  badge: { width: 72, height: 72, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 44, borderRadius: radius.md },
 });

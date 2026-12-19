@@ -11,7 +11,7 @@ import { draft } from '@/lib/checkInDraft';
 import { preparePhoto } from '@/lib/photo';
 import { tap } from '@/lib/haptics';
 import { copy } from '@/copy/en';
-import { radius, space, useTheme } from '@/theme';
+import { photo, radius, space, useTheme } from '@/theme';
 
 const t = copy.camera;
 
@@ -113,14 +113,14 @@ export default function Camera() {
       </View>
       <View style={[styles.controls, bottom]}>
         <Pressable accessibilityRole="button" accessibilityLabel={t.library} onPress={pick} style={styles.side}>
-          <View style={styles.libraryBox}><Icon name="image" size={24} color="#FFFFFF" /></View>
+          <View style={styles.libraryBox}><Icon name="image" size={24} color={photo.ink} /></View>
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={t.shutter} onPress={take} disabled={!ready}
           style={({ pressed }) => [styles.shutter, pressed && { transform: [{ scale: 0.92 }] }, !ready && { opacity: 0.5 }]}>
           <View style={styles.shutterInner} />
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={t.flip} onPress={flip} style={styles.side}>
-          <View style={styles.flipBox}><Icon name="refresh-cw" size={24} color="#FFFFFF" /></View>
+          <View style={styles.flipBox}><Icon name="refresh-cw" size={24} color={photo.ink} /></View>
         </Pressable>
       </View>
     </View>
@@ -128,17 +128,17 @@ export default function Camera() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#000' },
+  root: { flex: 1, backgroundColor: photo.black },
   center: { alignItems: 'center', justifyContent: 'center', gap: space[3] },
-  white: { color: '#FFFFFF' },
-  dim: { color: 'rgba(255,255,255,0.75)' },
+  white: { color: photo.ink },
+  dim: { color: photo.inkDim },
   top: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space[3] },
   controls: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingTop: space[4] },
   side: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center' },
-  libraryBox: { width: 48, height: 48, borderRadius: radius.md, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.35)' },
-  flipBox: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.35)' },
-  shutter: { width: 84, height: 84, borderRadius: 42, borderWidth: 5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  shutterInner: { width: 66, height: 66, borderRadius: 33, backgroundColor: '#FFFFFF' },
-  previewBar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: space[3], paddingHorizontal: space[4], paddingTop: space[4], backgroundColor: 'rgba(0,0,0,0.35)' },
-  permIcon: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', marginBottom: space[2] },
+  libraryBox: { width: 48, height: 48, borderRadius: radius.md, borderWidth: 2, borderColor: photo.ink, alignItems: 'center', justifyContent: 'center', backgroundColor: photo.scrimSoft },
+  flipBox: { width: 48, height: 48, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: photo.scrimSoft },
+  shutter: { width: 84, height: 84, borderRadius: radius.full, borderWidth: 5, borderColor: photo.ink, alignItems: 'center', justifyContent: 'center' },
+  shutterInner: { width: 66, height: 66, borderRadius: radius.full, backgroundColor: photo.ink },
+  previewBar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: space[3], paddingHorizontal: space[4], paddingTop: space[4], backgroundColor: photo.scrimSoft },
+  permIcon: { width: 80, height: 80, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', marginBottom: space[2] },
 });

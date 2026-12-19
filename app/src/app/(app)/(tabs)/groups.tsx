@@ -60,16 +60,17 @@ function GroupCard({ group }: { group: GroupSummary }) {
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="headline" numberOfLines={1}>{group.name}</Text>
-          <Text variant="footnote" color="textSecondary" numberOfLines={1}>{status}</Text>
+          <Text variant="footnote" color="textSecondary" numberOfLines={2}>{status}</Text>
         </View>
         <Icon name="chevron-right" size="md" color="textTertiary" />
       </View>
       {s ? (
         <Weave mode={s.goal_mode} members={group.members} memberWeeks={group.memberWeeks} weeks={group.weeks} totalWeeks={s.weeks} current={group.currentWeek} compact />
       ) : null}
-      <View style={styles.row}>
+      {/* Wraps on small phones so the role and public tags are never cut (audit DA-005). */}
+      <View style={[styles.row, styles.foot]}>
         <AvatarStack people={group.members.map((m) => ({ name: m.display_name, colorIndex: m.color_index }))} size={28} max={6} />
-        <Text variant="footnote" color="textSecondary" style={{ flex: 1 }}>{copy.home.members(group.member_count)}</Text>
+        <Text variant="footnote" color="textSecondary" style={styles.count}>{copy.home.members(group.member_count)}</Text>
         {group.visibility === 'public' ? <Tag icon="globe" label={copy.visibility.badge} tone="accent" /> : null}
         {group.role !== 'member' ? <Tag icon="shield" label={group.role === 'owner' ? copy.group.owner : copy.group.admin} /> : null}
       </View>
@@ -81,4 +82,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   mark: { width: 48, height: 48, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
   actions: { gap: space[2] },
+  foot: { flexWrap: 'wrap', rowGap: space[2] },
+  count: { flexGrow: 1, flexShrink: 1, minWidth: 72 },
 });

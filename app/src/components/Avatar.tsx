@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { memberColor, useTheme } from '@/theme';
+import { memberColor, useTheme, radius } from '@/theme';
 import { Text } from './Text';
 import { Icon } from './Icon';
 
@@ -53,5 +53,5 @@ export function AvatarStack({ people, size = 28, max = 4 }: { people: { name: st
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', right: -2, bottom: -2, width: 18, height: 18, borderRadius: 9, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', right: -2, bottom: -2, width: 18, height: 18, borderRadius: radius.full, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });

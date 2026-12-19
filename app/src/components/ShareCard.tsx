@@ -461,5 +461,5 @@ const styles = StyleSheet.create({
   hint: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: minTouchTarget, marginTop: -space[3] },
   actions: { flexDirection: 'row', justifyContent: 'center', gap: space[5], alignSelf: 'stretch' },
   action: { alignItems: 'center', gap: space[1], width: 76, minHeight: minTouchTarget },
-  actionCircle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4 },
+  actionCircle: { width: 56, height: 56, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4 },
 });

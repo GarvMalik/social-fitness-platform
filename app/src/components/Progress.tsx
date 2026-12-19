@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { radius, useTheme, type ColorToken } from '@/theme';
+import { photo, radius, useTheme, type ColorToken } from '@/theme';
 
 /**
  * Chunky progress bar with a highlight stripe (after Duolingo's quest bars). Purely visual:
@@ -17,7 +17,8 @@ export function ProgressBar({ value, max, tone = 'accent', height = 16, label }:
       style={[styles.track, { height, backgroundColor: color.track }]}
     >
       {pct > 0 ? (
-        <View style={[styles.fill, { width: `${Math.max(pct * 100, 8)}%`, backgroundColor: fill }]}>
+        // The end of the fill gets a strong edge: some fills (celebrate on light) are under 3:1 against the track (audit DA-007).
+        <View style={[styles.fill, { width: `${Math.max(pct * 100, 8)}%`, backgroundColor: fill, borderRightWidth: pct < 1 ? 2 : 0, borderColor: color.borderStrong }]}>
           <View style={[styles.shine, { top: height * 0.2, height: Math.max(3, height * 0.22) }]} />
         </View>
       ) : null}
@@ -52,5 +53,5 @@ export function ProgressRing({ value, max, size = 64, stroke = 8, tone = 'accent
 const styles = StyleSheet.create({
   track: { width: '100%', borderRadius: radius.full, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.full },
-  shine: { position: 'absolute', left: 8, right: 8, borderRadius: radius.full, backgroundColor: 'rgba(255,255,255,0.32)' },
+  shine: { position: 'absolute', left: 8, right: 8, borderRadius: radius.full, backgroundColor: photo.shine },
 });

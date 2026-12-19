@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
@@ -24,7 +24,7 @@ import { useQuery, invalidate } from '@/data/query';
 import { sessionsToGo } from '@/data/season';
 import type { GroupSummary, ReactionKind } from '@/data/types';
 import { copy } from '@/copy/en';
-import { space, useTheme } from '@/theme';
+import { space, useTheme, radius } from '@/theme';
 
 const t = copy.home;
 
@@ -117,11 +117,14 @@ function PanuLine({ focus }: { focus: GroupSummary | undefined }) {
     : focus.thisWeek?.strong ? ['happy', L.strong]
     : [moving, L.toGo];
   const text = usePandaLine(lines);
-  return <PandaSays mood={mood} text={text} size={80} />;
+  const small = useWindowDimensions().width < 360;
+  return <PandaSays mood={mood} text={text} size={small ? 56 : 80} />;
 }
 
 /** "One answer first": a single sentence about your week, the ring, and the next action. */
 function Hero({ focus }: { focus: GroupSummary | undefined }) {
+  // Small phones (under 360 pt wide): a step smaller, so the action stays above the fold (audit DA-002).
+  const compact = useWindowDimensions().width < 360;
   const { color } = useTheme();
   if (!focus) {
     return (
@@ -145,10 +148,10 @@ function Hero({ focus }: { focus: GroupSummary | undefined }) {
       <View style={styles.heroRow}>
         <View style={{ flex: 1, gap: space[2] }}>
           <Text variant="eyebrow" color="textSecondary">{`${t.yourPart} · ${t.weekOf(focus.currentWeek!, focus.season!.weeks)}`}</Text>
-          <Text variant="hero" accessibilityRole="header">{sentence}</Text>
+          <Text variant={compact ? 'title1' : 'hero'} accessibilityRole="header">{sentence}</Text>
         </View>
         {!noGoal && !rest ? (
-          <ProgressRing value={mw!.counted} max={goal!} size={92} stroke={11} tone={done ? 'celebrate' : 'accent'}>
+          <ProgressRing value={mw!.counted} max={goal!} size={compact ? 72 : 92} stroke={compact ? 9 : 11} tone={done ? 'celebrate' : 'accent'}>
             {done ? <Icon name="check" size={34} color="text" /> : (
               <View style={{ alignItems: 'center' }}>
                 <Text variant="stat" style={{ lineHeight: 30 }}>{mw!.counted}</Text>
@@ -160,6 +163,11 @@ function Hero({ focus }: { focus: GroupSummary | undefined }) {
           <View style={[styles.restIcon, { backgroundColor: color.surface }]}><Icon name={rest ? 'moon' : 'target'} size={34} color="accent" /></View>
         )}
       </View>
+      {noGoal ? (
+        <Button label={t.commit} icon="target" onPress={() => router.push({ pathname: '/group/[id]/commitment', params: { id: focus.id } })} />
+      ) : (
+        <Button label={t.checkIn} icon="plus" variant={done ? 'secondary' : 'primary'} onPress={() => router.push('/check-in')} />
+      )}
       {focus.season ? (
         <Pressable accessibilityRole="button" accessibilityLabel={`${focus.name}: ${copy.groups.strongSoFar(focus.strongWeeks, focus.season.target_strong_weeks)}`} onPress={() => router.push({ pathname: '/group/[id]', params: { id: focus.id } })} style={[styles.weaveBox, { backgroundColor: color.surface }]}>
           <View style={{ flex: 1 }}>
@@ -169,11 +177,6 @@ function Hero({ focus }: { focus: GroupSummary | undefined }) {
           <Icon name="chevron-right" size="md" color="textTertiary" />
         </Pressable>
       ) : null}
-      {noGoal ? (
-        <Button label={t.commit} icon="target" onPress={() => router.push({ pathname: '/group/[id]/commitment', params: { id: focus.id } })} />
-      ) : (
-        <Button label={t.checkIn} icon="plus" variant={done ? 'secondary' : 'primary'} onPress={() => router.push('/check-in')} />
-      )}
     </Card>
   );
 }
@@ -197,6 +200,6 @@ function NoSeasonCard({ group }: { group: GroupSummary }) {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: space[4] },
-  restIcon: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center' },
-  weaveBox: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], borderRadius: 14 },
+  restIcon: { width: 80, height: 80, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
+  weaveBox: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], borderRadius: radius.md },
 });

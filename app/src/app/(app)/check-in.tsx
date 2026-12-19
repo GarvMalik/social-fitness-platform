@@ -18,8 +18,6 @@ import { draft, useDraft } from '@/lib/checkInDraft';
 import { preparePhoto } from '@/lib/photo';
 import { readPrefs, useGameUi, writePrefs } from '@/lib/prefs';
 import { BodyMap } from '@/components/BodyMap';
-import { PandaSays } from '@/components/Mascot';
-import type { PandaMood } from '@/components/Panda';
 import { PointsBreakdownView } from '@/components/GameParts';
 import { StartWorkoutCard } from '@/components/WorkoutParts';
 import { workoutStore } from '@/lib/workoutStore';
@@ -38,10 +36,6 @@ const SLOTS = [{ label: 'Morning', hour: 8 }, { label: 'Midday', hour: 12 }, { l
 type When = 'now' | 'today' | 'yesterday';
 
 /** Check in: one tap for the usual (last activity and length are remembered), everything else optional. */
-/** Panu acts out the activity you pick. */
-const ACTIVITY_MOOD: Record<ActivityType, PandaMood> = {
-  gym: 'lift', run: 'run', walk: 'run', cycle: 'run', sport: 'run', swim: 'happy', yoga: 'zen', climb: 'cheer', other: 'happy',
-};
 
 export default function CheckIn() {
   const api = useApi();
@@ -118,7 +112,6 @@ export default function CheckIn() {
         <View style={{ width: minTouchTarget }} />
       </View>
       <InlineError message={error} />
-      <PandaSays mood={ACTIVITY_MOOD[type]} text={copy.panu.checkIn[type]} size={72} />
 
       <Section eyebrow={t.what}>
         <View accessibilityRole="radiogroup" accessibilityLabel={t.what} style={styles.grid}>
@@ -211,13 +204,13 @@ export default function CheckIn() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  type: { width: '31.5%', flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space[1], paddingVertical: space[3], borderRadius: radius.lg, borderWidth: 2, minHeight: 76 },
+  type: { width: '30%', flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space[1], paddingVertical: space[3], borderRadius: radius.lg, borderWidth: 2, minHeight: 76 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   photoWrap: { borderRadius: radius.xl, overflow: 'hidden', aspectRatio: 4 / 5, width: '60%', alignSelf: 'center' },
   photo: { width: '100%', height: '100%' },
   photoActions: { position: 'absolute', top: space[2], right: space[2], gap: space[2] },
   photoEmpty: { flexDirection: 'row', borderWidth: 1.5, borderStyle: 'dashed', borderRadius: radius.xl, overflow: 'hidden' },
   photoBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[2], paddingVertical: space[5] },
-  photoIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  photoIcon: { width: 52, height: 52, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   divider: { width: StyleSheet.hairlineWidth },
 });

@@ -97,12 +97,13 @@ export function BodyMap({ selected = [], heat, onToggle, size = 150, showChips =
     const m = AREA_OF[a];
     if (shown) {
       if (shown.primary.includes(a)) return { fill: color.accent, opacity: 1 };
-      if (shown.secondary.includes(a)) return { fill: color.accent, opacity: 0.5 };
+      // A light tint alone is 1.5:1 against untrained muscles, so it also gets a full-strength edge (audit DA-007).
+      if (shown.secondary.includes(a)) return { fill: color.accent, opacity: 0.5, edge: color.accent };
       return { fill: rest, opacity: 1 };
     }
     if (heat) {
       const n = heat[m] ?? 0;
-      return n > 0 ? { fill: color.accent, opacity: 0.35 + 0.65 * (n / maxHeat) } : { fill: rest, opacity: 1 };
+      return n > 0 ? { fill: color.accent, opacity: 0.35 + 0.65 * (n / maxHeat), edge: color.accent } : { fill: rest, opacity: 1 };
     }
     return on.has(m) ? { fill: color.accent, opacity: 1 } : { fill: rest, opacity: 1 };
   };
@@ -148,7 +149,7 @@ export function BodyMap({ selected = [], heat, onToggle, size = 150, showChips =
   );
 }
 
-type Fill = { fill: string; opacity: number };
+type Fill = { fill: string; opacity: number; edge?: string };
 
 /** One side of the figure. The outline is drawn twice (stroked, then filled) so the seam between its halves vanishes. */
 function FigureSvg({ parts, height, fillFor, base, line, seams, onPart, crop }: {
@@ -171,7 +172,7 @@ function FigureSvg({ parts, height, fillFor, base, line, seams, onPart, crop }: 
             return (
               <Path
                 key={i} d={p.d} fill={f.fill} fillOpacity={f.opacity}
-                stroke={seams ? base : 'none'} strokeWidth={0.7} strokeLinejoin="round"
+                stroke={f.edge ?? (seams ? base : 'none')} strokeWidth={f.edge ? 1.1 : 0.7} strokeLinejoin="round"
                 {...press(onPart ? () => onPart(p.a) : undefined)}
               />
             );
@@ -213,7 +214,7 @@ export function MuscleThumb({ focus, size = 44 }: { focus: MuscleFocus; size?: n
   const view = bestView(focus);
   const fillFor = (a: Anatomy): Fill => focus.primary.includes(a)
     ? { fill: color.accent, opacity: 1 }
-    : focus.secondary.includes(a) ? { fill: color.accent, opacity: 0.5 } : { fill: color.divider, opacity: 1 };
+    : focus.secondary.includes(a) ? { fill: color.accent, opacity: 0.5, edge: color.accent } : { fill: color.divider, opacity: 1 };
   return (
     <View aria-hidden style={[styles.thumb, { width: size, height: size, borderRadius: size * 0.3, backgroundColor: color.surfaceMuted }]}>
       <FigureSvg parts={view === 'front' ? FRONT : BACK} height={size} fillFor={fillFor} base={color.bg} line={color.divider} seams crop={cropFor(focus)} />

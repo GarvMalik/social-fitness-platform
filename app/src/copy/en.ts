@@ -266,7 +266,6 @@ export const en = {
     unavailable: 'Location isn’t available here. You can still check in with a time.',
     keepOpen: 'Keep Talkoot open while you go. If the phone locks the app, measuring pauses and the time keeps going.',
     ready: (activity: string) => `Ready for a ${activity.toLowerCase()}?`,
-    summary: 'Nice one!',
     calories: 'Calories',
     caloriesValue: (n: number) => `${n} kcal`,
     caloriesHelp: 'An estimate from the effort and your weight. Only you see it.',
@@ -811,10 +810,6 @@ export const en = {
       noGroups: ['Moving is more fun together. Start a group or join one.'],
       strong: ['Strong week for the group! Look at you all.'],
     },
-    checkIn: {
-      gym: 'Lifting with you.', run: 'Let’s go!', walk: 'Fresh air!', cycle: 'Wheee!', swim: 'Splash!', yoga: 'Breathe in… and out.',
-      sport: 'Game on!', climb: 'Up we go!', other: 'Every bit of moving counts.',
-    } as Record<ActivityType, string>,
     loading: 'Panu is fetching that…',
     errorLine: 'Hmm, that didn’t load.',
     discover: 'Find a group that moves like you do.',

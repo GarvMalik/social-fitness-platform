@@ -3,7 +3,7 @@ import { closeModal } from '@/lib/nav';
 import { IconButton } from '@/components/Button';
 import { copy } from '@/copy/en';
 import { useAuth } from '@/lib/auth';
-import { typeStyle, useTheme } from '@/theme';
+import { photo, typeStyle, useTheme } from '@/theme';
 import ProfileSetup from '@/features/profile/ProfileSetup';
 
 export default function AppLayout() {
@@ -22,7 +22,7 @@ export default function AppLayout() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="check-in" options={{ ...modal, headerShown: false }} />
-      <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
+      <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade', contentStyle: { backgroundColor: photo.black } }} />
       <Stack.Screen name="check-in-done" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }} />
       <Stack.Screen name="workout/index" options={{ presentation: 'modal', headerShown: false, contentStyle: { backgroundColor: color.bg } }} />
       <Stack.Screen name="workout/add" options={{ presentation: 'modal', headerShown: false }} />

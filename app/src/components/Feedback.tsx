@@ -119,6 +119,6 @@ const styles = StyleSheet.create({
   toastWrap: { position: 'absolute', left: space[4], right: space[4], alignItems: 'center' },
   toast: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], paddingVertical: space[3], borderRadius: radius.lg, maxWidth: 520, width: '100%' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space[8], minHeight: 200 },
-  errIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  errIcon: { width: 56, height: 56, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   inline: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], borderRadius: radius.md },
 });

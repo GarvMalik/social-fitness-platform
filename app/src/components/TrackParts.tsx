@@ -59,11 +59,11 @@ export function TrackMiniBar() {
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   // Same shape as the workout's mini bar.
   mini: { flexDirection: 'row', alignItems: 'center', gap: space[3], marginHorizontal: space[3], marginBottom: space[2], paddingHorizontal: space[3], paddingVertical: space[2],
     borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, minHeight: minTouchTarget + 8, maxWidth: 560, alignSelf: 'center', width: '94%' },
-  miniIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  miniIcon: { width: 36, height: 36, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   miniTop: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  dot: { width: 8, height: 8, borderRadius: radius.full },
 });

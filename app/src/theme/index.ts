@@ -8,6 +8,8 @@ export type SpaceToken = keyof typeof tokens.space;
 
 export const space = tokens.space as Record<SpaceToken, number>;
 export const radius = tokens.radius;
+/** Colours over camera and photos, the same in both themes. */
+export const photo = tokens.color.photo;
 export const layout = tokens.layout;
 export const motion = tokens.motion;
 export const iconSize = tokens.icon.size;

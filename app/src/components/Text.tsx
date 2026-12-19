@@ -7,7 +7,7 @@ type Props = TextProps & {
   align?: 'left' | 'center' | 'right';
 };
 
-const HEADINGS: TypeToken[] = ['hero', 'display', 'title1', 'title2'];
+const HEADINGS: TypeToken[] = ['hero', 'display', 'title1', 'title2', 'timer'];
 
 /** The only text primitive. Sizes come from type tokens; Dynamic Type scaling stays on (capped for big headings). */
 export function Text({ variant = 'body', color = 'text', align, style, ...rest }: Props) {

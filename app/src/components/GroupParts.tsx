@@ -130,7 +130,7 @@ export function Dots({ done, total }: { done: number; total: number }) {
   return (
     <View style={{ flexDirection: 'row', gap: 3, alignItems: 'center' }} aria-hidden>
       {Array.from({ length: total }, (_, i) => (
-        <View key={i} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: i < done ? color.success : color.track }} />
+        <View key={i} style={{ width: 8, height: 8, borderRadius: radius.full, backgroundColor: i < done ? color.success : color.track }} />
       ))}
       {done > total ? <Text variant="caption" color="success" style={{ fontWeight: '700' }}>{`+${done - total}`}</Text> : null}
     </View>
@@ -189,8 +189,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[4], paddingVertical: space[3], minHeight: minTouchTarget },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   badge: { width: '31%', flexGrow: 1, alignItems: 'center', gap: space[1], padding: space[3], borderRadius: radius.lg, borderWidth: 1.5 },
-  badgeIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, marginBottom: space[1] },
+  badgeIcon: { width: 48, height: 48, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, marginBottom: space[1] },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  swatch: { width: 48, height: 48, borderRadius: 24, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
-  swatchInner: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  swatch: { width: 48, height: 48, borderRadius: radius.full, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
+  swatchInner: { width: 38, height: 38, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
 });

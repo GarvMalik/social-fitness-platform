@@ -6,7 +6,6 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button, IconButton } from '@/components/Button';
 import { InlineError } from '@/components/Feedback';
-import { PandaSays } from '@/components/Mascot';
 import { ACTIVITY_TYPES, type ActivityType } from '@/components/Icon';
 import { formatKm, formatPace, isTrackable } from '@/data/effort';
 import { formatElapsed } from '@/data/workout';
@@ -41,7 +40,7 @@ export default function Track() {
     return (
       <Screen edges={['top', 'bottom']} gap={space[5]} footer={<Button label={t.go} icon="play" onPress={start} loading={busy} />}>
         <Header />
-        <PandaSays mood="run" text={t.ready(copy.checkIn.types[type])} size={88} />
+        <Text variant="title1" accessibilityRole="header">{t.ready(copy.checkIn.types[type])}</Text>
         <InlineError message={error} />
         <Text variant="body" color="textSecondary">{t.startBody}</Text>
         <Text variant="footnote" color="textSecondary">{t.keepOpen}</Text>
@@ -97,7 +96,7 @@ function Live({ sure, setSure, error, setError }: { sure: boolean; setSure: (v: 
             {running ? t.live : t.paused} · {copy.checkIn.types[track.type]}
           </Text>
         </View>
-        <Text variant="hero" style={styles.big} accessibilityLabel={`${t.time}: ${formatElapsed(ms)}`}>{clock(ms)}</Text>
+        <Text variant="timer" accessibilityLabel={`${t.time}: ${formatElapsed(ms)}`}>{clock(ms)}</Text>
       </View>
       <InlineError message={error} />
       <View style={styles.stats}>
@@ -148,8 +147,7 @@ function clock(ms: number) {
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', minHeight: minTouchTarget },
   status: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  big: { fontSize: 64, lineHeight: 72, fontVariant: ['tabular-nums'] },
+  dot: { width: 8, height: 8, borderRadius: radius.full },
   stats: { flexDirection: 'row', gap: space[3] },
   stat: { flex: 1, alignItems: 'center', gap: 2, padding: space[4], borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
   controls: { flexDirection: 'row', gap: space[3] },

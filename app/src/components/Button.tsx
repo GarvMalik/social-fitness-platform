@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { minTouchTarget, radius, space, useTheme, type ColorToken } from '@/theme';
+import { minTouchTarget, photo, radius, space, useTheme, type ColorToken } from '@/theme';
 import { Text } from './Text';
 import { Icon, type IconName } from './Icon';
 import { tap } from '@/lib/haptics';
@@ -80,8 +80,8 @@ export function Button({ label, onPress, variant = 'primary', icon, size = 'md',
 /** Round icon-only button. `label` is required: it is the accessible name. */
 export function IconButton({ icon, label, onPress, tone = 'plain', size = 44 }: { icon: IconName; label: string; onPress: () => void; tone?: 'plain' | 'filled' | 'onPhoto'; size?: number }) {
   const { color } = useTheme();
-  const bg = tone === 'filled' ? color.surfaceMuted : tone === 'onPhoto' ? 'rgba(0,0,0,0.45)' : 'transparent';
-  const fg = tone === 'onPhoto' ? '#FFFFFF' : 'text';
+  const bg = tone === 'filled' ? color.surfaceMuted : tone === 'onPhoto' ? photo.scrim : 'transparent';
+  const fg = tone === 'onPhoto' ? photo.ink : 'text';
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={label} onPress={() => { tap(); onPress(); }} hitSlop={6}
@@ -95,5 +95,5 @@ export function IconButton({ icon, label, onPress, tone = 'plain', size = 44 }: 
 const styles = StyleSheet.create({
   face: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[2] },
   label: { fontWeight: '700', textAlign: 'center' },
-  iconBtn: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
 });

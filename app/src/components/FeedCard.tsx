@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Animated, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
-import { memberColor, radius, space, useTheme } from '@/theme';
+import { memberColor, minTouchTarget, photo, radius, space, useTheme } from '@/theme';
 import { copy } from '@/copy/en';
 import { formatKm } from '@/data/effort';
 import { relativeTime } from '@/lib/format';
@@ -64,7 +64,8 @@ export function FeedCard({ item, onOpen, onReact, myId }: { item: FeedItem; onOp
         <Avatar name={item.author.name} colorIndex={item.author.colorIndex} size={40} />
         <View style={{ flex: 1, gap: 1 }}>
           <Text variant="headline" numberOfLines={1}>{isMine ? `${item.author.name} (${copy.group.you})` : item.author.name}</Text>
-          <Text variant="footnote" color="textSecondary" numberOfLines={1}>{activityLine(item)}</Text>
+          {/* Without a photo the tile below names the activity and time, so the header gives only when (audit DA-012). */}
+          <Text variant="footnote" color="textSecondary" numberOfLines={1}>{item.photo ? activityLine(item) : relativeTime(item.started_at)}</Text>
         </View>
         {item.visibility === 'private' ? (
           <Tag icon="lock" label={copy.feed.private} />
@@ -83,9 +84,9 @@ export function FeedCard({ item, onOpen, onReact, myId }: { item: FeedItem; onOp
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.burst, { opacity: burst, transform: reduced ? [] : [{ scale: burst.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }]}>
               <Text style={{ fontSize: 88, lineHeight: 100 }}>{copy.reactions.clap.emoji}</Text>
             </Animated.View>
-            <View style={[styles.typeChip, { backgroundColor: 'rgba(0,0,0,0.5)' }]}>
-              <ActivityIcon type={item.activity_type} size={16} color="#FFFFFF" />
-              <Text variant="caption" style={{ color: '#FFFFFF', fontWeight: '700' }}>{copy.checkIn.types[item.activity_type]}</Text>
+            <View style={[styles.typeChip, { backgroundColor: photo.scrim }]}>
+              <ActivityIcon type={item.activity_type} size={16} color={photo.ink} />
+              <Text variant="caption" style={{ color: photo.ink, fontWeight: '700' }}>{copy.checkIn.types[item.activity_type]}</Text>
             </View>
           </View>
         </Pressable>
@@ -200,7 +201,7 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: space[4], paddingTop: space[3], gap: space[2], alignItems: 'flex-start' },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space[3], paddingVertical: space[2], marginTop: space[3], borderTopWidth: StyleSheet.hairlineWidth },
   reactions: { flexDirection: 'row', gap: space[2], flexWrap: 'wrap' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, minWidth: 44, justifyContent: 'center', paddingHorizontal: space[2], borderRadius: radius.full, borderWidth: 1.5 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: minTouchTarget, minWidth: minTouchTarget, justifyContent: 'center', paddingHorizontal: space[2], borderRadius: radius.full, borderWidth: 1.5 },
   commentBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, minWidth: 44, justifyContent: 'center' },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space[2], paddingVertical: 3, borderRadius: radius.full, alignSelf: 'flex-start' },
 });

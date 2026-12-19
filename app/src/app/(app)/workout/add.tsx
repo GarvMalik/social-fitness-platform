@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   groupTitle: { paddingHorizontal: layout.screenMargin, paddingBottom: space[1] },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingRight: layout.screenMargin, paddingVertical: space[2], minHeight: minTouchTarget + 16, borderBottomWidth: StyleSheet.hairlineWidth },
   mark: { width: 4, alignSelf: 'stretch', borderRadius: 2, marginRight: space[1] },
-  check: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 26, height: 26, borderRadius: radius.full, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   none: { paddingHorizontal: layout.screenMargin, gap: space[3] },
   footer: { paddingHorizontal: layout.screenMargin, paddingTop: space[3], borderTopWidth: StyleSheet.hairlineWidth },
 });

@@ -9,7 +9,6 @@ import { RowGroup, Section, SwitchRow } from '@/components/Section';
 import { InlineError } from '@/components/Feedback';
 import { BodyMap } from '@/components/BodyMap';
 import { PointsBreakdownView } from '@/components/GameParts';
-import { PandaSays } from '@/components/Mascot';
 import { useApi } from '@/lib/auth';
 import { closeModal, leaveModalsTo } from '@/lib/nav';
 import { errorMessage } from '@/lib/errors';
@@ -86,7 +85,7 @@ export default function FinishWorkout() {
         <View style={{ width: 44 }} />
       </View>
       <InlineError message={error} />
-      {done === 0 ? <PandaSays mood="think" text={s.nothingDone} size={64} /> : <PandaSays mood="proud" text={`${s.exercises(exercises)} · ${t.distribution.sets(done)} · ${t.kg(workoutVolume(w))}`} size={64} />}
+      <Text variant={done === 0 ? 'body' : 'headline'} color={done === 0 ? 'textSecondary' : 'text'}>{done === 0 ? s.nothingDone : `${s.exercises(exercises)} · ${t.distribution.sets(done)} · ${t.kg(workoutVolume(w))}`}</Text>
 
       <View style={[styles.summary, { backgroundColor: color.surface, borderColor: color.divider }]}>
         <BodyMap selected={muscles} size={120} />

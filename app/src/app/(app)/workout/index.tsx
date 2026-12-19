@@ -25,7 +25,7 @@ import {
   updateSet, workoutVolume, type DoneSet, type LiveExercise, type LiveSet, type LiveWorkout, type WorkoutRecord,
 } from '@/data/workout';
 import { copy } from '@/copy/en';
-import { layout, memberColor, minTouchTarget, radius, space, useTheme } from '@/theme';
+import { layout, memberColor, minTouchTarget, radius, space, typeStyle, useTheme } from '@/theme';
 
 const t = copy.workout;
 
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   setNo: { height: minTouchTarget, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   prev: { minHeight: minTouchTarget, justifyContent: 'center' },
-  input: { height: minTouchTarget, borderRadius: radius.md, textAlign: 'center', fontSize: 18, fontWeight: '700', paddingHorizontal: 4, fontVariant: ['tabular-nums'] },
+  input: { height: minTouchTarget, borderRadius: radius.md, textAlign: 'center', ...typeStyle('headline'), paddingHorizontal: 4, fontVariant: ['tabular-nums'] },
   tick: { height: minTouchTarget, borderRadius: radius.md, justifyContent: 'center' },
   reorderRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingVertical: space[1], borderBottomWidth: StyleSheet.hairlineWidth },
   rest: { position: 'absolute', left: 0, right: 0, bottom: 0, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space[3], paddingHorizontal: layout.screenMargin },

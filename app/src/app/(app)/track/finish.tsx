@@ -8,7 +8,6 @@ import { RowGroup, SwitchRow } from '@/components/Section';
 import { InlineError } from '@/components/Feedback';
 import { BodyMap } from '@/components/BodyMap';
 import { PointsBreakdownView } from '@/components/GameParts';
-import { PandaSays } from '@/components/Mascot';
 import { useApi } from '@/lib/auth';
 import { closeModal, leaveModalsTo } from '@/lib/nav';
 import { errorMessage } from '@/lib/errors';
@@ -83,7 +82,7 @@ export default function TrackFinish() {
         <View style={{ width: 44 }} />
       </View>
       <InlineError message={error} />
-      <PandaSays mood={distanceM ? 'proud' : 'think'} text={distanceM ? t.summary : t.nothing} size={64} />
+      {distanceM ? null : <Text variant="body" color="textSecondary">{t.nothing}</Text>}
 
       <View style={[styles.summary, { backgroundColor: color.surface, borderColor: color.divider }]}>
         <View style={styles.row}>
