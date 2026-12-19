@@ -23,6 +23,7 @@ export const en = {
     name: 'Name',
     nameHelper: 'First name or nickname. Your group sees this.',
     save: 'Continue',
+    welcome: 'Hei! Glad you’re here.',
   },
   home: {
     title: 'Your groups',
@@ -31,6 +32,20 @@ export const en = {
     join: 'Join with a code',
     members: (n: number) => (n === 1 ? '1 member' : `${n} members`),
     signOut: 'Sign out',
+    editAvatar: 'Edit your avatar',
+    avatarPrompt: 'Want an avatar? Make one in a minute. Your group sees it next to your name.',
+    avatarMake: 'Make my avatar',
+    avatarLater: 'Not now',
+  },
+  avatar: {
+    title: 'Your avatar',
+    lead: 'Your group sees this next to your name. Change it any time.',
+    surprise: 'Surprise me',
+    save: 'Save avatar',
+    useInitials: 'Use my initial instead',
+    selected: 'selected',
+    lowContrast: 'This is hard to see on the current background. Try another background colour.',
+    saved: 'Saved',
   },
   newGroup: {
     title: 'Start a group',
@@ -71,6 +86,7 @@ export const en = {
     too_many_groups: 'You can own up to 20 groups.',
     transfer_ownership_first: 'You own this group. Make someone else the owner before leaving.',
     not_allowed: 'You don’t have permission to do that.',
+    invalid_avatar: 'That avatar couldn’t be saved. Try a different combination.',
   },
 } as const;
 

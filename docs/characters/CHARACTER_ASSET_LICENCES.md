@@ -30,6 +30,7 @@
 |---|---|
 | Rive (editor, CLI, runtimes) | The runtimes are open source (MIT for the official runtimes, to confirm per package before release). Check that the account plan covers commercial use of exported files **[Open]** |
 | `@rive-app/react-native`, `react-native-nitro-modules` | Check licences when added to `app/package.json` (Phase 5) |
+| `react-native-svg` 15.16.0 | In `app/package.json` since 2026-12-19; MIT (checked in its package.json) |
 | LottieFiles | Not used yet; animations from the LottieFiles marketplace each carry their own licence |
 
 ## 4. Rules for future assets

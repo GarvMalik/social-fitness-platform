@@ -31,7 +31,7 @@ All decisions below were proposed on **2026-12-14** at the end of Phase 0 (Disco
 | [D-019](#d-019-english-and-finnish-at-launch) | English and Finnish at launch | Product | Easy | Proposed |
 | [D-020](#d-020-no-in-app-chat-in-the-mvp) | No in-app chat in the MVP | Product | Easy | Proposed |
 | [D-021](#d-021-go-straight-to-development-validate-in-a-closed-beta) | Go straight to development; validate in a closed beta instead of a concierge pilot | Process | Easy | **Approved 2026-12-14** |
-| [D-022](#d-022-character-system-panda-mascot-and-human-avatars-timing-and-scope) | Character system (panda mascot + human avatars): build after slice 2 behind a flag; amends D-009's "no mascot in the MVP" | Design / product | Easy (flag) | Proposed |
+| [D-022](#d-022-character-system-panda-mascot-and-human-avatars-timing-and-scope) | Character system (panda mascot + human avatars): in the app now, behind a flag; amends D-009's "no mascot in the MVP" | Design / product | Easy (flag) | Approved (timing changed by founder) |
 
 ---
 
@@ -143,3 +143,4 @@ All decisions below were proposed on **2026-12-14** at the end of Phase 0 (Disco
 - **Alternatives:** build now (decorates screens that don't exist yet); keep the D-009 exclusion (contradicts the founder's brief).
 - **Evidence:** [Character art direction §1.2](../characters/CHARACTER_ART_DIRECTION.md#12-conflicts-with-earlier-decisions-must-be-resolved-not-ignored); the Rive feasibility spike ([guide](../characters/RIVE_IMPLEMENTATION_GUIDE.md)).
 - **Details:** [CHARACTER_DECISIONS.md](../characters/CHARACTER_DECISIONS.md) (CD-001 to CD-008).
+- **Status:** Founder decision, 2026-12-19: put the characters in the app now rather than after slice 2. Shipped as static SVG (avatar builder, avatars in member lists, panda in onboarding, the home empty state and the avatar prompt), behind `features.characters`. The Rive rig is not in the app yet. D-009's "no mascot in the MVP" is amended accordingly.

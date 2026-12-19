@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session } from '@supabase/supabase-js';
 import { supabase, isConfigured } from './supabase';
 
-export type Profile = { id: string; display_name: string; color_index: number };
+export type Profile = { id: string; display_name: string; color_index: number; avatar: unknown };
 
 type AuthState = {
   ready: boolean;
@@ -20,8 +20,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadProfile = useCallback(async (s: Session | null) => {
     if (!s) return setProfile(null);
-    const { data } = await supabase.from('profiles').select('id, display_name, color_index').eq('id', s.user.id).maybeSingle();
-    setProfile(data ?? null);
+    const query = (cols: string) => supabase.from('profiles').select(cols).eq('id', s.user.id).maybeSingle<Profile>();
+    let { data, error } = await query('id, display_name, color_index, avatar');
+    // Until migration 20261219000000_avatars runs there is no avatar column; don't mistake that for "no profile".
+    if (error) ({ data } = await query('id, display_name, color_index'));
+    setProfile(data ? { ...data, avatar: data.avatar ?? null } : null);
   }, []);
 
   useEffect(() => {

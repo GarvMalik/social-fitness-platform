@@ -61,7 +61,7 @@ export default function GroupScreen() {
         <Card>
           {data.members.map((m) => (
             <View key={m.user_id} style={styles.member}>
-              <Avatar name={m.display_name} colorIndex={m.color_index} size={36} />
+              <Avatar name={m.display_name} colorIndex={m.color_index} avatar={m.avatar} size={36} />
               <Text style={{ flex: 1 }}>{m.display_name}</Text>
               {m.role !== 'member' ? <Text variant="footnote" color="textSecondary">{m.role === 'owner' ? t.owner : t.admin}</Text> : null}
             </View>

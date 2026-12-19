@@ -19,6 +19,7 @@ export default function AppLayout() {
       <Stack.Screen name="group/new" options={{ title: '', presentation: 'modal' }} />
       <Stack.Screen name="join" options={{ title: '', presentation: 'modal' }} />
       <Stack.Screen name="group/[id]" options={{ title: '' }} />
+      <Stack.Screen name="avatar" options={{ title: '', presentation: 'modal' }} />
     </Stack>
   );
 }

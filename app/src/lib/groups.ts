@@ -3,7 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { supabase } from './supabase';
 
 export type GroupSummary = { id: string; name: string; color_index: number; member_count: number; role: string };
-export type Member = { user_id: string; role: 'owner' | 'admin' | 'member'; display_name: string; color_index: number };
+export type Member = { user_id: string; role: 'owner' | 'admin' | 'member'; display_name: string; color_index: number; avatar: unknown };
 
 /** Groups the signed-in user is an active member of. RLS limits rows to the caller's groups. */
 export async function fetchMyGroups(userId: string): Promise<GroupSummary[]> {
@@ -23,16 +23,24 @@ export async function fetchMyGroups(userId: string): Promise<GroupSummary[]> {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+function membersOf(groupId: string, withAvatar: boolean) {
+  const profile = withAvatar ? 'profiles(display_name, color_index, avatar)' : 'profiles(display_name, color_index)';
+  return supabase.from('group_members').select(`user_id, role, ${profile}`).eq('group_id', groupId).eq('state', 'active');
+}
+
 export async function fetchGroup(groupId: string) {
-  const [{ data: group, error: e1 }, { data: members, error: e2 }] = await Promise.all([
+  const [{ data: group, error: e1 }, { data: members0, error: e2 }] = await Promise.all([
     supabase.from('groups').select('id, name, color_index').eq('id', groupId).maybeSingle(),
-    supabase.from('group_members').select('user_id, role, profiles(display_name, color_index)').eq('group_id', groupId).eq('state', 'active'),
+    membersOf(groupId, true),
   ]);
-  if (e1 || e2) throw e1 ?? e2;
-  type Row = { user_id: string; role: Member['role']; profiles: { display_name: string; color_index: number } | null };
+  if (e1) throw e1;
+  // Until migration 20261219000000_avatars runs there is no avatar column: fall back to initials.
+  const { data: members, error: e2b } = e2 ? await membersOf(groupId, false) : { data: members0, error: null };
+  if (e2b) throw e2b;
+  type Row = { user_id: string; role: Member['role']; profiles: { display_name: string; color_index: number; avatar: unknown } | null };
   const order = { owner: 0, admin: 1, member: 2 } as const;
   const list: Member[] = ((members ?? []) as unknown as Row[])
-    .map((m) => ({ user_id: m.user_id, role: m.role, display_name: m.profiles?.display_name ?? '—', color_index: m.profiles?.color_index ?? 0 }))
+    .map((m) => ({ user_id: m.user_id, role: m.role, display_name: m.profiles?.display_name ?? '—', color_index: m.profiles?.color_index ?? 0, avatar: m.profiles?.avatar ?? null }))
     .sort((a, b) => order[a.role] - order[b.role] || a.display_name.localeCompare(b.display_name));
   return { group, members: list };
 }

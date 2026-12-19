@@ -4,10 +4,10 @@ Character-specific decisions. Cross-cutting ones are mirrored in the project [De
 
 | ID | Decision | Status |
 |---|---|---|
-| CD-001 | Scope and timing: build the character system after slice 2, behind a feature flag; initials remain the fallback; panda limited to onboarding, empty states, group milestones and season completion; evaluate in the closed beta | **Proposed** ([Founder]) |
+| CD-001 | Scope and timing: in the app now (founder), behind a feature flag; initials remain the fallback; panda limited to onboarding, empty states, group milestones and season completion; evaluate in the closed beta | **Approved** by the founder, 2026-12-19 (timing: now, not after slice 2) |
 | CD-002 | The panda stays the mascot (no alternative animal proposed) | **Approved** by the brief, 2026-12-19 |
-| CD-003 | Panda direction A · Pebble, with C's woven scarf as a milestone-only prop | **Proposed** ([Founder]) |
-| CD-004 | Human avatar style A · Pebble people | **Proposed** ([Founder]) |
+| CD-003 | Panda direction A · Pebble, with C's woven scarf as a milestone-only prop | **Proposed** ([Founder]); in use in the app as the recommendation |
+| CD-004 | Human avatar style A · Pebble people | **Proposed** ([Founder]); in use in the app as the recommendation |
 | CD-005 | Architecture: config-only storage; shared cranium; one Rive rig with data-bound Solo slots; rules in a shared TS package; SVG renderer for static use | **Proposed** (spike evidence) |
 | CD-006 | New character palettes outside DESIGN_TOKENS: skin (10), hair (13), eye (6), avatar background tints (8). Clothing reuses member colours | **Proposed** (needs design-system governance: add a `character` section to DESIGN_TOKENS.json) |
 | CD-007 | Skin rim: every face and ear gets a 2.2-unit rim in a darker shade of its own skin tone | **Proposed** (QA evidence) |
@@ -22,6 +22,7 @@ Character-specific decisions. Cross-cutting ones are mirrored in the project [De
 - **Recommendation:** (c). Slice 2 (seasons, commitments, check-ins) creates the moments the characters need; building characters first would decorate screens that don't exist.
 - **Evidence:** competitor research (Duolingo: the value comes from consistency and restraint; Finch: risk of tying character state to behaviour).
 - **Reversibility:** easy (flag).
+- **Decision (founder, 2026-12-19):** "I want this in my real main app." Built into `app/` now as static SVG behind `features.characters` (`app/src/lib/features.ts`). The placements stay limited as above; group milestones and season completion follow once slice 2 builds those screens.
 
 ## CD-005: Architecture
 

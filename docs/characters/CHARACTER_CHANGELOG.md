@@ -1,5 +1,21 @@
 # Character Changelog
 
+## 0.2.0 · 2026-12-19 · In the app (static)
+
+**Added**
+- `app/`: avatar builder screen (`/avatar`: Face, Hair, Extras, Clothes tabs; close-up thumbnails for small parts; blocked options say why; Surprise me; Use my initial instead).
+- `app/`: member avatars on the group screen and your own avatar on Home (tap to edit), with initials as the fallback for anyone without an avatar.
+- `app/`: panda (A · Pebble) in profile setup, the Home empty state and the one-time avatar prompt; slow breathing that stops under reduced motion.
+- `supabase/migrations/20261219000000_avatars.sql`: `profiles.avatar jsonb` (≤ 2 KB, object or null) and `set_avatar()`, which checks the shape and part-id format; 4 database tests.
+- `app/scripts/sync-characters.mjs` (`npm run characters`) copies the generators into the app; a test fails if the copies drift.
+- `react-native-svg` 15.16.0 (works in Expo Go; no development build needed).
+
+**Changed**
+- The panda keeps its light stage in dark mode: its black ears and arms disappeared on a dark disc.
+
+**Not yet**
+- The Rive rig is not in the app; avatars are static (no blink or wave). Not tested on a physical device.
+
 ## 0.1.0 · 2026-12-19 · Exploration (Phases 1–3)
 
 **Added**

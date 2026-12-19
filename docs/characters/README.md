@@ -2,10 +2,11 @@
 
 | | |
 |---|---|
-| Stage | **First assignment complete: Phases 1–3 (inspect, research, visual direction) plus a Rive feasibility spike.** Awaiting founder decisions before Phase 4 |
+| Stage | **In the app (static SVG), 2026-12-19, by founder decision (CD-001).** Phases 1–3 and a Rive spike done; final art (Phase 4) and the Rive runtime (Phase 5) still to come |
 | Date | 2026-12-19 |
 | See it | Direction board: [`characters/explorations/index.html`](../../characters/explorations/index.html) (`.claude/launch.json` → `characters-board`, then open `/explorations/`) |
-| Decisions needed | [CD-001, CD-003, CD-004, CD-005, CD-006, CD-008](CHARACTER_DECISIONS.md) |
+| Decisions needed | [CD-003, CD-004, CD-005, CD-006, CD-008](CHARACTER_DECISIONS.md) |
+| In the app | Avatar builder `/avatar`, avatars on Home and the group screen, panda in profile setup and empty states; flag `features.characters` in `app/src/lib/features.ts` |
 
 ## First assignment: where each item lives
 
@@ -33,6 +34,7 @@ Governance: [CHARACTER_DECISIONS](CHARACTER_DECISIONS.md) · [CHARACTER_CHANGELO
 | Real, verified | Not done, not claimed |
 |---|---|
 | Rive rig built with `rive 1.15.0`; `problems: []`; 6 rendered captures; 9,847-byte build | No `.riv` in the app; no on-device test; no performance numbers |
+| App integration checked in the Expo web build against a stand-in backend: builder, save, member list, empty state, light and dark; `set_avatar()` tested in PGlite | Not run against the real Supabase project; not run on iOS or Android |
 | SVG generators render every concept; board checked in a browser | Concepts are code-drawn explorations, not final illustration |
 | QA over 1,000 configs, with measured before/after results | No user testing; no representation review |
 | Rive React Native API checked against rive.app docs on 2026-12-19 | Figma: connected but nothing written (no design system file exists; CD-008) |

@@ -3,6 +3,7 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { TextField } from '@/components/TextField';
 import { Button } from '@/components/Button';
+import { Panda } from '@/components/Panda';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
@@ -27,6 +28,8 @@ export default function ProfileSetup() {
 
   return (
     <Screen footer={<Button label={copy.profile.save} onPress={save} loading={busy} />}>
+      <Panda expression="happy" size={128} />
+      <Text color="textSecondary">{copy.profile.welcome}</Text>
       <Text variant="title1">{copy.profile.title}</Text>
       <TextField
         label={copy.profile.name} helper={copy.profile.nameHelper} value={name} onChangeText={setName}
