@@ -96,7 +96,7 @@ Through it, Claude can create artboards, shapes, bones, state machines and the v
 
 **Ship:**
 
-1. Export the `.riv` file to `app/assets/rive/panu.riv`.
+1. Run `rive . --publish` in `design/rive/panu` and copy `build/panu.riv` to `app/assets/rive/panu.riv` (on the free Rive plan the file plays a short "RIVE" splash each time it loads; a paid plan removes it).
 2. In `source.ts`, set `PANU_RIV = require('../../../assets/rive/panu.riv')`.
 3. Check every mood on **Settings → Meet Panu**.
 

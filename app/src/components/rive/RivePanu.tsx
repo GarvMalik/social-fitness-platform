@@ -41,7 +41,7 @@ export function RivePanu({ mood, width, height, reduced, onTap, a11y, fallback }
 
   if (error) return <>{fallback}</>;
   const view = riveFile && instance
-    ? <R.RiveView file={riveFile} dataBind={instance} fit={R.Fit.Contain} autoPlay style={{ width, height }} />
+    ? <R.RiveView file={riveFile} stateMachineName={PANU_CONTRACT.stateMachine} dataBind={instance} fit={R.Fit.Contain} autoPlay style={{ width, height }} />
     : <View style={{ width, height }} />;
   if (!onTap) return <View style={{ width, height }} {...a11y}>{view}</View>;
   return <Pressable onPress={() => { trigger(); onTap(); }} style={{ width, height }} {...a11y}>{view}</Pressable>;

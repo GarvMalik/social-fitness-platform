@@ -9,10 +9,14 @@
  */
 export type RiveSource = number | string | null;
 
-export const PANU_RIV: RiveSource = null;
+// Built from design/rive/panu with `rive . --publish` (see docs/product/RIVE.md). Metro bundles assets via require.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+export const PANU_RIV: RiveSource = require('../../../assets/rive/panu.riv');
 
-/** Names the Rive file has to use (docs/product/RIVE.md). Artboard and state machine are the file's defaults. */
+/** Names the Rive file has to use (docs/product/RIVE.md). The artboard is the file's default. */
 export const PANU_CONTRACT = {
+  /** the state machine to run; named explicitly because the web runtime otherwise plays the first timeline */
+  stateMachine: 'Panu',
   /** enum view-model property: idle | happy | wave | cheer | proud | lift | run | zen | sleep | think */
   mood: 'mood',
   /** trigger view-model property: fired when someone taps Panu (giggle) */

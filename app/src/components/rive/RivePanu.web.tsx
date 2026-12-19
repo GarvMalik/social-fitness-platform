@@ -22,7 +22,9 @@ export type RivePanuProps = {
 /** Panu from the Rive file on the web (canvas runtime), driven through the same view model as on phones. */
 export function RivePanu({ mood, width, height, reduced, onTap, a11y, fallback }: RivePanuProps) {
   const [failed, setFailed] = useState(false);
-  const { rive, RiveComponent } = useRive({ src: src ?? undefined, autoplay: true, layout, onLoadError: () => setFailed(true) });
+  const { rive, RiveComponent } = useRive({
+    src: src ?? undefined, stateMachines: PANU_CONTRACT.stateMachine, autoplay: true, layout, onLoadError: () => setFailed(true),
+  });
   const vm = useViewModel(rive, { useDefault: true });
   const instance = useViewModelInstance(vm, { useDefault: true, rive });
   const { setValue: setMood } = useViewModelInstanceEnum(PANU_CONTRACT.mood, instance);
