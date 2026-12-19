@@ -9,9 +9,10 @@
  */
 export type RiveSource = number | string | null;
 
-// Built from design/rive/panu with `rive . --publish` (see docs/product/RIVE.md). Metro bundles assets via require.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-export const PANU_RIV: RiveSource = require('../../../assets/rive/panu.riv');
+// Off for now: on the free Rive plan the exported file plays a "RIVE" splash every time Panu appears. On a paid plan,
+// re-export (docs/product/RIVE.md) and use:
+//   export const PANU_RIV: RiveSource = require('../../../assets/rive/panu.riv');
+export const PANU_RIV: RiveSource = null;
 
 /** Names the Rive file has to use (docs/product/RIVE.md). The artboard is the file's default. */
 export const PANU_CONTRACT = {
