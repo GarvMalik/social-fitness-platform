@@ -1,0 +1,50 @@
+{
+  "version": "0.1.0",
+  "updated": "2026-12-19",
+  "notes": "Proposal. 'status: built' means it exists in characters/rive/avatar-rig/avatar.rml and was verified by a headless render; nothing is measured on a device yet. Durations in ms. Trigger names are the Rive view-model property names the app sets.",
+  "rigs": {
+    "avatar": { "file": "characters/rive/avatar-rig/avatar.rml", "artboard": "Avatar", "stateMachine": "Avatar", "viewModel": "Avatar", "runtimeAsset": "avatar.v1.riv" },
+    "panda": { "file": null, "artboard": "Panda", "stateMachine": "Panda", "viewModel": "Panda", "runtimeAsset": "panda.v1.riv", "status": "planned" }
+  },
+  "inputs": {
+    "reducedMotion": { "type": "boolean", "source": "OS reduce-motion OR profile.motion.reduced == 'on'" },
+    "wave": { "type": "trigger" },
+    "nod": { "type": "trigger", "status": "planned" },
+    "thumbsUp": { "type": "trigger", "status": "planned" },
+    "celebrate": { "type": "trigger", "status": "planned" },
+    "idleStyle": { "type": "number", "values": { "0": "idle-calm", "1": "idle-bouncy", "2": "idle-still" }, "status": "planned" },
+    "celebrateStyle": { "type": "number", "values": { "0": "celebrate-small", "1": "celebrate-big", "2": "proud" }, "status": "planned" },
+    "expression": { "type": "number", "values": { "0": "neutral", "1": "smile", "2": "laugh", "3": "surprised", "4": "focused", "5": "thinking", "6": "resting", "7": "wink" }, "status": "planned" }
+  },
+  "motions": [
+    { "id": "idle-calm", "kind": "loop", "durationMs": 4200, "rigs": ["avatar", "panda"], "layer": "Ambient", "reduced": "still", "userSelectable": "idle", "status": "built" },
+    { "id": "blink", "kind": "loop", "durationMs": 5300, "rigs": ["avatar", "panda"], "layer": "Blink", "reduced": "off", "status": "built" },
+    { "id": "idle-bouncy", "kind": "loop", "durationMs": 2800, "rigs": ["avatar"], "layer": "Ambient", "reduced": "still", "userSelectable": "idle", "status": "planned" },
+    { "id": "idle-still", "kind": "loop", "durationMs": 5300, "rigs": ["avatar"], "layer": "Ambient", "reduced": "still", "userSelectable": "idle", "status": "planned" },
+    { "id": "greet-wave", "kind": "oneShot", "durationMs": 1200, "rigs": ["avatar", "panda"], "layer": "Gesture", "trigger": "wave", "reduced": "fade-hold-fade", "status": "built" },
+    { "id": "nod", "kind": "oneShot", "durationMs": 800, "rigs": ["avatar", "panda"], "layer": "Gesture", "trigger": "nod", "reduced": "expression-smile", "status": "planned" },
+    { "id": "thumbs-up", "kind": "oneShot", "durationMs": 900, "rigs": ["avatar"], "layer": "Gesture", "trigger": "thumbsUp", "reduced": "fade-hold-fade", "status": "prototype-css" },
+    { "id": "clap", "kind": "oneShot", "durationMs": 1000, "rigs": ["avatar", "panda"], "layer": "Gesture", "trigger": "celebrate", "reduced": "expression-laugh", "status": "planned" },
+    { "id": "celebrate-small", "kind": "oneShot", "durationMs": 900, "rigs": ["avatar", "panda"], "layer": "Gesture", "trigger": "celebrate", "reduced": "expression-laugh", "userSelectable": "celebrate", "status": "prototype-css" },
+    { "id": "celebrate-big", "kind": "oneShot", "durationMs": 1200, "rigs": ["avatar", "panda"], "layer": "Gesture", "trigger": "celebrate", "reduced": "expression-laugh", "userSelectable": "celebrate", "status": "planned" },
+    { "id": "proud", "kind": "oneShotHold", "durationMs": 1000, "rigs": ["avatar", "panda"], "layer": "Gesture", "trigger": "celebrate", "reduced": "static-pose", "userSelectable": "celebrate", "status": "planned" },
+    { "id": "group-celebrate", "kind": "orchestrated", "durationMs": 1500, "rigs": ["avatar", "panda"], "staggerMs": 80, "maxAnimated": 5, "reduced": "expression-laugh+text", "status": "planned" },
+    { "id": "think", "kind": "oneShotHold", "durationMs": 800, "rigs": ["panda"], "layer": "Gesture", "reduced": "static-pose", "status": "planned" },
+    { "id": "ready", "kind": "oneShot", "durationMs": 1000, "rigs": ["avatar", "panda"], "layer": "Gesture", "reduced": "static-pose", "status": "planned" },
+    { "id": "stretch", "kind": "oneShot", "durationMs": 1200, "rigs": ["avatar", "panda"], "layer": "Gesture", "reduced": "static-pose", "status": "planned" },
+    { "id": "rest", "kind": "loop", "durationMs": 6000, "rigs": ["avatar", "panda"], "layer": "Ambient", "reduced": "still", "status": "planned" },
+    { "id": "surprised", "kind": "oneShot", "durationMs": 500, "rigs": ["avatar", "panda"], "layer": "Gesture", "reduced": "expression-surprised", "status": "planned" }
+  ],
+  "triggers": [
+    { "id": "profile.open", "motion": "{user.motion.idle}", "who": "self", "cap": "while-visible" },
+    { "id": "invite.accepted", "motion": "greet-wave", "who": "newMember", "cap": "once-per-member-per-viewer" },
+    { "id": "checkin.saved", "motion": "thumbs-up", "who": "self", "cap": "every", "blocking": false },
+    { "id": "commitment.met", "motion": "{user.motion.celebrate}", "who": "self", "cap": "once-per-week" },
+    { "id": "encouragement.sent", "motion": "nod", "who": "self", "cap": "1-per-10s" },
+    { "id": "group.strongWeek", "motion": "group-celebrate", "who": "members", "cap": "once-per-week-per-viewer" },
+    { "id": "season.completed", "motion": "celebrate-big", "who": "panda+members", "cap": "once-per-season", "prop": "woven-scarf" },
+    { "id": "onboarding.step", "motion": "greet-wave|think", "who": "panda", "cap": "once" },
+    { "id": "member.returned", "motion": "greet-wave", "who": "returningMember", "cap": "once-per-return" }
+  ],
+  "neverTriggers": ["week.missed", "rank.changed", "leaderboard.position", "app.open", "idle.timeout"]
+}

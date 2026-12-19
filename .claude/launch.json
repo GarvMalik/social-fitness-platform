@@ -11,6 +11,12 @@
         "EXPO_PUBLIC_SUPABASE_URL": "http://127.0.0.1:54399",
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "local-ui-preview-only"
       }
+    },
+    {
+      "name": "characters-board",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8766", "--bind", "127.0.0.1", "--directory", "characters"],
+      "port": 8766
     }
   ]
 }

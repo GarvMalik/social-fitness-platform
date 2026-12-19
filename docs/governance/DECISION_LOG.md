@@ -31,6 +31,7 @@ All decisions below were proposed on **2026-12-14** at the end of Phase 0 (Disco
 | [D-019](#d-019-english-and-finnish-at-launch) | English and Finnish at launch | Product | Easy | Proposed |
 | [D-020](#d-020-no-in-app-chat-in-the-mvp) | No in-app chat in the MVP | Product | Easy | Proposed |
 | [D-021](#d-021-go-straight-to-development-validate-in-a-closed-beta) | Go straight to development; validate in a closed beta instead of a concierge pilot | Process | Easy | **Approved 2026-12-14** |
+| [D-022](#d-022-character-system-panda-mascot-and-human-avatars-timing-and-scope) | Character system (panda mascot + human avatars): build after slice 2 behind a flag; amends D-009's "no mascot in the MVP" | Design / product | Easy (flag) | Proposed |
 
 ---
 
@@ -134,3 +135,11 @@ All decisions below were proposed on **2026-12-14** at the end of Phase 0 (Disco
 - **Decision:** Skip the concierge pilot and move into development. The core mechanic is validated with real groups in a closed beta instead.
 - **Consequences (accepted):** The mechanic (D-004) is tested only after it is built, so a wrong mechanic costs build time rather than pilot weeks. "Should have" MVP items that were pilot-gated (teams, standings, share cards, goal helper, co-admins, dispute flag) now need a decision on judgement alone.
 - **Mitigations:** Build the season engine so that modes (Together, Teams, standings) are configuration, not separate code; ship to a small closed beta (TestFlight / Play closed testing) as early as possible and treat the first 2–3 seasons as the pilot; keep the beta success criteria in `MVP_DEFINITION.md` §5 as the gate.
+
+## D-022: Character system (panda mascot and human avatars): timing and scope
+- **Date:** 2026-12-19.
+- **Context:** The founder's character brief confirms a panda mascot and a customisable human avatar system. D-009 (proposed), the MVP definition and DESIGN_DIRECTION §6.6 exclude a mascot and avatars from the MVP because of cost, childishness risk and unproven value.
+- **Decision (proposed):** Build the character system after slice 2 (seasons, commitments, check-ins), behind a feature flag. Initials remain the fallback avatar. The panda appears only in onboarding, empty states, group milestones and season completion. Evaluate in the closed beta (D-021). If approved, D-009's "no mascot in the MVP" is amended to "mascot limited to these placements, flag-gated".
+- **Alternatives:** build now (decorates screens that don't exist yet); keep the D-009 exclusion (contradicts the founder's brief).
+- **Evidence:** [Character art direction §1.2](../characters/CHARACTER_ART_DIRECTION.md#12-conflicts-with-earlier-decisions-must-be-resolved-not-ignored); the Rive feasibility spike ([guide](../characters/RIVE_IMPLEMENTATION_GUIDE.md)).
+- **Details:** [CHARACTER_DECISIONS.md](../characters/CHARACTER_DECISIONS.md) (CD-001 to CD-008).

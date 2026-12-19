@@ -33,6 +33,7 @@ Documents are created when they have real content. Planned documents that don't 
 | Document | Purpose | Status |
 |---|---|---|
 | [Design direction](docs/design/DESIGN_DIRECTION.md) | Deliverable H: principles, Nordic direction, identity, signature visual candidates | Proposal |
+| [Character system](docs/characters/README.md) | Panda mascot and human avatars: art direction, avatar architecture, Rive rig spike, animation, placement, accessibility | Proposal v0.1 |
 
 ### Engineering
 | Document | Purpose | Status |

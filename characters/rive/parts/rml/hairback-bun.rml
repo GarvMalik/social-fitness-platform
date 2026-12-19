@@ -1,0 +1,17 @@
+<Artboard width="240" height="240" name="hairback-bun" id="0:1">
+    <Shape x="120" y="35" opacity="0.5" name="path">
+        <PointsPath name="Path">
+            <CubicDetachedVertex x="-16" y="3" outRotation="-0.785398" outDistance="11.3137"/>
+            <CubicDetachedVertex x="16" y="3" inRotation="-2.35619" inDistance="11.3137"/>
+        </PointsPath>
+        <Stroke thickness="2" cap="round" join="round" name="Stroke">
+            <SolidColor colorValue="FF2C2018" name="Color"/>
+        </Stroke>
+    </Shape>
+    <Shape x="120" y="40" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+</Artboard>

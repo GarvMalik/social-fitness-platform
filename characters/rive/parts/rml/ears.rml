@@ -1,0 +1,32 @@
+<Artboard width="240" height="240" name="ears" id="0:1">
+    <Shape x="171" y="112" name="path">
+        <PointsPath name="Path">
+            <CubicDetachedVertex x="-1" y="-6" outRotation="0.982793" outDistance="4.8074"/>
+            <CubicDetachedVertex x="-1" y="6" inRotation="-0.982793" inDistance="4.8074"/>
+        </PointsPath>
+        <Stroke thickness="2" cap="round" join="round" name="Stroke">
+            <SolidColor colorValue="FFC78E5F" name="Color"/>
+        </Stroke>
+    </Shape>
+    <Shape x="171" y="112" name="ellipse">
+        <Ellipse originX="0.5" originY="0.5" width="16" height="22" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FFE2B287" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="69" y="112" name="path">
+        <PointsPath name="Path">
+            <CubicDetachedVertex x="1" y="-6" outRotation="2.1588" outDistance="4.8074"/>
+            <CubicDetachedVertex x="1" y="6" inRotation="-2.1588" inDistance="4.8074"/>
+        </PointsPath>
+        <Stroke thickness="2" cap="round" join="round" name="Stroke">
+            <SolidColor colorValue="FFC78E5F" name="Color"/>
+        </Stroke>
+    </Shape>
+    <Shape x="69" y="112" name="ellipse">
+        <Ellipse originX="0.5" originY="0.5" width="16" height="22" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FFE2B287" name="Color"/>
+        </Fill>
+    </Shape>
+</Artboard>

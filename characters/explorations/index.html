@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talkoot characters: direction board v0.1</title>
+<meta name="claude:search" content="A design review board for a fitness app's character system: three panda mascot directions with expression strips and small-size tests, three human avatar styles, an interactive modular avatar builder with compatibility rules and JSON output, a visual QA grid, phone placement sketches and Rive rig renders. Like a character style guide or an avatar creator prototype.">
+<link rel="icon" href="data:,">
+<style>
+  /* Values from docs/design/DESIGN_TOKENS.json v1.0.0. No new tokens. */
+  :root {
+    --bg: #F6F4EF; --surface: #FFFFFF; --muted: #EDEAE3; --divider: #DCD7CC; --text: #14202B; --text2: #4A5560; --text3: #5E6874;
+    --accent: #1E6B73; --accentSubtle: #DCECEC; --celebrate: #E8A33D; --success: #2E7543; --warning: #8A5200; --error: #B3261E;
+    --d-bg: #0E1620; --d-surface: #16212D; --d-text: #EEF1F4;
+    --r-sm: 6px; --r-md: 12px; --r-lg: 20px;
+    --fast: 150ms; --base: 220ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 40px; line-height: 44px; letter-spacing: -0.5px; margin: 0 0 8px; }
+  h2 { font-size: 28px; line-height: 34px; letter-spacing: -0.3px; margin: 56px 0 8px; padding-top: 24px; border-top: 1px solid var(--divider); }
+  h3 { font-size: 17px; line-height: 22px; margin: 24px 0 8px; }
+  p, li { color: var(--text2); max-width: 760px; }
+  .meta { font-size: 13px; color: var(--text3); }
+  .pill { display: inline-block; font-size: 12px; font-weight: 500; letter-spacing: .2px; padding: 2px 10px; border-radius: 999px; background: var(--muted); color: var(--text); margin-right: 6px; }
+  .pill.rec { background: var(--accent); color: #fff; }
+  .pill.warn { background: #F1E8CF; color: var(--warning); }
+  nav a { color: var(--accent); margin-right: 14px; font-size: 15px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border-radius: var(--r-md); padding: 20px; border: 1px solid var(--divider); }
+  .card.rec { outline: 2px solid var(--accent); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+  .sizes { display: flex; gap: 14px; align-items: flex-end; padding: 12px; border-radius: var(--r-sm); background: var(--bg); margin-top: 8px; }
+  .sizes.dark { background: var(--d-bg); }
+  .sizes span { font-size: 12px; color: var(--text3); display: block; text-align: center; }
+  .sizes.dark span { color: #A9B4BF; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--divider); }
+  th { font-weight: 600; color: var(--text); }
+  td { color: var(--text2); }
+  .lab { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 760px) { .lab { grid-template-columns: 1fr; } }
+  .stage { background: var(--surface); border-radius: var(--r-lg); padding: 20px; border: 1px solid var(--divider); position: sticky; top: 12px; }
+  .stage .big { display: flex; justify-content: center; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  label { font-size: 13px; color: var(--text2); display: block; }
+  select, button { font: inherit; font-size: 15px; min-height: 44px; border-radius: var(--r-sm); border: 1px solid #7A827C; background: var(--surface); color: var(--text); padding: 0 10px; width: 100%; }
+  button { cursor: pointer; width: auto; padding: 0 16px; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .notes { font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .notes .e { color: var(--error); } .notes .w { color: var(--warning); } .notes .h { color: var(--text3); }
+  pre { background: var(--d-bg); color: var(--d-text); border-radius: var(--r-sm); padding: 12px; font-size: 12px; line-height: 16px; overflow: auto; max-height: 260px; }
+  .qa { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
+  .qa figure { margin: 0; text-align: center; font-size: 11px; color: var(--text3); }
+  .qa figure.flag { background: #F1E8CF; border-radius: var(--r-sm); }
+  .qa figure.err { background: #F6DAD7; border-radius: var(--r-sm); }
+  .phone { width: 300px; background: var(--surface); border-radius: 28px; border: 1px solid var(--divider); padding: 18px 16px; }
+  .phone.dark { background: var(--d-bg); color: var(--d-text); border-color: #2C3946; }
+  .phone h4 { margin: 4px 0 12px; font-size: 22px; line-height: 28px; }
+  .member { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--divider); font-size: 15px; }
+  .phone.dark .member { border-color: #2C3946; }
+  .member .st { margin-left: auto; font-size: 13px; color: var(--text3); }
+  .member .st.done { color: var(--success); }
+  .phone.dark .member .st { color: #A9B4BF; } .phone.dark .member .st.done { color: #6CC08B; }
+  .moment { text-align: center; padding: 8px 0 4px; }
+  .moment p { margin: 8px auto; font-size: 15px; }
+  figure.cap { margin: 0; } #phones figure.cap { width: 300px; } figure.cap figcaption { font-size: 13px; color: var(--text3); margin-top: 6px; }
+  .rive img { width: 100%; max-width: 180px; border-radius: var(--r-md); border: 1px solid var(--divider); background: var(--surface); }
+
+  /* --- prototype motion (CSS stand-in for the Rive rig; tokens: motion.*) --- */
+  .avatar .rig-body, .avatar .l-eyes, .avatar .l-hands, .avatar .l-brows { transform-box: view-box; }
+  .avatar.animate .rig-body { animation: breathe 4.2s ease-in-out infinite; transform-origin: 120px 240px; }
+  .avatar.animate .l-eyes { animation: blink 5.3s infinite; transform-origin: 120px 110px; }
+  .avatar.animate.g-wave .l-hands { animation: wave 1.1s var(--ease) 2; transform-origin: 196px 196px; }
+  .avatar.animate.g-cheer .rig-body { animation: hop 0.9s var(--ease) 2; transform-origin: 120px 240px; }
+  .avatar.animate.g-thumb .l-hands { animation: pop 0.5s var(--ease) 1; transform-origin: 186px 230px; }
+  @keyframes breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-1.2px) scaleY(1.008); } }
+  @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+  @keyframes wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(12deg); } }
+  @keyframes hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-10px) scaleY(1.02); } 60% { transform: translateY(0) scaleY(0.98); } }
+  @keyframes pop { 0% { transform: translateY(20px) scale(.8); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .reduced .avatar.animate .rig-body, .reduced .avatar.animate .l-eyes, .reduced .avatar.animate .l-hands { animation: fadein var(--fast) linear 1 !important; }
+  @keyframes fadein { from { opacity: .4; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .avatar.animate .rig-body, .avatar.animate .l-eyes, .avatar.animate .l-hands { animation: fadein 150ms linear 1 !important; }
+  }
+  /* --- human style B: line --- */
+  .style-line [data-layer=face] path, .style-line [data-layer=hairBack] > *, .style-line [data-layer=hairFront] path, .style-line [data-layer=outfit] > path:first-child, .style-line [data-layer=ears] ellipse, .style-line [data-layer=headwear] > path:first-child, .style-line [data-layer=coveringFront] > path:first-child {
+    stroke: #14202B; stroke-width: 3; stroke-linejoin: round; paint-order: stroke;
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="meta">Character Systems · Phase 1–3 exploration · v0.1 · 2026-12-19 · <strong>Not approved. Nothing here is final art.</strong></p>
+  <h1>Characters: direction board</h1>
+  <p>Three panda directions and three human-avatar styles, drawn from one shared generator so they can be compared fairly. There is also a working modular avatar builder with compatibility rules, a visual QA grid, placement sketches and the Rive shared-rig test. Every colour comes from the existing design tokens, except the proposed skin, hair and eye palettes.</p>
+  <nav><a href="#panda">Panda</a><a href="#humans">Human styles</a><a href="#lab">Avatar lab</a><a href="#qa">QA grid</a><a href="#placement">Placement</a><a href="#rive">Rive test</a><a href="#decide">Decisions needed</a></nav>
+
+  <h2 id="panda">1 · Panda mascot: three directions</h2>
+  <p>Same proportions, expression set and poses in each direction; only the drawing language changes. The panda wears the real marking (an ink band over the shoulders into the arms). This is what makes it read as a panda at 24&nbsp;px.</p>
+  <div class="grid3" id="pandaCards"></div>
+  <h3>Expression language (shared by all directions)</h3>
+  <div id="pandaExpr"></div>
+
+  <h2 id="humans">2 · Human avatars: three styles</h2>
+  <p>The same six people drawn in three styles. A and the panda's Pebble direction share one shape language (soft geometry, no outline, ink features), so the mascot and users look as if they come from the same world without looking alike.</p>
+  <div id="humanStyles"></div>
+
+  <h2 id="lab">3 · Avatar lab (modular builder prototype)</h2>
+  <p>Every option is a reusable part with a stable id. The avatar is stored as the config on the right, never as a picture. Rules hide, clip or block combinations that would break. Motion here is a CSS stand-in for the Rive rig, and it follows your system's reduced-motion setting.</p>
+  <div class="lab">
+    <div class="stage">
+      <div class="big" id="labOut"></div>
+      <div class="row" style="justify-content:center;margin-top:8px" id="labSizes"></div>
+      <div class="notes" id="labNotes" aria-live="polite"></div>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="primary" id="btnRandom">Surprise me</button>
+        <button type="button" id="btnReduced" aria-pressed="false">Reduce motion: off</button>
+      </div>
+    </div>
+    <div>
+      <div class="controls" id="labControls"></div>
+      <h3>Stored config (what the backend keeps)</h3>
+      <pre id="labJson"></pre>
+    </div>
+  </div>
+
+  <h2 id="qa">4 · Visual QA grid</h2>
+  <p><span class="pill warn">Amber</span> = a warning rule fired (contrast). <span class="pill" style="background:#F6DAD7;color:#B3261E">Red</span> = a forbidden combination; the picker would block it. Shown at 64&nbsp;px, the leaderboard size. The full process is in <code>CHARACTER_QA_REPORT.md</code>.</p>
+  <div class="qa" id="qaGrid"></div>
+  <h3>Rule fixtures (combinations that must be handled)</h3>
+  <div class="qa" id="qaFixtures"></div>
+
+  <h2 id="placement">5 · Placement sketches</h2>
+  <p>Everyday screens use static avatars and no mascot. The panda appears only at a real group moment.</p>
+  <div class="row" style="gap:20px;align-items:flex-start" id="phones"></div>
+
+  <h2 id="rive">6 · Rive shared-rig test</h2>
+  <p>One Rive artboard, with each part slot as a <code>Solo</code> bound to view-model numbers and every colour bound to view-model colours. Different people are only different data. These are real frames rendered by <code>rive 1.15.0</code> from <code>characters/rive/avatar-rig/</code>, not mock-ups. The whole rig (5 slots, 15 part variants, 7 colour bindings, 3 state-machine layers) builds to a <strong>9.7&nbsp;KB</strong> <code>.riv</code>. Not yet measured on a phone.</p>
+  <div class="row rive" id="riveShots"></div>
+
+  <h2 id="decide">7 · Decisions needed before Phase 4</h2>
+  <ol>
+    <li><strong>Scope vs D-009:</strong> the decision log (still only proposed) says "no mascot in the MVP". Approve the character system as post-slice-2 work behind a feature flag, with initials kept as the fallback avatar (CD-001).</li>
+    <li><strong>Panda direction:</strong> recommended <span class="pill rec">A · Pebble</span>, borrowing C's woven scarf for group-milestone moments only (CD-003).</li>
+    <li><strong>Human style:</strong> recommended <span class="pill rec">A · Pebble people</span> (CD-004).</li>
+    <li><strong>Architecture:</strong> one Rive avatar rig with data-bound part slots, plus a server-side SVG renderer for static fallbacks (CD-005).</li>
+    <li><strong>New palettes:</strong> skin (10), hair (13) and eye (6) character palettes, which are not in DESIGN_TOKENS today (CD-006).</li>
+  </ol>
+</main>
+
+<script src="lib/panda.js"></script>
+<script src="lib/avatar.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var DIRS = ['pebble', 'line', 'felt'];
+  var VERDICT = {
+    pebble: { rec: true, pros: 'Strongest silhouette at 24 px; flat shapes rig cleanly in Rive (rigid parts, few paths); same shape language as the human avatars; calm and adult.', cons: 'The safest option, so it could feel generic without signature details (gestures, the scarf for milestones).' },
+    line: { rec: false, pros: 'Matches the 1.75 px outline icon family; most editorial and "Nordic design studio".', cons: 'Strokes thin out below 32 px and in dark mode; outlines double the path count and complicate deformation; least warm.' },
+    felt: { rec: false, pros: 'Warmest and most crafted. The woven scarf in member colours links the mascot to the season weave and the group.', cons: 'Hand-cut edges wobble when animated (each frame must keep its jitter); textile detail is noise at small sizes; highest production cost.' },
+  };
+  // Panda cards
+  var html = '';
+  DIRS.forEach(function (d) {
+    var D = Panda.DIRECTIONS[d], V = VERDICT[d];
+    html += '<div class="card' + (V.rec ? ' rec' : '') + '"><h3 style="margin-top:0">' + D.name + (V.rec ? ' <span class="pill rec">Recommended</span>' : '') + '</h3>' +
+      '<div style="display:flex;justify-content:center">' + Panda.svg(d, 'neutral', { size: 180 }) + '</div>' +
+      '<p style="font-size:15px">' + D.summary + '</p>' +
+      '<div class="sizes">' + [96, 48, 32, 24].map(function (s) { return '<div>' + Panda.svg(d, 'neutral', { size: s }) + '<span>' + s + '</span></div>'; }).join('') + '</div>' +
+      '<div class="sizes dark">' + [96, 48, 32, 24].map(function (s) { return '<div>' + Panda.svg(d, 'happy', { size: s, stage: '#16212D' }) + '<span>' + s + '</span></div>'; }).join('') + '</div>' +
+      '<p style="font-size:15px"><strong>Strengths:</strong> ' + V.pros + '</p><p style="font-size:15px"><strong>Weaknesses:</strong> ' + V.cons + '</p></div>';
+  });
+  $('pandaCards').innerHTML = html;
+  var ex = '';
+  DIRS.forEach(function (d) {
+    ex += '<div class="row" style="margin-bottom:8px">' + Panda.EXPRESSIONS.map(function (e) { return '<figure class="cap" style="text-align:center">' + Panda.svg(d, e, { size: 112 }) + '<figcaption>' + e + '</figcaption></figure>'; }).join('') + '</div>';
+  });
+  $('pandaExpr').innerHTML = ex;
+
+  // Human styles
+  var people = [
+    { face: 'face-oval', skin: 'skin-07', hair: 'hair-afro', hairColor: 'hc-black', eyes: 'eyes-dot', brows: 'brows-thick', nose: 'nose-broad', outfit: 'top-hoodie', outfitColor: 'cc-rust', background: 'bg-ochre' },
+    { face: 'face-square', skin: 'skin-02', hair: 'hair-sidepart', hairColor: 'hc-copper', eyes: 'eyes-round', eyeColor: 'ec-blue', brows: 'brows-straight', facialHair: 'fh-short', outfit: 'top-zip', outfitColor: 'cc-sky', outfitAccent: 'cc-snow', background: 'bg-sky' },
+    { face: 'face-heart', skin: 'skin-05', headwear: 'hw-hijab', headwearColor: 'cc-moss', eyes: 'eyes-almond', eyeColor: 'ec-brown', brows: 'brows-arched', mouth: 'mouth-full', glasses: 'gl-round', outfit: 'top-knit', background: 'bg-moss' },
+    { face: 'face-round', skin: 'skin-03', hair: 'hair-bun', hairColor: 'hc-espresso', eyes: 'eyes-upturn', eyeColor: 'ec-dark', brows: 'brows-soft', details: 'det-blush', earItem: 'ear-hoops', outfit: 'top-vneck', outfitColor: 'cc-iris', outfitAccent: 'cc-snow', background: 'bg-iris' },
+    { face: 'face-long', skin: 'skin-09', hair: 'hair-braids', hairColor: 'hc-espresso', eyes: 'eyes-lashes', brows: 'brows-arched', nose: 'nose-curve', earItem: 'ear-studs', outfit: 'top-tee', outfitColor: 'cc-cloudberry', background: 'bg-rust' },
+    { face: 'face-soft', skin: 'skin-01', hair: 'hair-crop', hairColor: 'hc-white', eyes: 'eyes-hooded', brows: 'brows-soft', nose: 'nose-long', glasses: 'gl-square', earItem: 'ear-hearingaid', details: 'det-freckles', outfit: 'top-knit', outfitColor: 'cc-slate', outfitAccent: 'cc-oat', background: 'bg-lake' },
+  ];
+  var styles = [['pebble', 'A · Pebble people', 'Recommended. Same language as the Pebble panda. Flat, no outlines, readable at 32 px.'], ['line', 'B · Line', 'Ink outline around the silhouettes. Crisp at large sizes, noisy at 24–32 px.'], ['minimal', 'C · Minimal', 'No nose or skin details. The calmest option, but faces become less distinct, which works against identity.']];
+  var hs = '';
+  styles.forEach(function (s) {
+    hs += '<h3>' + s[1] + (s[0] === 'pebble' ? ' <span class="pill rec">Recommended</span>' : '') + '</h3><p style="font-size:15px;margin:0 0 8px">' + s[2] + '</p><div class="row">' +
+      people.map(function (p, i) { return Avatar.svg(p, { size: 120, style: s[0], expression: i % 3 === 0 ? 'smile' : 'neutral', label: 'Example avatar ' + (i + 1) }); }).join('') +
+      '<div class="sizes" style="margin:0 0 0 8px">' + [48, 32, 24].map(function (z) { return '<div>' + Avatar.svg(people[0], { size: z, style: s[0] }) + '<span>' + z + '</span></div>'; }).join('') + '</div></div>';
+  });
+  $('humanStyles').innerHTML = hs;
+
+  // Lab
+  var cat = Avatar.catalogue(), cfg = JSON.parse(JSON.stringify(people[3])), state = { expression: 'smile', gesture: '', reduced: false };
+  cfg = Object.assign({}, Avatar.DEFAULT, cfg);
+  var fields = [
+    ['face', 'Face shape', cat.categories.face], ['skin', 'Skin tone', cat.palettes.skin], ['hair', 'Hair', cat.categories.hair], ['hairColor', 'Hair colour', cat.palettes.hairColor],
+    ['eyes', 'Eyes', cat.categories.eyes], ['eyeColor', 'Eye colour', cat.palettes.eyeColor], ['brows', 'Eyebrows', cat.categories.brows], ['nose', 'Nose', cat.categories.nose],
+    ['mouth', 'Mouth', cat.categories.mouth], ['facialHair', 'Facial hair', cat.categories.facialHair], ['details', 'Details', cat.categories.details], ['glasses', 'Glasses', cat.categories.glasses],
+    ['earItem', 'Ears', cat.categories.earItem], ['audio', 'Headphones', cat.categories.audio], ['headwear', 'Head', cat.categories.headwear], ['headwearColor', 'Head colour', cat.palettes.clothing],
+    ['outfit', 'Top', cat.categories.outfit], ['outfitColor', 'Top colour', cat.palettes.clothing], ['outfitAccent', 'Trim colour', cat.palettes.clothing], ['background', 'Background', cat.palettes.background],
+  ];
+  var ctl = '';
+  fields.forEach(function (fl) {
+    ctl += '<div><label for="f_' + fl[0] + '">' + fl[1] + '</label><select id="f_' + fl[0] + '" data-k="' + fl[0] + '">' +
+      fl[2].map(function (o, i) { return '<option value="' + o.id + '">' + (o.label || (fl[1] + ' ' + (i + 1))) + '</option>'; }).join('') + '</select></div>';
+  });
+  ctl += '<div><label for="f_expr">Expression (rig state)</label><select id="f_expr">' + Avatar.EXPRESSIONS.map(function (e) { return '<option>' + e + '</option>'; }).join('') + '</select></div>';
+  ctl += '<div><label for="f_gest">Play motion</label><select id="f_gest"><option value="">Idle only</option><option value="wave">Friendly wave</option><option value="thumb">Thumbs up</option><option value="cheer">Small celebration</option></select></div>';
+  $('labControls').innerHTML = ctl;
+  function render() {
+    var R = Avatar.resolve(cfg);
+    $('labOut').innerHTML = Avatar.svg(cfg, { size: 240, expression: state.expression, gesture: state.gesture, animate: true, label: 'Your avatar preview' });
+    $('labSizes').innerHTML = [64, 40, 32, 24].map(function (s) { return Avatar.svg(cfg, { size: s, expression: 'neutral', label: 'Static preview ' + s + ' px' }); }).join('');
+    var n = R.errors.map(function (e) { return '<div class="e">⛔ ' + e.rule + ': ' + e.note + '</div>'; }).join('') +
+      R.warnings.map(function (w) { return '<div class="w">⚠ ' + w.rule + ': ' + w.note + '</div>'; }).join('') +
+      Object.keys(R.hidden).map(function (k) { return '<div class="h">Hidden: ' + k + ' (' + R.hidden[k] + ')</div>'; }).join('');
+    $('labNotes').innerHTML = n || '<div class="h">No rule fired.</div>';
+    var stored = Object.assign({}, R.config); stored.expression = undefined;
+    $('labJson').textContent = JSON.stringify(stored, null, 2);
+    fields.forEach(function (fl) { $('f_' + fl[0]).value = cfg[fl[0]]; });
+  }
+  $('labControls').addEventListener('change', function (e) {
+    var k = e.target.getAttribute('data-k');
+    if (k) cfg[k] = e.target.value;
+    if (e.target.id === 'f_expr') state.expression = e.target.value;
+    if (e.target.id === 'f_gest') state.gesture = e.target.value;
+    render();
+  });
+  $('f_expr').value = state.expression;
+  $('btnRandom').addEventListener('click', function () { cfg = Object.assign({}, Avatar.DEFAULT, Avatar.random(Math.floor(Math.random() * 1e6) + 1)); render(); });
+  $('btnReduced').addEventListener('click', function () {
+    state.reduced = !state.reduced; document.body.classList.toggle('reduced', state.reduced);
+    this.setAttribute('aria-pressed', String(state.reduced)); this.textContent = 'Reduce motion: ' + (state.reduced ? 'on' : 'off'); render();
+  });
+  render();
+
+  // QA grid
+  var qa = '';
+  for (var i = 1; i <= 60; i++) {
+    var c = Avatar.random(i * 104729), R = Avatar.resolve(c);
+    var cls = R.errors.length ? 'err' : (R.warnings.length ? 'flag' : '');
+    qa += '<figure class="' + cls + '">' + Avatar.svg(c, { size: 64, label: 'QA sample ' + i }) + '<figcaption>#' + i + (R.errors.length ? ' ' + R.errors[0].rule : R.warnings.length ? ' ' + R.warnings[0].rule : '') + '</figcaption></figure>';
+  }
+  $('qaGrid').innerHTML = qa;
+  var fx = [
+    ['Hijab + long hair', { headwear: 'hw-hijab', hair: 'hair-long', earItem: 'ear-hoops' }],
+    ['Turban + full beard', { headwear: 'hw-turban', hair: 'hair-long', facialHair: 'fh-full', skin: 'skin-06' }],
+    ['Turban + headphones', { headwear: 'hw-turban', audio: 'audio-headphones' }],
+    ['Beanie + afro', { headwear: 'hw-beanie', hair: 'hair-afro' }],
+    ['Cap + top bun', { headwear: 'hw-cap', hair: 'hair-bun' }],
+    ['Beanie + long wavy', { headwear: 'hw-beanie', hair: 'hair-longwave', hairColor: 'hc-blonde' }],
+    ['Hoodie + long hair', { outfit: 'top-hoodie', hair: 'hair-long' }],
+    ['Headphones + hearing aid', { audio: 'audio-headphones', earItem: 'ear-hearingaid' }],
+    ['Light skin, paper bg', { skin: 'skin-01', background: 'bg-paper', hair: 'hair-crop', hairColor: 'hc-platinum' }],
+    ['Dark hair, dark skin', { skin: 'skin-10', hairColor: 'hc-black', hair: 'hair-coils', background: 'bg-ochre' }],
+    ['Glasses + sport visor bg', { glasses: 'gl-sport', hair: 'hair-ponytail' }],
+    ['Long face + full beard', { face: 'face-long', facialHair: 'fh-full', hair: 'hair-locs' }],
+  ];
+  $('qaFixtures').innerHTML = fx.map(function (x) {
+    var R = Avatar.resolve(x[1]); var cls = R.errors.length ? 'err' : (R.warnings.length ? 'flag' : '');
+    return '<figure class="' + cls + '">' + Avatar.svg(x[1], { size: 64, label: x[0] }) + '<figcaption>' + x[0] + (R.errors.length ? '<br>' + R.errors[0].rule : R.warnings.length ? '<br>' + R.warnings[0].rule : '') + '</figcaption></figure>';
+  }).join('');
+
+  // Placement phones
+  var names = ['Aino', 'Mikko', 'Sara', 'Jonas', 'Leila'];
+  var done = [true, true, false, true, true];
+  function list(dark) {
+    return names.map(function (n, i) {
+      return '<div class="member">' + Avatar.svg(people[i], { size: 32, label: '' }).replace('role="img"', 'aria-hidden="true"') + '<span>' + n + '</span><span class="st ' + (done[i] ? 'done' : '') + '">' + (done[i] ? '✓ 3 of 3' : 'Not yet · 1 of 2') + '</span></div>';
+    }).join('');
+  }
+  $('phones').innerHTML =
+    '<figure class="cap"><div class="phone"><span class="meta">Week 6 · Group</span><h4>4 of 5 met their week</h4>' + list() + '</div><figcaption>Everyday list: 32 px static avatars, no motion, no mascot. "Not yet" is neutral, never red.</figcaption></figure>' +
+    '<figure class="cap"><div class="phone dark"><span class="meta" style="color:#A9B4BF">Season complete</span><div class="moment">' + Panda.svg('pebble', 'excited', { size: 132, stage: '#16212D', title: 'The panda celebrating with your group' }) +
+    '<p style="color:#EEF1F4"><strong>Strong season, together.</strong><br><span style="color:#A9B4BF">6 of 8 strong weeks</span></p><div class="row" style="justify-content:center">' +
+    people.slice(0, 5).map(function (p) { return Avatar.svg(p, { size: 40, expression: 'laugh', gesture: '', label: '' }).replace('role="img"', 'aria-hidden="true"'); }).join('') + '</div></div></div><figcaption>Real milestone: the panda appears once and plays for under 1.2 s (motion.duration.celebrate). Members switch to the "laugh" expression. In dark mode the white fur keeps its contrast.</figcaption></figure>' +
+    '<figure class="cap"><div class="phone"><span class="meta">Profile</span><div class="moment">' + Avatar.svg(people[3], { size: 150, expression: 'smile', animate: true, label: 'Your avatar, idle' }) + '<p><strong>Sara</strong><br>Idle: Calm · Celebration: Small hop</p></div></div><figcaption>Own profile: the only place your avatar idles continuously. It pauses when off-screen and stays static with reduced motion.</figcaption></figure>' +
+    '<figure class="cap"><div class="phone"><span class="meta">Groups</span><div class="moment">' + Panda.svg('pebble', 'supportive', { size: 120, title: 'The panda inviting you to start a group' }) + '<p><strong>No group yet</strong><br>Start one and invite two friends.</p></div></div><figcaption>Empty state: a static panda pose. The text carries the meaning; the panda is decorative to screen readers.</figcaption></figure>';
+
+  // Rive captures
+  var shots = [['a', 'A · oval face, long hair'], ['b', 'B · square face, crop, beard'], ['c', 'C · round face, beanie (front hair hidden by rule)'], ['d', 'D · afro, blink frame 304'], ['wave', 'wave trigger, frame 24'], ['wave-reduced', 'Same trigger, reduced motion: fade only']];
+  $('riveShots').innerHTML = shots.map(function (s) { return '<figure class="cap"><img src="../rive/avatar-rig/captures/' + s[0] + '.png" data-alt-src="rive/avatar-rig/captures/' + s[0] + '.png" alt="Rive render: ' + s[1] + '" onerror="if(this.dataset.altSrc){this.src=this.dataset.altSrc;this.dataset.altSrc=\'\';}else{this.parentNode.style.display=\'none\';}"><figcaption>' + s[1] + '</figcaption></figure>'; }).join('');
+})();
+</script>
+</body>
+</html>
