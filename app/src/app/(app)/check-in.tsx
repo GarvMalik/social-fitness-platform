@@ -61,7 +61,7 @@ export default function CheckIn() {
   const [error, setError] = useState<string | null>(null);
   const [clientKey] = useState(() => Crypto.randomUUID());
 
-  useEffect(() => { draft.set({ photoUri: null, outcome: null, before: null }); }, []);
+  useEffect(() => { draft.set({ photoUri: null, outcome: null, before: null, share: null }); }, []);
 
   const hourNow = new Date().getHours();
   const slots = when === 'today' ? SLOTS.filter((s) => s.hour < hourNow) : SLOTS;

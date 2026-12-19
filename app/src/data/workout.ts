@@ -169,6 +169,11 @@ export function recordSetIds(ex: LiveExercise, best: number): Set<string> {
   return out;
 }
 
+/** How many completed sets in the workout beat your previous best for their exercise. */
+export function workoutRecordCount(w: Pick<LiveWorkout, 'exercises'>, history: readonly WorkoutRecord[]): number {
+  return w.exercises.reduce((n, ex) => n + recordSetIds(ex, bestE1rm(history, ex.exerciseId)).size, 0);
+}
+
 /** The finished workout as history keeps it (completed sets only). */
 export function toRecord(w: LiveWorkout, id: string): WorkoutRecord {
   return {

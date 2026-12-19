@@ -5,7 +5,7 @@ import { EQUIPMENT, EXERCISES, findExercise, searchExercises } from './exercises
 import {
   addExercises, addSet, adjustRest, bestE1rm, doneSetCount, durationMinutes, e1rm, formatClock, formatElapsed, linkSuperset,
   moveExercise, muscleSetCounts, newWorkout, parseKg, parseReps, previousSets, recentExerciseIds, recordSetIds, removeExercise,
-  replaceExercise, setRest, toggleSet, toInput, toRecord, unlinkSuperset, updateSet, workoutMuscles, workoutVolume,
+  replaceExercise, setRest, toggleSet, toInput, toRecord, unlinkSuperset, updateSet, workoutMuscles, workoutRecordCount, workoutVolume,
   type LiveWorkout, type WorkoutRecord,
 } from './workout.ts';
 
@@ -117,6 +117,8 @@ test('records: only sets that beat a previous best, never on a first session', (
   w = toggleSet(w, bench.key, s2!.id, undefined)!;
   assert.deepEqual([...recordSetIds(w.exercises[0]!, bestE1rm(history, bench.exerciseId))], [s2!.id]);
   assert.equal(recordSetIds(w.exercises[0]!, 0).size, 0);
+  assert.equal(workoutRecordCount(w, history), 1);
+  assert.equal(workoutRecordCount(w, []), 0); // a first session sets the baseline quietly
 });
 
 test('reorder, replace, supersets and remove', () => {

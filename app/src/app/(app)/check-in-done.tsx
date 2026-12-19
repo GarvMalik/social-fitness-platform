@@ -36,7 +36,7 @@ export default function CheckInDone() {
   const api = useApi();
   const insets = useSafeAreaInsets();
   const { color } = useTheme();
-  const [{ outcome, before }] = useState(() => draft.get());
+  const [{ outcome, before, share }] = useState(() => draft.get());
   const after = useQuery(() => api.listGroups(), [api]);
   const ui = useGameUi();
   const mascot = useMascot();
@@ -116,7 +116,7 @@ export default function CheckInDone() {
             );
           })}
         </View>
-        <CheckInShare activityId={outcome.activityId} />
+        <CheckInShare activityId={outcome.activityId} extra={share ?? undefined} />
       </ScrollView>
       <View style={styles.footer}>
         {noGoal ? (

@@ -20,7 +20,7 @@ import { useWorkoutData } from '@/lib/useWorkoutData';
 import { useWorkout, workoutStore } from '@/lib/workoutStore';
 import { useQuery } from '@/data/query';
 import { pointsFor } from '@/data/game';
-import { doneSetCount, durationMinutes, toInput, workoutMuscles, workoutVolume } from '@/data/workout';
+import { doneSetCount, durationMinutes, toInput, workoutMuscles, workoutRecordCount, workoutVolume } from '@/data/workout';
 import { copy } from '@/copy/en';
 import { radius, space, useTheme } from '@/theme';
 
@@ -38,7 +38,7 @@ export default function FinishWorkout() {
   const { color } = useTheme();
   const ui = useGameUi();
   const w = useWorkout(api.userId);
-  const { custom } = useWorkoutData();
+  const { custom, history } = useWorkoutData();
   const groups = useQuery(() => api.listGroups(), [api]);
   const [title, setTitle] = useState(s.defaultTitle);
   const [minutes, setMinutes] = useState(() => (w ? Math.min(300, durationMinutes(w.startedAt)) : 45));
@@ -67,7 +67,8 @@ export default function FinishWorkout() {
       workoutStore.clear();
       writePrefs({ lastActivity: 'gym', lastDuration: minutes });
       success();
-      draft.set({ outcome, before, photoUri: null });
+      const records = workoutRecordCount(w, history);
+      draft.set({ outcome, before, photoUri: null, share: { volumeKg: workoutVolume(w) || null, records: records || null, title: title.trim() || null } });
       leaveModalsTo('/check-in-done');
     } catch (e) {
       setError(errorMessage(e));
