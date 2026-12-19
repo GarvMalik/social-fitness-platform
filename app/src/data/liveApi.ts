@@ -113,7 +113,7 @@ export function createLiveApi(userId: string): Api {
   }
 
   const BASE_COLS = 'id, user_id, activity_type, started_at, duration_min, note, visibility, created_at, photo_path, muscles, points, share_public';
-  // distance_m arrives with migration 20261219090000. Until a database has it, read without it instead of failing.
+  // distance_m arrives with migration 20261219062655. Until a database has it, read without it instead of failing.
   const activityCols = () => (distanceColumn ? `${BASE_COLS}, distance_m` : BASE_COLS);
   async function readActivities<T>(run: (cols: string) => PromiseLike<{ data: T; error: unknown }>): Promise<T> {
     const res = await run(activityCols());
@@ -334,7 +334,7 @@ export function createLiveApi(userId: string): Api {
         p_client_key: input.clientKey, p_type: input.type, p_started_at: input.startedAt.toISOString(),
         p_duration_min: input.durationMin, p_note: input.note.trim() || null, p_visibility: input.visibility,
         p_muscles: input.muscles.length ? input.muscles : null, p_share_public: input.sharePublic && input.visibility === 'group',
-        // Only sent with a distance, so check-ins keep working on a database without migration 20261219090000.
+        // Only sent with a distance, so check-ins keep working on a database without migration 20261219062655.
         ...(input.distanceM ? { p_distance_m: Math.round(input.distanceM) } : {}),
       });
       let photoFailed = false;
