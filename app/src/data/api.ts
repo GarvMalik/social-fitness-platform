@@ -3,6 +3,8 @@ import type {
   NewGroupInput, Profile, PublicGroup, ReactionKind, ReportReason, Role, StartSeasonInput,
 } from './types';
 import type { Badge, Muscle } from './game';
+import type { Equipment, Exercise } from './exercises';
+import type { WorkoutInput, WorkoutRecord } from './workout';
 
 export type FeedFilter = { groupId?: string; userId?: string; limit?: number };
 
@@ -10,6 +12,8 @@ export type MyStats = { checkInsThisMonth: number; checkInsTotal: number; weeksM
 
 /** Your own game progress. Only ever shown to you. */
 export type MyProgress = { weekPoints: number; weekHeat: Partial<Record<Muscle, number>>; badges: Badge[] };
+
+export type CustomExerciseInput = { name: string; equipment: Equipment; primary: Muscle[]; secondary: Muscle[] };
 
 export type ReportTarget = 'activity' | 'comment' | 'member' | 'message' | 'group';
 
@@ -58,6 +62,13 @@ export interface Api {
   addComment(activityId: string, body: string): Promise<void>;
   deleteComment(commentId: string): Promise<void>;
   report(type: ReportTarget, targetId: string, reason: ReportReason, details: string, groupId?: string): Promise<void>;
+
+  /** Your own finished workouts, newest first (for PREVIOUS, records and Recent). Only ever visible to you. */
+  workoutHistory(): Promise<WorkoutRecord[]>;
+  customExercises(): Promise<Exercise[]>;
+  createCustomExercise(input: CustomExerciseInput): Promise<Exercise>;
+  /** Saves a strength workout as a normal gym check-in (same season rules and points) plus its exercises and sets. */
+  saveWorkout(input: WorkoutInput): Promise<CheckInOutcome>;
 
   messages(groupId: string): Promise<Message[]>;
   postMessage(groupId: string, body: string): Promise<void>;

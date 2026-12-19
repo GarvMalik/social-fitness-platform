@@ -1,0 +1,241 @@
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MUSCLES, type Muscle } from '@/data/game';
+import { findExercise, type Equipment, type Exercise } from '@/data/exercises';
+import { currentExercise, formatClock, formatElapsed } from '@/data/workout';
+import { useApi } from '@/lib/auth';
+import { tap } from '@/lib/haptics';
+import { useReducedMotion } from '@/lib/motion';
+import { knownCustom } from '@/lib/useWorkoutData';
+import { useNow, useWorkout } from '@/lib/workoutStore';
+import { copy } from '@/copy/en';
+import { memberColor, minTouchTarget, radius, space, useTheme } from '@/theme';
+import { BodyMap } from './BodyMap';
+import { Card } from './Card';
+import { Icon } from './Icon';
+import { Panda, useMascot } from './Panda';
+import { Text } from './Text';
+
+const t = copy.workout;
+
+type Glyph = ComponentProps<typeof MaterialCommunityIcons>['name'];
+const EQUIPMENT_GLYPH: Record<Equipment, Glyph> = {
+  barbell: 'weight-lifter', dumbbell: 'dumbbell', cable: 'cable-data', machine: 'seat-recline-normal',
+  bodyweight: 'human-handsup', band: 'gesture', kettlebell: 'kettlebell', other: 'shape-outline',
+};
+/** Each body area gets one of the member colours, so the library reads by area at a glance. */
+const MUSCLE_TINT: Record<Muscle, number> = { back: 0, chest: 1, shoulders: 2, legs: 3, arms: 4, glutes: 5, core: 6, cardio: 7 };
+
+/** Equipment glyph on a tile tinted by the main body area. Decorative: the name next to it carries the meaning. */
+export function ExerciseGlyph({ exercise, size = 44 }: { exercise: Pick<Exercise, 'equipment' | 'primary'>; size?: number }) {
+  const { memberColors } = useTheme();
+  const tint = memberColor(memberColors, MUSCLE_TINT[exercise.primary[0] ?? 'core']);
+  return (
+    <View aria-hidden style={[styles.glyph, { width: size, height: size, borderRadius: size * 0.3, backgroundColor: `${tint}22` }]}>
+      <MaterialCommunityIcons name={EQUIPMENT_GLYPH[exercise.equipment]} size={size * 0.55} color={tint} />
+    </View>
+  );
+}
+
+/** "Barbell · Chest, Arms" */
+export function exerciseSubtitle(e: Exercise): string {
+  return [t.equipment[e.equipment], e.primary.map((m) => copy.game.muscle[m]).join(', ')].filter(Boolean).join(' · ');
+}
+
+/** A bottom sheet with free content and a Done button. */
+export function SheetModal({ visible, title, subtitle, onClose, children }: { visible: boolean; title: string; subtitle?: string; onClose: () => void; children: ReactNode }) {
+  const { color } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <Pressable accessibilityRole="button" accessibilityLabel={copy.common.close} onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: color.scrim }]} />
+      <View style={styles.sheetWrap} pointerEvents="box-none">
+        <View accessibilityViewIsModal style={[styles.sheet, { backgroundColor: color.surface, paddingBottom: insets.bottom + space[3] }]}>
+          <View style={[styles.grabber, { backgroundColor: color.divider }]} />
+          <View style={{ gap: 2 }}>
+            <Text variant="title2" accessibilityRole="header">{title}</Text>
+            {subtitle ? <Text variant="footnote" color="textSecondary">{subtitle}</Text> : null}
+          </View>
+          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: space[3] }}>{children}</ScrollView>
+          <Pressable accessibilityRole="button" onPress={() => { tap(); onClose(); }} style={({ pressed }) => [styles.sheetDone, { borderColor: color.divider }, pressed && { backgroundColor: color.surfaceMuted }]}>
+            <Text variant="headline" color="accent" align="center" style={{ flex: 1 }}>{t.done}</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+/** Completed sets per body area: the body map as a heat map, then one bar per area. */
+export function MuscleDistribution({ counts }: { counts: Partial<Record<Muscle, number>> }) {
+  const { color } = useTheme();
+  const rows = MUSCLES.filter((m) => (counts[m] ?? 0) > 0).sort((a, b) => (counts[b] ?? 0) - (counts[a] ?? 0));
+  const max = Math.max(1, ...rows.map((m) => counts[m] ?? 0));
+  return (
+    <View style={{ gap: space[4] }}>
+      <BodyMap heat={counts} size={150} />
+      {rows.length === 0 ? <Text color="textSecondary" align="center">{t.distribution.empty}</Text> : (
+        <View style={{ gap: space[2] }}>
+          {rows.map((m) => {
+            const n = counts[m] ?? 0;
+            return (
+              <View key={m} style={styles.barRow} accessible accessibilityLabel={`${copy.game.muscle[m]}: ${t.distribution.sets(n)}`}>
+                <Text variant="callout" style={styles.barLabel} numberOfLines={1}>{copy.game.muscle[m]}</Text>
+                <View style={[styles.barTrack, { backgroundColor: color.track }]}>
+                  <View style={[styles.barFill, { width: `${(n / max) * 100}%`, backgroundColor: color.accent }]} />
+                </View>
+                <Text variant="callout" style={styles.barValue}>{n}</Text>
+              </View>
+            );
+          })}
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Ticks on its own, so the rest of the screen doesn't re-render every second. */
+export function Elapsed({ startedAt, variant = 'headline', color = 'accent' }: { startedAt: string; variant?: 'headline' | 'callout' | 'footnote'; color?: 'accent' | 'text' | 'textSecondary' }) {
+  const now = useNow(true);
+  return <Text variant={variant} color={color} style={{ fontVariant: ['tabular-nums'] }}>{formatElapsed(now - Date.parse(startedAt))}</Text>;
+}
+
+/** Rest countdown with a thin bar; the text is what screen readers get. */
+export function RestCountdown({ endsAt, total, compact }: { endsAt: number; total: number; compact?: boolean }) {
+  const { color } = useTheme();
+  const now = useNow(true, 250);
+  const left = Math.max(0, (endsAt - now) / 1000);
+  return (
+    <View style={{ gap: space[1], flex: 1 }}>
+      <Text variant={compact ? 'footnote' : 'headline'} color={compact ? 'textSecondary' : 'text'} style={{ fontVariant: ['tabular-nums'] }}>{t.restLeft(formatClock(left))}</Text>
+      {compact ? null : (
+        <View style={[styles.restTrack, { backgroundColor: color.track }]}>
+          <View style={[styles.restFill, { width: `${Math.min(100, (left / Math.max(1, total)) * 100)}%`, backgroundColor: color.accent }]} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+/**
+ * The minimised workout, just above the tab bar: elapsed time and the exercise you're on (or the rest left).
+ * Tapping it opens the workout again. Nothing here can discard it.
+ */
+export function WorkoutMiniBar() {
+  const api = useApi();
+  const w = useWorkout(api.userId);
+  const { color } = useTheme();
+  if (!w) return null;
+  const cur = currentExercise(w);
+  const name = cur ? findExercise(cur.exerciseId, knownCustom).name : t.emptyTitle;
+  return (
+    <Pressable
+      accessibilityRole="button" accessibilityLabel={`${t.inProgress}. ${name}`} accessibilityHint={t.openHint}
+      onPress={() => { tap(); router.push('/workout'); }}
+      style={({ pressed }) => [styles.mini, { backgroundColor: color.surface, borderColor: color.divider }, pressed && { opacity: 0.85 }]}
+    >
+      <View style={[styles.miniIcon, { backgroundColor: color.accentSubtle }]}><Icon name="chevron-up" size="md" color="accent" /></View>
+      <View style={{ flex: 1, gap: 1 }}>
+        <View style={styles.miniTop}>
+          <View style={[styles.live, { backgroundColor: color.success }]} />
+          <Text variant="footnote" style={{ fontWeight: '700' }}>{t.title}</Text>
+          <Elapsed startedAt={w.startedAt} variant="footnote" color="textSecondary" />
+        </View>
+        {w.rest ? <RestCountdown endsAt={w.rest.endsAt} total={w.rest.total} compact /> : <Text variant="footnote" color="textSecondary" numberOfLines={1}>{name}</Text>}
+      </View>
+    </Pressable>
+  );
+}
+
+/** Home's way in: start a workout, or get back to the one running. */
+export function StartWorkoutCard({ onStart }: { onStart: () => void }) {
+  const api = useApi();
+  const w = useWorkout(api.userId);
+  const { color } = useTheme();
+  return (
+    <Card onPress={onStart} accessibilityLabel={w ? t.resume : `${t.start}. ${t.startBody}`} style={styles.startCard}>
+      <View style={[styles.startIcon, { backgroundColor: color.accent }]}>
+        <MaterialCommunityIcons name="dumbbell" size={24} color={color.onAccent} aria-hidden />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="headline">{w ? t.resume : t.start}</Text>
+        {w ? <Elapsed startedAt={w.startedAt} variant="footnote" color="textSecondary" /> : <Text variant="footnote" color="textSecondary">{t.startBody}</Text>}
+      </View>
+      <Icon name="chevron-right" size="md" color="textTertiary" />
+    </Card>
+  );
+}
+
+/**
+ * "New best!" with Panu cheering, near the top. Short and dismisses itself. Reduced motion: a plain fade.
+ * With Panu switched off, a trophy takes Panu's place. Callers skip it entirely in calm mode.
+ */
+export function NewBestToast({ toast, onDone }: { toast: { id: number; name: string; kg: string } | null; onDone: () => void }) {
+  const { color } = useTheme();
+  const insets = useSafeAreaInsets();
+  const mascot = useMascot();
+  const reduced = useReducedMotion();
+  const [anim] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!toast) return;
+    AccessibilityInfo.announceForAccessibility?.(`${t.newBest} ${t.newBestBody(toast.name, toast.kg)}`);
+    const N = Platform.OS !== 'web';
+    anim.setValue(0);
+    const a = Animated.sequence([
+      reduced ? Animated.timing(anim, { toValue: 1, duration: 150, useNativeDriver: N }) : Animated.spring(anim, { toValue: 1, friction: 6, tension: 120, useNativeDriver: N }),
+      Animated.delay(2400),
+      Animated.timing(anim, { toValue: 0, duration: 220, useNativeDriver: N }),
+    ]);
+    a.start(({ finished }) => { if (finished) onDone(); });
+    return () => a.stop();
+  }, [toast, reduced, anim, onDone]);
+  if (!toast) return null;
+  return (
+    <Animated.View pointerEvents="none" style={[styles.bestWrap, { top: insets.top + space[2], opacity: anim,
+      transform: reduced ? [] : [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [-24, 0] }) }, { scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }] as never}>
+      <View accessibilityLiveRegion="polite" style={[styles.best, { backgroundColor: color.surface, borderColor: color.celebrate, borderBottomColor: color.celebrateShade }]}>
+        {mascot ? <Panda mood="cheer" size={52} interactive={false} /> : (
+          <View style={[styles.trophy, { backgroundColor: color.celebrate }]}><MaterialCommunityIcons name="trophy" size={24} color={color.onCelebrate} aria-hidden /></View>
+        )}
+        <View style={{ flex: 1 }}>
+          <Text variant="headline">{t.newBest}</Text>
+          <Text variant="footnote" color="textSecondary" numberOfLines={2}>{t.newBestBody(toast.name, toast.kg)}</Text>
+        </View>
+      </View>
+    </Animated.View>
+  );
+}
+
+/** The trophy that replaces a set number when that set is a new best. */
+export function TrophyMark({ size = 22 }: { size?: number }) {
+  const { color, scheme } = useTheme();
+  return <MaterialCommunityIcons name="trophy" size={size} color={scheme === 'dark' ? color.celebrate : color.celebrateShade} aria-hidden />;
+}
+
+const styles = StyleSheet.create({
+  glyph: { alignItems: 'center', justifyContent: 'center' },
+  sheetWrap: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
+  sheet: { width: '100%', maxWidth: 560, maxHeight: '88%', borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space[4], gap: space[3] },
+  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3 },
+  sheetDone: { minHeight: minTouchTarget + 4, flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 32 },
+  barLabel: { width: 84 },
+  barTrack: { flex: 1, height: 14, borderRadius: 7, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: 7 },
+  barValue: { width: 28, textAlign: 'right', fontVariant: ['tabular-nums'], fontWeight: '700' },
+  restTrack: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  restFill: { height: '100%', borderRadius: 3 },
+  mini: { flexDirection: 'row', alignItems: 'center', gap: space[3], marginHorizontal: space[3], marginBottom: space[2], paddingHorizontal: space[3], paddingVertical: space[2],
+    borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, minHeight: minTouchTarget + 8, maxWidth: 560, alignSelf: 'center', width: '94%' },
+  miniIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  miniTop: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  live: { width: 8, height: 8, borderRadius: 4 },
+  startCard: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  startIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  bestWrap: { position: 'absolute', left: space[4], right: space[4], alignItems: 'center', zIndex: 10 },
+  best: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[3], paddingVertical: space[2], borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 5, maxWidth: 520, width: '100%' },
+  trophy: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+});
