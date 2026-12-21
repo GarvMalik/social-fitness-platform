@@ -5,7 +5,7 @@
 | Status | **Proposal v0.1 (2026-12-19).** Architecture recommendation CD-005; palettes CD-006; rim CD-007 |
 | Covers | First assignment item 5, plus the customisation spec, component catalogue and compatibility rules in their v0.1 form |
 | Working prototype | [`characters/explorations/lib/avatar.js`](../../characters/explorations/lib/avatar.js) (renderer, rules, catalogue) and the Avatar lab on the board |
-| Machine-readable | [`AVATAR_CONFIGURATION_SCHEMA.json`](AVATAR_CONFIGURATION_SCHEMA.json) · [`characters/manifests/avatar-catalogue.v0.1.0.json`](../../characters/manifests/avatar-catalogue.v0.1.0.json) |
+| Machine-readable | [`AVATAR_CONFIGURATION_SCHEMA.json`](AVATAR_CONFIGURATION_SCHEMA.json) · [`characters/manifests/avatar-catalogue.v0.1.1.json`](../../characters/manifests/avatar-catalogue.v0.1.1.json) |
 
 > The separate documents the brief names (`AVATAR_CUSTOMISATION_SPEC.md`, `AVATAR_COMPONENT_CATALOGUE.md`, `AVATAR_COMPATIBILITY_RULES.md`) are sections of this file until the visual direction is approved. They split out in Phase 4, when each part has final art and per-part QA status.
 
@@ -43,7 +43,7 @@
 4. **Rules live in code, not in the rig.** `resolve()` runs before rendering and turns a stored config into resolved slots. The rig stays a dumb, reusable renderer, and the same rules drive the picker UI, the static renderer and the Rive rig.
 5. **Two renderers, one art source.** Parts are authored once as vector source; `rive svg` converts them for the rig, and the same SVG feeds the static renderer. Neither is hand-maintained per avatar.
 
-## 2. Customisation categories (catalogue v0.1.0)
+## 2. Customisation categories (catalogue v0.1.1)
 
 Counts are what exists in the prototype today, at concept quality. "Planned" items are scoped for Phase 4.
 

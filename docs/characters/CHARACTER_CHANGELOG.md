@@ -1,5 +1,21 @@
 # Character Changelog
 
+## 0.2.1 · 2026-12-21 · Avatar drawing fixes (catalogue 0.1.1)
+
+Part ids are unchanged, so saved avatars pick up the new drawings by themselves.
+
+**Fixed**
+- Faces: all six shapes redrawn with a smooth jaw (there was a kink at the jaw corner).
+- Hair: locs and box braids are symmetrical and hang together without gaps; buzz, coily puff, ponytail and all hairlines redrawn. Curls no longer poke out above a hat; a ponytail leaves from below the brim.
+- Tops: the hoodie has a folded hood (it was a round blob behind the neck); the knit band follows the body; no holes at the V-neck or tank collar.
+- Deep skin tones: eyes, nose and mouth use lighter lines and a slim white of the eye, so the face stays readable.
+- Beards and stubble follow each face's jaw line; the mouth shows through a full beard.
+- The hearing aid is fully visible (it was mostly hidden behind the face). Earrings sit on the ear.
+- Sweatband no longer shows bare skin above it; hijab reaches the picture edge; headphones sit on the hair; cap has a front brim.
+
+**Not updated**
+- The Rive rig spike and `characters/rive/parts/` still use the 0.1.0 drawings.
+
 ## 0.2.0 · 2026-12-19 · In the app (static)
 
 **Added**

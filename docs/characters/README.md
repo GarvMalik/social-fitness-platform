@@ -16,7 +16,7 @@
 | 2 | Competitor research | [CHARACTER_ART_DIRECTION §2](CHARACTER_ART_DIRECTION.md#2-character-and-mascot-research) | — |
 | 3 | Three+ panda directions | [CHARACTER_ART_DIRECTION §3](CHARACTER_ART_DIRECTION.md#3-panda-directions) | `characters/explorations/lib/panda.js`, board §1 |
 | 4 | Human avatar directions | [CHARACTER_ART_DIRECTION §4](CHARACTER_ART_DIRECTION.md#4-human-avatar-directions) | `lib/avatar.js`, board §2 |
-| 5 | Modular avatar architecture | [AVATAR_SYSTEM](AVATAR_SYSTEM.md) · [schema](AVATAR_CONFIGURATION_SCHEMA.json) | Avatar lab (board §3), `characters/manifests/avatar-catalogue.v0.1.0.json` |
+| 5 | Modular avatar architecture | [AVATAR_SYSTEM](AVATAR_SYSTEM.md) · [schema](AVATAR_CONFIGURATION_SCHEMA.json) | Avatar lab (board §3), `characters/manifests/avatar-catalogue.v0.1.1.json` |
 | 6 | Rive shared-rig feasibility | [RIVE_IMPLEMENTATION_GUIDE](RIVE_IMPLEMENTATION_GUIDE.md) | `characters/rive/avatar-rig/` (+ captures) |
 | 7 | Animation catalogue | [ANIMATION_LIBRARY](ANIMATION_LIBRARY.md) · [manifest](ANIMATION_MANIFEST.json) | idle, blink, wave built in Rive |
 | 8 | Placement strategy | [CHARACTER_PLACEMENT_GUIDELINES](CHARACTER_PLACEMENT_GUIDELINES.md) | board §5 |

@@ -13,7 +13,7 @@ characters/                          # source of truth for character art and rig
 │   ├── index.html
 │   └── lib/{panda.js, avatar.js}
 ├── manifests/
-│   └── avatar-catalogue.v0.1.0.json # ids, tags, palettes, rules: exported from the catalogue
+│   └── avatar-catalogue.v0.1.1.json # ids, tags, palettes, rules: exported from the catalogue
 ├── rive/
 │   ├── avatar-rig/                  # Rive project (hand-maintained .rml)
 │   │   ├── rive.yaml
