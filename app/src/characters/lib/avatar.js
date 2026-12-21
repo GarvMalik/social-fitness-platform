@@ -18,7 +18,7 @@
 (function (root) {
   'use strict';
 
-  var CATALOGUE_VERSION = '0.1.0';
+  var CATALOGUE_VERSION = '0.1.1';
   var INK = '#14202B';
 
   // ---------------------------------------------------------------- palettes
@@ -76,13 +76,14 @@
   var CX = 120, CY = 104, CRX = 50, CRY = 56; // top of head at y=48
   var EYE_Y = 110, EYE_DX = 20, BROW_Y = 94, NOSE_Y = 124, MOUTH_Y = 139;
 
+  // jaw point (jawW, jawY), direction the outline travels through it (tx, ty), half-width of the flat of the chin.
   var FACES = {
-    'face-oval':   { label: 'Oval',   jawW: 45, jawY: 140, chinW: 16, chinY: 163 },
-    'face-round':  { label: 'Round',  jawW: 50, jawY: 138, chinW: 25, chinY: 160 },
-    'face-square': { label: 'Square', jawW: 50, jawY: 148, chinW: 31, chinY: 162 },
-    'face-long':   { label: 'Long',   jawW: 43, jawY: 148, chinW: 17, chinY: 171 },
-    'face-heart':  { label: 'Heart',  jawW: 41, jawY: 136, chinW: 10, chinY: 160 },
-    'face-soft':   { label: 'Soft',   jawW: 48, jawY: 143, chinW: 22, chinY: 165 },
+    'face-oval':   { label: 'Oval',   jawW: 42, jawY: 136, tx: 0.42, ty: 0.91, chinW: 17, chinY: 165 },
+    'face-round':  { label: 'Round',  jawW: 46, jawY: 134, tx: 0.42, ty: 0.91, chinW: 26, chinY: 162 },
+    'face-square': { label: 'Square', jawW: 47, jawY: 142, tx: 0.16, ty: 0.99, chinW: 32, chinY: 164 },
+    'face-long':   { label: 'Long',   jawW: 41, jawY: 142, tx: 0.36, ty: 0.93, chinW: 18, chinY: 172 },
+    'face-heart':  { label: 'Heart',  jawW: 38, jawY: 134, tx: 0.58, ty: 0.81, chinW: 10, chinY: 165 },
+    'face-soft':   { label: 'Soft',   jawW: 45, jawY: 138, tx: 0.3,  ty: 0.95, chinW: 24, chinY: 166 },
   };
 
   function f(n) { return Math.round(n * 10) / 10; }
@@ -101,16 +102,20 @@
   }
   function contrast(a, b) { var l1 = luminance(a), l2 = luminance(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
 
+  // Lower outline from the right side of the cranium, round the chin, to the left side.
+  // grow > 0 pushes it outwards (beards sit slightly proud of the jaw).
+  function jawPath(F, grow) {
+    var g = grow || 0, r = CRX + g, w = F.jawW + g, cy = F.chinY + g;
+    var up = 12, dn = (cy - F.jawY) * 0.55;
+    function X(n) { return f(CX + n); }
+    return 'C' + X(r) + ',' + f(CY + 12) + ' ' + X(w + F.tx * up) + ',' + f(F.jawY - F.ty * up) + ' ' + X(w) + ',' + F.jawY +
+      'C' + X(w - F.tx * dn) + ',' + f(F.jawY + F.ty * dn) + ' ' + X(F.chinW) + ',' + f(cy) + ' ' + CX + ',' + f(cy) +
+      'C' + X(-F.chinW) + ',' + f(cy) + ' ' + X(-w + F.tx * dn) + ',' + f(F.jawY + F.ty * dn) + ' ' + X(-w) + ',' + F.jawY +
+      'C' + X(-w - F.tx * up) + ',' + f(F.jawY - F.ty * up) + ' ' + X(-r) + ',' + f(CY + 12) + ' ' + X(-r) + ',' + CY;
+  }
   function facePath(id) {
     var F = FACES[id] || FACES['face-oval'];
-    var L = CX - CRX, R = CX + CRX;
-    var d = 'M' + L + ',' + CY + 'A' + CRX + ',' + CRY + ' 0 0 1 ' + R + ',' + CY;
-    d += 'C' + (R + 1) + ',' + (CY + 16) + ' ' + f(CX + F.jawW + 1) + ',' + f(F.jawY - 14) + ' ' + f(CX + F.jawW) + ',' + F.jawY;
-    d += 'C' + f(CX + F.jawW - 3) + ',' + f(F.jawY + 11) + ' ' + f(CX + F.chinW + 8) + ',' + f(F.chinY - 1) + ' ' + f(CX + F.chinW) + ',' + f(F.chinY - 0.5);
-    d += 'Q' + CX + ',' + f(F.chinY + 1.5) + ' ' + f(CX - F.chinW) + ',' + f(F.chinY - 0.5);
-    d += 'C' + f(CX - F.chinW - 8) + ',' + f(F.chinY - 1) + ' ' + f(CX - F.jawW + 3) + ',' + f(F.jawY + 11) + ' ' + f(CX - F.jawW) + ',' + F.jawY;
-    d += 'C' + f(CX - F.jawW - 1) + ',' + f(F.jawY - 14) + ' ' + (L - 1) + ',' + (CY + 16) + ' ' + L + ',' + CY + 'Z';
-    return d;
+    return 'M' + (CX - CRX) + ',' + CY + 'A' + CRX + ',' + CRY + ' 0 0 1 ' + (CX + CRX) + ',' + CY + jawPath(F) + 'Z';
   }
 
   // ------------------------------------------------------------ hair
@@ -141,30 +146,43 @@
     return s;
   }
 
-  // Standard hairline cap used by many styles: hugs the cranium from temple to temple.
-  function cap(hairlineY, sweep) {
-    sweep = sweep || 0;
-    return 'M68,' + (CY + 2) + 'C64,62 90,42 120,42C150,42 176,62 172,' + (CY + 2) +
-      'C168,' + (hairlineY + 18) + ' 160,' + (hairlineY + 6) + ' ' + (148 + sweep) + ',' + hairlineY +
-      'C132,' + (hairlineY + 6) + ' 106,' + (hairlineY + 6) + ' ' + (90 + sweep) + ',' + (hairlineY - 2) +
-      'C80,' + (hairlineY + 8) + ' 72,' + (hairlineY + 20) + ' 68,' + (CY + 2) + 'Z';
+  // Standard hairline cap used by many styles: hugs the cranium, soft temples, small sideburns.
+  function cap(h) {
+    return 'M67,112C62,62 86,41 120,41C154,41 178,62 173,112L168,112C168,98 164,88 156,' + (h + 7) +
+      'C147,' + (h + 1) + ' 134,' + h + ' 120,' + h + 'C106,' + h + ' 93,' + (h + 1) + ' 84,' + (h + 7) + 'C76,88 72,98 72,112Z';
+  }
+  function mix(a, b, k) {
+    function ch(s) { return Math.round(parseInt(a.slice(s, s + 2), 16) * (1 - k) + parseInt(b.slice(s, s + 2), 16) * k); }
+    return '#' + ((1 << 24) + (ch(1) << 16) + (ch(3) << 8) + ch(5)).toString(16).slice(1).toUpperCase();
+  }
+  // Strands that hang behind the head: symmetrical, touching, no see-through gaps.
+  function strands(xs, w, top, ends, c, dk, braided) {
+    var s = el('rect', { x: 76, y: 96, width: 88, height: 92, fill: dk });
+    [-1, 1].forEach(function (side) {
+      xs.forEach(function (off, i) {
+        var x = CX + side * off - w / 2;
+        s += el('rect', { x: f(x), y: top, width: w, height: ends[i] - top, rx: w / 2, fill: c, stroke: dk, 'stroke-width': 1.4 });
+        if (braided) for (var y = top + 14; y < ends[i] - 6; y += 9) s += stroke('M' + f(x + 2.5) + ',' + y + 'l' + f(w / 2 - 2.5) + ',3.5l' + f(w / 2 - 2.5) + ',-3.5', dk, 1.5);
+      });
+    });
+    return s;
   }
 
-  function hair(id, c) {
+  function hair(id, c, skinBase, underHat) {
     var dk = shade(c, -0.25), back = '', front = '';
+    var crown = 'M64,104C58,54 88,38 120,38C152,38 182,54 176,104';
     switch (id) {
       case 'hair-buzz':
-        front = path(cap(66), c, { opacity: 0.9 }) + path(cap(66), 'url(#buzzTex)', { opacity: 0.25 });
+        front = path(cap(70), mix(c, skinBase || c, 0.28)); // solid mix: scalp shows through without a texture
         break;
       case 'hair-crop':
-        front = path(cap(72), c);
+        front = path(cap(73), c);
         break;
       case 'hair-sidepart':
-        front = path('M66,108C60,60 88,40 122,40C156,40 180,62 174,106C170,88 166,78 158,72C140,66 116,64 96,74C84,80 72,92 66,108Z', c) +
-          stroke('M98,46C104,56 110,62 118,66', dk, 2, { opacity: 0.6 });
+        front = path('M67,112C58,62 84,37 124,37C158,37 180,62 173,112L168,112C168,98 164,88 157,81C134,83 108,78 93,62C90,74 73,88 72,112Z', c);
         break;
       case 'hair-curls':
-        back = bumps(CX, 92, 54, 150, 390, 15, 15, c);
+        back = underHat ? bumps(CX, 101, 49, -2, 42, 4, 13, c) + bumps(CX, 101, 49, 138, 182, 4, 13, c) : bumps(CX, 92, 54, 150, 390, 15, 15, c);
         front = path(cap(70), c) + bumps(CX, 96, 50, 196, 344, 9, 12, c);
         break;
       case 'hair-afro':
@@ -172,49 +190,38 @@
         front = path(cap(70), c) + bumps(CX, 98, 50, 200, 340, 8, 11, c);
         break;
       case 'hair-coils':
-        back = bumps(CX, 44, 26, 0, 345, 14, 11, c) + el('circle', { cx: CX, cy: 44, r: 28, fill: c });
-        front = path(cap(64), c) + bumps(CX, 99, 50, 205, 335, 7, 8, dk);
+        back = bumps(CX, 38, 24, 0, 336, 15, 10, c) + el('circle', { cx: CX, cy: 38, r: 26, fill: c });
+        front = path(cap(68), c) + bumps(CX, 104, 50, 208, 332, 13, 5.5, c) + stroke('M97,49Q120,40 143,49', dk, 3);
         break;
       case 'hair-bob':
-        back = path('M64,104C58,54 88,38 120,38C152,38 182,54 176,104C178,130 182,152 174,166C164,172 158,160 150,166C140,172 134,162 120,166C106,162 100,172 90,166C82,160 76,172 66,166C58,152 62,130 64,104Z', c);
-        front = path('M66,112C60,62 90,42 122,42C154,42 180,62 174,112C168,90 156,74 138,70C122,78 98,86 76,84C70,92 68,102 66,112Z', c);
+        back = path(crown + 'C182,128 184,146 177,160C170,172 152,170 146,162L94,162C88,170 70,172 63,160C56,146 58,128 64,104Z', c);
+        front = path('M67,122C60,62 88,40 122,40C156,40 180,62 173,122C172,100 166,84 148,70C128,82 100,88 82,88C74,96 69,108 67,122Z', c);
         break;
       case 'hair-long':
-        back = path('M64,100C58,52 88,38 120,38C152,38 182,52 176,100L184,230L56,230Z', c);
-        front = path('M68,128C60,62 88,42 120,42C152,42 180,62 172,128C170,96 160,74 122,62C118,70 104,80 84,86C76,96 70,110 68,128Z', c);
+        back = path(crown + 'L184,230L56,230Z', c);
+        front = path('M66,134C60,62 86,40 120,40C154,40 180,62 174,134C171,106 162,80 130,60C116,78 96,84 82,92C74,104 69,118 66,134Z', c);
         break;
       case 'hair-longwave':
-        back = path('M64,100C58,52 88,38 120,38C152,38 182,52 176,100C186,130 172,150 184,174C194,196 176,214 186,232L54,232C64,214 46,196 56,174C68,150 54,130 64,100Z', c);
-        front = path('M68,126C62,62 90,42 122,42C154,42 180,62 172,126C172,98 164,80 146,70C130,66 112,64 100,70C84,76 72,96 68,126Z', c);
+        back = path(crown + 'C186,130 172,150 184,174C194,196 176,214 186,232L54,232C64,214 46,196 56,174C68,150 54,130 64,104Z', c);
+        front = path('M66,132C60,62 88,40 120,40C152,40 180,62 174,132C172,104 160,82 120,62C80,82 68,104 66,132Z', c);
         break;
       case 'hair-bun':
-        back = el('circle', { cx: CX, cy: 40, r: 22, fill: c }) + stroke('M104,38C112,30 128,30 136,38', dk, 2, { opacity: 0.5 });
-        front = path(cap(62), c) + stroke('M90,62C100,52 112,48 120,48M150,62C140,52 128,48 120,48', dk, 2, { opacity: 0.45 });
+        back = el('circle', { cx: CX, cy: 36, r: 20, fill: c });
+        front = path(cap(66), c) + stroke('M103,45Q120,38 137,45', dk, 3);
         break;
       case 'hair-ponytail':
-        back = path('M156,70C186,74 194,120 184,160C180,178 168,184 164,170C172,140 170,104 150,84Z', c);
-        front = path(cap(62), c) + stroke('M92,60C104,50 114,48 124,48C138,48 150,54 158,66', dk, 2, { opacity: 0.45 });
+        // Under a hat the tail is worn low, so it leaves from below the brim.
+        back = underHat ? path('M158,98C182,98 198,120 195,146C193,162 187,172 178,178C173,162 174,140 164,122Z', c) :
+          path('M150,48C182,44 204,76 200,120C198,146 192,164 180,174C174,160 178,140 174,116C172,96 166,82 150,74Z', c);
+        front = path(cap(66), c) + stroke('M158,54Q166,60 168,70', dk, 4);
         break;
       case 'hair-braids':
-        var strands = '';
-        for (var i = 0; i < 10; i++) {
-          var x = 60 + i * 13.5, top = i < 2 || i > 7 ? 100 : 70;
-          if (i >= 3 && i <= 6) continue; // face opening; strands frame the face
-          strands += el('rect', { x: f(x), y: top, width: 11, height: 232 - top, rx: 5.5, fill: c });
-          for (var y = top + 10; y < 230; y += 11) strands += stroke('M' + f(x + 1.5) + ',' + y + 'l8,4', dk, 1.6, { opacity: 0.6 });
-        }
-        back = path('M64,100C58,52 88,38 120,38C152,38 182,52 176,100L176,140L64,140Z', c) + strands;
-        front = path(cap(62), c) + stroke('M100,46V66M120,42V62M140,46V66', dk, 2, { opacity: 0.5 });
+        back = strands([34, 42.5, 51], 11, 90, [220, 222, 216], c, dk, true) + path(crown + 'Z', c);
+        front = path(cap(68), c) + stroke('M120,43V65M104,45Q99,54 98,65M136,45Q141,54 142,65M89,52Q80,62 78,76M151,52Q160,62 162,76', dk, 1.8);
         break;
       case 'hair-locs':
-        var locs = '';
-        for (var j = 0; j < 9; j++) {
-          var lx = 58 + j * 15.5; if (j >= 3 && j <= 5) continue;
-          locs += el('rect', { x: f(lx), y: 86, width: 13, height: 96 + (j % 2) * 10, rx: 6.5, fill: c });
-        }
-        back = path('M64,100C58,52 88,38 120,38C152,38 182,52 176,100Z', c) + locs;
-        front = path(cap(66), c) + el('rect', { x: 80, y: 66, width: 12, height: 40, rx: 6, fill: c, transform: 'rotate(18 86 66)' }) +
-          el('rect', { x: 148, y: 66, width: 12, height: 40, rx: 6, fill: c, transform: 'rotate(-18 154 66)' });
+        back = strands([26, 38, 50], 14, 86, [186, 180, 168], c, dk, false) + path(crown + 'Z', c);
+        front = path(cap(72), c) + stroke('M120,43V70M102,45Q96,56 95,70M138,45Q144,56 145,70M87,53Q77,64 75,82M153,53Q163,64 165,82', dk, 2);
         break;
     }
     return { back: back, front: front };
@@ -274,32 +281,40 @@
     wink:      { eye: 'wink',   brow: -1, browTilt: 0,  mouth: 'smile' },
   };
 
-  function eyes(cfg, E, eyeColor) {
-    var out = '', kind = cfg.eyes;
+  function eyes(cfg, E, eyeColor, skin) {
+    var out = '', kind = cfg.eyes, dark = isDeep(skin), line = dark ? DEEP_INK : INK;
+    // Solid dark eyes vanish on deep skin tones, so there they sit on a slim white of the eye.
+    function white(x, y, rx, ry) { return dark ? el('ellipse', { cx: x, cy: y, rx: rx + 2.2, ry: ry + 0.8, fill: '#FFFFFF' }) : ''; }
     [-1, 1].forEach(function (side) {
       var x = CX + side * EYE_DX, y = EYE_Y;
       var state = E.eye;
       if (state === 'wink' && side === 1) state = 'happy';
       if (state === 'wink') state = 'open';
-      if (state === 'happy') { out += stroke('M' + (x - 6) + ',' + (y + 2) + 'q6,-8 12,0', INK, 3.2); return; }
-      if (state === 'closed') { out += stroke('M' + (x - 6) + ',' + (y) + 'q6,5 12,0', INK, 3.2); return; }
+      if (state === 'happy') { out += stroke('M' + (x - 6) + ',' + (y + 2) + 'q6,-8 12,0', dark ? lineOn(skin) : line, 3.2); return; }
+      if (state === 'closed') { out += stroke('M' + (x - 6) + ',' + (y) + 'q6,5 12,0', dark ? lineOn(skin) : line, 3.2); return; }
       var ox = state === 'up' ? 1.5 * side * 0 + 1.5 : 0, oy = state === 'up' ? -2.5 : 0;
       var wide = state === 'wide' ? 1.25 : 1;
       var g = '';
       if (kind === 'eyes-dot') {
-        g += el('ellipse', { cx: x + ox, cy: y + oy, rx: 4.6 * wide, ry: 5.6 * wide, fill: INK });
+        g += white(x, y, 4.8 * wide, 5.8 * wide) + el('ellipse', { cx: x + ox, cy: y + oy, rx: 4.8 * wide, ry: 5.8 * wide, fill: INK });
       } else if (kind === 'eyes-round') {
-        g += el('circle', { cx: x, cy: y, r: 7.4 * wide, fill: '#FFFFFF' }) + el('circle', { cx: x + ox, cy: y + oy, r: 5 * wide, fill: eyeColor }) + el('circle', { cx: x + ox, cy: y + oy, r: 2.6 * wide, fill: INK });
+        g += el('circle', { cx: x, cy: y, r: 7.4 * wide, fill: '#FFFFFF' }) + el('circle', { cx: x + ox, cy: y + 0.4 + oy, r: 5.6 * wide, fill: eyeColor }) + el('circle', { cx: x + ox, cy: y + 0.4 + oy, r: 3.2 * wide, fill: INK }) +
+          stroke('M' + (x - 7.6 * wide) + ',' + (y - 2) + 'Q' + x + ',' + (y - 13 * wide) + ' ' + (x + 7.6 * wide) + ',' + (y - 2), line, 2.4);
       } else if (kind === 'eyes-almond' || kind === 'eyes-upturn') {
         var tilt = kind === 'eyes-upturn' ? -side * 9 : 0;
-        g += el('path', { d: 'M' + (x - 8) + ',' + y + 'Q' + x + ',' + (y - 8 * wide) + ' ' + (x + 8) + ',' + y + 'Q' + x + ',' + (y + 6.5 * wide) + ' ' + (x - 8) + ',' + y + 'Z', fill: '#FFFFFF', transform: 'rotate(' + tilt + ' ' + x + ' ' + y + ')' }) +
-          el('circle', { cx: x + ox, cy: y - 0.5 + oy, r: 4.4 * wide, fill: eyeColor }) + el('circle', { cx: x + ox, cy: y - 0.5 + oy, r: 2.2, fill: INK });
+        var spin = 'rotate(' + tilt + ' ' + x + ' ' + y + ')';
+        g += el('path', { d: 'M' + (x - 9) + ',' + y + 'Q' + x + ',' + (y - 11 * wide) + ' ' + (x + 9) + ',' + y + 'Q' + x + ',' + (y + 9 * wide) + ' ' + (x - 9) + ',' + y + 'Z', fill: '#FFFFFF', transform: spin }) +
+          el('circle', { cx: x + ox, cy: y - 0.5 + oy, r: 4.4 * wide, fill: eyeColor }) + el('circle', { cx: x + ox, cy: y - 0.5 + oy, r: 2.5, fill: INK }) +
+          stroke('M' + (x - 9) + ',' + y + 'Q' + x + ',' + (y - 11 * wide) + ' ' + (x + 9) + ',' + y, line, 2.4, { transform: spin });
       } else if (kind === 'eyes-hooded') {
-        g += el('ellipse', { cx: x + ox, cy: y + 1 + oy, rx: 4.8 * wide, ry: 5 * wide, fill: INK }) + stroke('M' + (x - 8) + ',' + (y - 4) + 'q8,-5 16,0', INK, 2.2, { opacity: 0.55 });
+        g += white(x, y + 1, 4.8 * wide, 5 * wide) + el('ellipse', { cx: x + ox, cy: y + 1 + oy, rx: 4.8 * wide, ry: 5 * wide, fill: INK }) +
+          path('M' + (x - 7.5) + ',' + (y - 1.5) + 'V' + (y - 7) + 'H' + (x + 7.5) + 'V' + (y - 1.5) + 'Z', skin.base) + stroke('M' + (x - 7.5) + ',' + (y - 0.8) + 'Q' + x + ',' + (y - 3.4) + ' ' + (x + 7.5) + ',' + (y - 0.8), line, 2.4) +
+          stroke('M' + (x - 6.5) + ',' + (y - 5.5) + 'Q' + x + ',' + (y - 8) + ' ' + (x + 6.5) + ',' + (y - 5.5), skin.shade, 1.6);
       } else if (kind === 'eyes-lashes') {
-        g += el('ellipse', { cx: x + ox, cy: y + oy, rx: 4.8 * wide, ry: 5.8 * wide, fill: INK }) + stroke('M' + (x + side * 4) + ',' + (y - 4) + 'l' + (side * 4) + ',-3', INK, 2.2);
+        g += white(x, y, 4.8 * wide, 5.8 * wide) + el('ellipse', { cx: x + ox, cy: y + oy, rx: 4.8 * wide, ry: 5.8 * wide, fill: INK }) +
+          stroke('M' + (x - side * 5) + ',' + (y - 3.5) + 'Q' + (x + side * 0.5) + ',' + (y - 9.5) + ' ' + (x + side * 5) + ',' + (y - 4) + 'L' + (x + side * 9) + ',' + (y - 7), line, 2.4);
       }
-      g += el('circle', { cx: x + ox + 1.6, cy: y + oy - 2, r: 1.4, fill: '#FFFFFF' });
+      g += el('circle', { cx: x + ox + 1.6, cy: y + oy - (kind === 'eyes-hooded' ? -0.8 : 2), r: 1.4, fill: '#FFFFFF' });
       out += el('g', { class: 'eye' }, g);
     });
     return el('g', { class: 'eyes' }, out);
@@ -313,7 +328,7 @@
       var rot = side * E.browTilt;
       var d;
       if (cfg.brows === 'brows-arched') d = 'M' + (x - 9) + ',' + (y + 2) + 'Q' + x + ',' + (y - 5) + ' ' + (x + 9) + ',' + (y + 1);
-      else if (cfg.brows === 'brows-angled') d = side < 0 ? 'M' + (x - 9) + ',' + (y + 2) + 'L' + (x + 8) + ',' + (y - 2) : 'M' + (x - 8) + ',' + (y - 2) + 'L' + (x + 9) + ',' + (y + 2);
+      else if (cfg.brows === 'brows-angled') d = 'M' + (x - side * 9) + ',' + (y - 0.5) + 'L' + (x + side * 3) + ',' + (y - 3) + 'L' + (x + side * 9) + ',' + (y + 1.5);
       else if (cfg.brows === 'brows-soft') d = 'M' + (x - 8) + ',' + (y + 1) + 'Q' + x + ',' + (y - 2) + ' ' + (x + 8) + ',' + (y + 1);
       else d = 'M' + (x - 9) + ',' + y + 'Q' + x + ',' + (y - 2) + ' ' + (x + 9) + ',' + y;
       out += stroke(d, color, B.w, { transform: 'rotate(' + rot + ' ' + x + ' ' + y + ')' });
@@ -335,36 +350,43 @@
 
   function mouth(cfg, E, skin) {
     var M = MOUTHS[cfg.mouth] || MOUTHS['mouth-soft'], w = M.w, y = MOUTH_Y;
-    var lip = cfg.mouth === 'mouth-full' ? shade(skin.shade, -0.12) : null;
-    var inner = '#5A2A24';
+    var lip = cfg.mouth === 'mouth-full' ? mix(skin.base, '#B4483F', 0.45) : null;
+    var inner = '#5A2A24', deep = isDeep(skin), line = lineOn(skin);
+    if (cfg.facialHair === 'fh-full') line = '#E3A08E'; // lips show through a full beard
     var out = '';
     switch (E.mouth) {
-      case 'smile-s': out = stroke('M' + (CX - w * 0.7) + ',' + y + 'q' + (w * 0.7) + ',' + 5 + ' ' + (w * 1.4) + ',0', INK, 3); break;
-      case 'smile': out = stroke('M' + (CX - w) + ',' + (y - 1) + 'q' + w + ',' + 9 + ' ' + (w * 2) + ',0', INK, 3.2); break;
+      case 'smile-s': out = stroke('M' + (CX - w * 0.9) + ',' + (y - 1) + 'q' + (w * 0.9) + ',' + 7 + ' ' + (w * 1.8) + ',0', line, 3); break;
+      case 'smile': out = stroke('M' + (CX - w) + ',' + (y - 1) + 'q' + w + ',' + 9 + ' ' + (w * 2) + ',0', line, 3.2); break;
       case 'open': out = path('M' + (CX - w) + ',' + (y - 2) + 'h' + (w * 2) + 'q0,13 -' + w + ',13q-' + w + ',0 -' + w + ',-13z', inner) + path('M' + (CX - w + 3) + ',' + (y - 2) + 'h' + (w * 2 - 6) + 'v3h-' + (w * 2 - 6) + 'z', '#FFFFFF'); break;
       case 'o': out = el('ellipse', { cx: CX, cy: y + 2, rx: 5, ry: 6.5, fill: inner }); break;
-      case 'flat': out = stroke('M' + (CX - w * 0.6) + ',' + (y + 1) + 'h' + (w * 1.2), INK, 3); break;
-      case 'side': out = stroke('M' + (CX - w * 0.3) + ',' + (y + 2) + 'q' + (w * 0.6) + ',1 ' + (w * 1.1) + ',-3', INK, 3); break;
+      case 'flat': out = stroke('M' + (CX - w * 0.6) + ',' + (y + 1) + 'h' + (w * 1.2), line, 3); break;
+      case 'side': out = stroke('M' + (CX - w * 0.3) + ',' + (y + 2) + 'q' + (w * 0.6) + ',1 ' + (w * 1.1) + ',-3', line, 3); break;
     }
-    if (lip && (E.mouth === 'smile-s' || E.mouth === 'smile' || E.mouth === 'flat' || E.mouth === 'side')) out = el('ellipse', { cx: CX, cy: y + 4, rx: w * 0.7, ry: 2.6, fill: lip, opacity: 0.8 }) + out;
+    if (lip && E.mouth !== 'open' && E.mouth !== 'o') {
+      // Two-lobed upper lip and a fuller lower lip, with the smile line between them.
+      out = path('M' + (CX - 11) + ',' + (y + 0.5) + 'Q' + (CX - 5) + ',' + (y - 4.5) + ' ' + CX + ',' + (y - 2) + 'Q' + (CX + 5) + ',' + (y - 4.5) + ' ' + (CX + 11) + ',' + (y + 0.5) + 'Q' + CX + ',' + (y + 14) + ' ' + (CX - 11) + ',' + (y + 0.5) + 'Z', lip) +
+        stroke('M' + (CX - 9) + ',' + (y + 0.8) + 'q9,' + (E.mouth === 'flat' ? 0 : 4) + ' 18,0', deep ? DEEP_INK : shade(lip, -0.55), 2);
+    }
     return el('g', { class: 'mouth' }, out);
   }
 
-  function facialHair(cfg, c, faceId) {
+  // Outer edge = the face's own jaw line; inner edge runs sideburn -> cheek -> under the nose or under the mouth.
+  function beard(F, grow, cheekY, midY, c) {
+    var r = CRX + grow;
+    return path('M' + f(CX + r) + ',' + CY + jawPath(F, grow) + 'L' + (CX - CRX + 4) + ',' + CY +
+      'C' + (CX - CRX + 6) + ',' + (cheekY - 4) + ' ' + (CX - 30) + ',' + midY + ' ' + CX + ',' + midY +
+      'C' + (CX + 30) + ',' + midY + ' ' + (CX + CRX - 6) + ',' + (cheekY - 4) + ' ' + (CX + CRX - 4) + ',' + CY + 'Z', c);
+  }
+  function facialHair(cfg, c, faceId, skin) {
     var F = FACES[faceId] || FACES['face-oval'];
     switch (cfg.facialHair) {
-      case 'fh-stubble':
-        return path('M' + (CX - F.jawW + 2) + ',' + (F.jawY - 12) + 'C' + (CX - F.jawW + 4) + ',' + (F.chinY + 4) + ' ' + (CX + F.jawW - 4) + ',' + (F.chinY + 4) + ' ' + (CX + F.jawW - 2) + ',' + (F.jawY - 12) + 'C' + (CX + 20) + ',' + (MOUTH_Y - 6) + ' ' + (CX - 20) + ',' + (MOUTH_Y - 6) + ' ' + (CX - F.jawW + 2) + ',' + (F.jawY - 12) + 'Z', c, { opacity: 0.28 });
+      case 'fh-stubble': return beard(F, 0, 124, 131, mix(skin.base, c, 0.3));
       case 'fh-moustache':
         return path('M' + (CX - 13) + ',' + (MOUTH_Y - 3) + 'q6,-8 13,-5q7,-3 13,5q-6,-2 -13,0q-7,-2 -13,0z', c);
       case 'fh-short':
-        return path('M' + (CX - F.jawW) + ',' + (F.jawY - 16) + 'C' + (CX - F.jawW) + ',' + (F.chinY + 8) + ' ' + (CX + F.jawW) + ',' + (F.chinY + 8) + ' ' + (CX + F.jawW) + ',' + (F.jawY - 16) +
-          'L' + (CX + F.jawW - 6) + ',' + (F.jawY - 16) + 'C' + (CX + 18) + ',' + (MOUTH_Y + 14) + ' ' + (CX - 18) + ',' + (MOUTH_Y + 14) + ' ' + (CX - F.jawW + 6) + ',' + (F.jawY - 16) + 'Z', c) +
-          path('M' + (CX - 13) + ',' + (MOUTH_Y - 3) + 'q6,-7 13,-4q7,-3 13,4q-6,-1 -13,0q-7,-1 -13,0z', c);
-      case 'fh-full':
-        return path('M' + (CX - F.jawW - 1) + ',' + (CY + 4) + 'C' + (CX - F.jawW - 4) + ',' + (F.chinY + 22) + ' ' + (CX + F.jawW + 4) + ',' + (F.chinY + 22) + ' ' + (CX + F.jawW + 1) + ',' + (CY + 4) +
-          'L' + (CX + F.jawW - 6) + ',' + (CY + 10) + 'C' + (CX + 22) + ',' + (MOUTH_Y + 2) + ' ' + (CX - 22) + ',' + (MOUTH_Y + 2) + ' ' + (CX - F.jawW + 6) + ',' + (CY + 10) + 'Z', c) +
-          path('M' + (CX - 15) + ',' + (MOUTH_Y - 2) + 'q7,-9 15,-6q8,-3 15,6q-7,-1 -15,0q-8,-1 -15,0z', c);
+        return beard(F, 1.8, 138, 151, c) +
+          path('M' + (CX - 15) + ',' + (MOUTH_Y - 2) + 'q7,-7 15,-4q8,-3 15,4q-7,-1 -15,0q-8,-1 -15,0z', c);
+      case 'fh-full': return beard(F, 5, 126, 130, c);
       case 'fh-goatee':
         return path('M' + (CX - 10) + ',' + (MOUTH_Y + 7) + 'q10,4 20,0q-2,14 -10,16q-8,-2 -10,-16z', c) +
           path('M' + (CX - 12) + ',' + (MOUTH_Y - 3) + 'q6,-6 12,-4q6,-2 12,4q-6,-1 -12,0q-6,-1 -12,0z', c);
@@ -389,12 +411,12 @@
     switch (cfg.glasses) {
       case 'gl-round': return el('circle', { cx: CX - EYE_DX, cy: EYE_Y, r: 12, fill: '#FFFFFF', 'fill-opacity': 0.15, stroke: c, 'stroke-width': 2.6 }) + el('circle', { cx: CX + EYE_DX, cy: EYE_Y, r: 12, fill: '#FFFFFF', 'fill-opacity': 0.15, stroke: c, 'stroke-width': 2.6 }) + stroke('M' + (CX - 8) + ',' + (EYE_Y - 2) + 'q8,-5 16,0M' + (CX - 32) + ',' + (EYE_Y - 3) + 'H70M' + (CX + 32) + ',' + (EYE_Y - 3) + 'H170', c, 2.4);
       case 'gl-square': return el('rect', { x: CX - EYE_DX - 13, y: EYE_Y - 10, width: 26, height: 20, rx: 5, fill: '#FFFFFF', 'fill-opacity': 0.15, stroke: c, 'stroke-width': 2.8 }) + el('rect', { x: CX + EYE_DX - 13, y: EYE_Y - 10, width: 26, height: 20, rx: 5, fill: '#FFFFFF', 'fill-opacity': 0.15, stroke: c, 'stroke-width': 2.8 }) + stroke('M' + (CX - 7) + ',' + (EYE_Y - 3) + 'h14M' + (CX - 33) + ',' + (EYE_Y - 4) + 'H70M' + (CX + 33) + ',' + (EYE_Y - 4) + 'H170', c, 2.6);
-      case 'gl-sport': return path('M' + (CX - 38) + ',' + (EYE_Y - 9) + 'Q' + CX + ',' + (EYE_Y - 15) + ' ' + (CX + 38) + ',' + (EYE_Y - 9) + 'Q' + (CX + 36) + ',' + (EYE_Y + 10) + ' ' + (CX + 14) + ',' + (EYE_Y + 9) + 'Q' + CX + ',' + (EYE_Y + 2) + ' ' + (CX - 14) + ',' + (EYE_Y + 9) + 'Q' + (CX - 36) + ',' + (EYE_Y + 10) + ' ' + (CX - 38) + ',' + (EYE_Y - 9) + 'Z', '#2D5C9E', { opacity: 0.85, stroke: c, 'stroke-width': 2.2 });
+      case 'gl-sport': return path('M' + (CX - 38) + ',' + (EYE_Y - 9) + 'Q' + CX + ',' + (EYE_Y - 15) + ' ' + (CX + 38) + ',' + (EYE_Y - 9) + 'Q' + (CX + 36) + ',' + (EYE_Y + 10) + ' ' + (CX + 14) + ',' + (EYE_Y + 9) + 'Q' + CX + ',' + (EYE_Y + 2) + ' ' + (CX - 14) + ',' + (EYE_Y + 9) + 'Q' + (CX - 36) + ',' + (EYE_Y + 10) + ' ' + (CX - 38) + ',' + (EYE_Y - 9) + 'Z', '#2D5C9E', { stroke: c, 'stroke-width': 2.2 });
     }
     return '';
   }
 
-  function headwear(cfg, hairC) {
+  function headwear(cfg, hairFill) {
     switch (cfg.headwear) {
       case 'hw-beanie': {
         var c = colorOf(CLOTH_COLOR, cfg.headwearColor, '#B5562E');
@@ -405,15 +427,16 @@
       }
       case 'hw-cap': {
         var k = colorOf(CLOTH_COLOR, cfg.headwearColor, '#1E6B73');
-        return path('M66,82C64,46 90,36 120,36C150,36 176,46 174,82Z', k) + path('M62,80Q120,70 186,84Q196,92 182,94Q120,86 62,90Z', shade(k, -0.2)) + el('circle', { cx: 120, cy: 37, r: 3, fill: shade(k, -0.3) });
+return path('M65,86C62,46 90,34 120,34C150,34 178,46 175,86Z', k) + stroke('M120,36V72M96,41Q86,54 85,74M144,41Q154,54 155,74', shade(k, -0.2), 1.8) + path('M64,82Q120,66 176,82Q188,95 172,96Q120,82 68,96Q52,95 64,82Z', shade(k, -0.25)) + el('circle', { cx: 120, cy: 35, r: 3.2, fill: shade(k, -0.3) });
       }
       case 'hw-headband': {
         var b = colorOf(CLOTH_COLOR, cfg.headwearColor, '#E8A33D');
-        return path('M70,80Q120,60 170,80L172,92Q120,72 68,92Z', b);
+// Hair fills the space above the band, whatever the style's own hairline.
+        return (hairFill ? path(cap(76), hairFill) : '') + path(hairFill ? 'M68,82Q120,58 172,82L174,96Q120,72 66,96Z' : 'M73,81Q120,60 167,81L170,95Q120,73 70,95Z', b);
       }
       case 'hw-turban': {
         var t = colorOf(CLOTH_COLOR, cfg.headwearColor, '#2D5C9E');
-        return path('M64,98C54,56 80,26 120,20C160,26 186,56 176,98C168,84 150,76 120,74C90,76 72,84 64,98Z', t) +
+        return path('M64,104C52,56 80,26 120,20C160,26 188,56 176,104L170,104C166,86 150,76 120,74C90,76 74,86 70,104Z', t) +
           path('M120,74C110,56 112,36 120,20C128,36 130,56 120,74Z', shade(t, -0.18)) +
           stroke('M70,84Q92,52 120,46M170,84Q148,52 120,46M74,68Q96,40 120,34M166,68Q144,40 120,34', shade(t, -0.28), 2.2, { opacity: 0.7 });
       }
@@ -423,14 +446,15 @@
   // Hijab is drawn in two parts: a back drape (behind face, over shoulders) and a front frame.
   function hijab(cfg) {
     var c = colorOf(CLOTH_COLOR, cfg.headwearColor, '#5B4FA8');
-    var back = path('M56,110C50,48 86,34 120,34C154,34 190,48 184,110C190,150 196,176 214,196L214,242L26,242L26,196C44,176 50,150 56,110Z', c);
-    var front = path('M60,110C56,54 88,38 120,38C152,38 184,54 180,110C182,146 168,176 120,182C72,176 58,146 60,110ZM120,52C94,52 74,70 74,104C74,140 92,166 120,168C148,166 166,140 166,104C166,70 146,52 120,52Z', c, { 'fill-rule': 'evenodd' }) +
-      stroke('M78,150Q120,190 168,146', shade(c, -0.2), 2, { opacity: 0.6 });
+    var dk = shade(c, -0.2);
+    var back = path('M56,110C50,48 86,34 120,34C154,34 190,48 184,110C188,146 196,172 222,192Q238,210 238,252L2,252Q2,210 18,192C44,172 52,146 56,110Z', c);
+    var front = path('M58,110C54,54 88,36 120,36C152,36 186,54 182,110C184,150 168,184 120,190C72,184 56,150 58,110ZM120,54C94,54 75,72 75,106C75,140 92,164 120,167C148,164 165,140 165,106C165,72 146,54 120,54Z', c, { 'fill-rule': 'evenodd' }) +
+      stroke('M68,146C82,180 112,192 158,180M64,126C58,168 82,206 134,212M178,130C182,164 170,186 150,202', dk, 2.4);
     return { back: back, front: front };
   }
 
   function headphones(cfg) {
-    return stroke('M62,112C56,46 92,30 120,30C148,30 184,46 178,112', INK, 7) +
+    return stroke('M63,112C58,56 88,38 120,38C152,38 182,56 177,112', INK, 7) +
       el('rect', { x: 54, y: 98, width: 20, height: 32, rx: 9, fill: INK }) + el('rect', { x: 166, y: 98, width: 20, height: 32, rx: 9, fill: INK }) +
       el('rect', { x: 58, y: 104, width: 6, height: 20, rx: 3, fill: '#1E6B73' }) + el('rect', { x: 176, y: 104, width: 6, height: 20, rx: 3, fill: '#1E6B73' });
   }
@@ -445,9 +469,11 @@
   }
   function earItems(cfg, hidden) {
     var out = '';
-    if (cfg.earItem === 'ear-studs') out = el('circle', { cx: CX - CRX - 1, cy: 122, r: 2.6, fill: '#E8A33D' }) + el('circle', { cx: CX + CRX + 1, cy: 122, r: 2.6, fill: '#E8A33D' });
-    if (cfg.earItem === 'ear-hoops') out = el('circle', { cx: CX - CRX - 1, cy: 128, r: 6, fill: 'none', stroke: '#E8A33D', 'stroke-width': 2.4 }) + el('circle', { cx: CX + CRX + 1, cy: 128, r: 6, fill: 'none', stroke: '#E8A33D', 'stroke-width': 2.4 });
-    if (cfg.earItem === 'ear-hearingaid') out = path('M' + (CX + CRX + 4) + ',101q8,4 5,14q-3,4 -6,1z', '#9B9C99') + stroke('M' + (CX + CRX + 2) + ',115q-3,2 -4,6', '#9B9C99', 1.6);
+    var gold = '#E8A33D';
+    if (cfg.earItem === 'ear-studs') out = el('circle', { cx: CX - 55, cy: 121, r: 2.8, fill: gold }) + el('circle', { cx: CX + 55, cy: 121, r: 2.8, fill: gold });
+    if (cfg.earItem === 'ear-hoops') out = el('circle', { cx: CX - 55, cy: 128, r: 6, fill: 'none', stroke: gold, 'stroke-width': 2.4 }) + el('circle', { cx: CX + 55, cy: 128, r: 6, fill: 'none', stroke: gold, 'stroke-width': 2.4 });
+    // Behind-the-ear case hugging the outer ear, a clear tube, and the ear mould.
+    if (cfg.earItem === 'ear-hearingaid') out = stroke('M174,101C182,99 187,108 183,120', '#FFFFFF', 7.5) + stroke('M174,101C182,99 187,108 183,120', '#4E5A63', 5) + stroke('M174,101Q171,107 174,113', '#FFFFFF', 1.8) + el('circle', { cx: 174.5, cy: 114, r: 2.6, fill: '#4E5A63' });
     return out;
   }
 
@@ -455,29 +481,37 @@
     var c = colorOf(CLOTH_COLOR, cfg.outfitColor, '#1E6B73');
     var a = colorOf(CLOTH_COLOR, cfg.outfitAccent, '#F4F2EC');
     var dk = shade(c, -0.22);
-    var torso = 'M36,244C36,206 64,188 100,184Q120,196 140,184C176,188 204,206 204,244Z';
+    var torso = 'M36,252V244C36,206 64,188 100,184Q120,196 140,184C176,188 204,206 204,244V252Z';
     switch (cfg.outfit) {
       case 'top-tee': return path(torso, c) + stroke('M100,185Q120,198 140,185', dk, 3);
-      case 'top-vneck': return path('M36,244C36,206 64,188 98,184L120,210L142,184C176,188 204,206 204,244Z', c) + stroke('M98,184L120,210L142,184', a, 3.5) + path('M52,214l8,-16l6,3l-8,16z', a);
-      case 'top-hoodie': return path(torso, c) + path('M92,186Q120,206 148,186Q140,200 120,204Q100,200 92,186Z', dk) +
-        stroke('M110,200v18M130,200v18', a, 2.4) + el('circle', { cx: 110, cy: 220, r: 2.4, fill: a }) + el('circle', { cx: 130, cy: 220, r: 2.4, fill: a });
-      case 'top-zip': return path(torso, c) + path('M96,182L120,196L144,182L146,192L120,206L94,192Z', a) + stroke('M120,206V244', a, 2.6) + stroke('M60,204Q56,226 58,244M180,204Q184,226 182,244', a, 4);
+      case 'top-vneck': return path('M36,252V244C36,206 64,188 98,184L120,210L142,184C176,188 204,206 204,244V252Z', c) + stroke('M86,187Q64,206 62,252M154,187Q176,206 178,252', a, 4) + stroke('M98,184L120,210L142,184', a, 3.5);
+      case 'top-hoodie': return path(torso, c) +
+        // Lowered hood: two thick folds that wrap the neck and cross at the front.
+        path('M102,166C84,168 70,182 66,198C84,202 104,208 120,220C136,208 156,202 174,198C170,182 156,168 138,166C140,182 134,196 120,204C106,196 100,182 102,166Z', shade(c, -0.12)) +
+        stroke('M66,198C84,202 104,208 120,220C136,208 156,202 174,198M102,168C100,184 106,196 120,204C134,196 140,184 138,168', shade(c, -0.36), 2) +
+        stroke('M112,214v18M128,214v18', a, 2.4) + el('circle', { cx: 112, cy: 233, r: 2.4, fill: a }) + el('circle', { cx: 128, cy: 233, r: 2.4, fill: a });
+      case 'top-zip': return path(torso, c) + path('M96,182L120,196L144,182L146,192L120,206L94,192Z', a) + stroke('M120,206V252', a, 2.6) + stroke('M60,204Q56,226 58,252M180,204Q184,226 182,252', a, 4);
       case 'top-knit': {
         var band = '';
         for (var i = 0; i < 12; i++) band += path('M' + (48 + i * 12) + ',224l6,-8l6,8z', a);
-        return path(torso, c) + el('rect', { x: 40, y: 214, width: 160, height: 14, fill: dk }) + band + stroke('M98,184Q120,200 142,184', a, 5);
+        // The band's ends follow the shoulder line, so it never leaves the body.
+        return path(torso, c) + path('M43.6,214H196.4Q200.6,221 202,228H38Q39.4,221 43.6,214Z', dk) + band + stroke('M99,185Q120,199 141,185', a, 5);
       }
-      case 'top-tank': return path('M36,244C36,206 64,188 98,186L104,186L104,186Q120,206 136,186L142,186C176,188 204,206 204,244Z', skin.base) +
-        path('M72,244L76,200Q82,192 88,190L96,192Q102,212 120,212Q138,212 144,192L152,190Q158,192 164,200L168,244Z', c);
+      case 'top-tank': return path(torso, skin.base) +
+        path('M70,252C76,230 78,212 77,189L92,185.5C94,206 106,218 120,218C134,218 146,206 148,185.5L163,189C162,212 164,230 170,252Z', c);
     }
     return path(torso, c);
   }
   function hood(cfg) {
     if (cfg.outfit !== 'top-hoodie') return '';
-    var c = shade(colorOf(CLOTH_COLOR, cfg.outfitColor, '#1E6B73'), -0.12);
-    return path('M70,196C64,168 86,150 120,150C154,150 176,168 170,196Z', c);
+    // Only the shadowed lining shows behind the neck; the folds are part of the hoodie itself.
+    return path('M84,196C82,172 94,162 120,162C146,162 158,172 156,196Z', shade(colorOf(CLOTH_COLOR, cfg.outfitColor, '#1E6B73'), -0.42));
   }
 
+  // Deep tones: ink features drop below 2:1, so lines switch to a lighter lip tone.
+  var DEEP_INK = '#120B08';
+  function isDeep(skin) { return contrast(skin.base, INK) < 2.6; }
+  function lineOn(skin) { return isDeep(skin) ? mix(skin.base, '#F0A898', 0.62) : INK; }
   function rimOf(skin) { return shade(skin.shade, -0.12); }
   function colorOf(list, id, fallback) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].v; return fallback; }
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
@@ -549,7 +583,7 @@
     var hc = colorOf(HAIR_COLOR, cfg.hairColor, '#3A2A20');
     var ec = colorOf(EYE_COLOR, cfg.eyeColor, '#5A3825');
     var bg = colorOf(BG_COLOR, cfg.background, '#EDEAE3');
-    var hr = hair(cfg.hair, hc);
+    var hr = hair(cfg.hair, hc, skin.base, !!R.clips.hairFront);
     var hj = cfg.headwear === 'hw-hijab' ? hijab(cfg) : null;
     var id = 'av' + (++uid);
     var size = opts.size || 240;
@@ -557,22 +591,22 @@
 
     var L = []; // back to front; class names are the Rive layer names
     L.push(['bg', el('circle', { cx: 120, cy: 120, r: 120, fill: bg })]);
-    if (!H.hairBack) L.push(['hairBack', hr.back]);
+    if (!H.hairBack) L.push(['hairBack', R.clips.hairFront ? el('g', { 'clip-path': 'url(#' + id + 'hat)' }, hr.back) : hr.back]);
     if (!H.hood) L.push(['hood', hood(cfg)]);
     if (hj) L.push(['coveringBack', hj.back]);
-    if (!hj) L.push(['neck', path('M104,146h32v46h-32z', skin.shade)]);
+    if (!hj) L.push(['neck', path('M103,146H137V176Q138,184 146,188L120,214L94,188Q102,184 103,176Z', skin.shade)]);
     if (!hj) L.push(['outfit', outfit(cfg, skin)]);
     else L.push(['outfit', '']);
     if (!H.ears) L.push(['ears', ears(cfg, skin)]);
-    if (!H.earItem && !H.ears) L.push(['earItem', earItems(cfg)]);
     // Rim (CD-007): every skin tone gets a 2 px rim in its own darker shade, so the face edge
     // stays visible on light backgrounds for ALL tones (QA run 2026-12-19 found skin-01/02 at ~1.0:1).
     L.push(['face', path(facePath(cfg.face), skin.base, opts.rim === false ? {} : { stroke: rimOf(skin), 'stroke-width': 2.2, 'paint-order': 'stroke' })]);
+    if (!H.earItem && !H.ears) L.push(['earItem', earItems(cfg)]);
     if (opts.style !== 'minimal') L.push(['details', details(cfg, skin)]);
-    L.push(['facialHair', facialHair(cfg, hc, cfg.face)]);
-    if (opts.style !== 'minimal') L.push(['nose', nose(cfg, skin.shade)]);
+    L.push(['facialHair', facialHair(cfg, hc, cfg.face, skin)]);
+    if (opts.style !== 'minimal') L.push(['nose', nose(cfg, isDeep(skin) ? mix(skin.base, '#F0A898', 0.26) : skin.shade)]);
     L.push(['mouth', mouth(cfg, E, skin)]);
-    L.push(['eyes', eyes(cfg, E, ec)]);
+    L.push(['eyes', eyes(cfg, E, ec, skin)]);
     L.push(['brows', brows(cfg, E, shade(hc, cfg.hairColor === 'hc-platinum' || cfg.hairColor === 'hc-white' ? -0.35 : -0.1))]);
     L.push(['glasses', glasses(cfg)]);
     if (!H.hairFront) {
@@ -581,7 +615,7 @@
       L.push(['hairFront', front]);
     }
     if (hj) L.push(['coveringFront', hj.front]);
-    L.push(['headwear', headwear(cfg, hc)]);
+    L.push(['headwear', headwear(cfg, cfg.hair === 'hair-none' ? null : cfg.hair === 'hair-buzz' ? mix(hc, skin.base, 0.28) : hc)]);
     if (cfg.audio === 'audio-headphones' && R.valid) L.push(['audio', headphones(cfg)]);
     if (opts.gesture === 'wave') L.push(['hands', hand(skin, sleeve, 196, 150, -18, 'open')]);
     if (opts.gesture === 'thumb') L.push(['hands', hand(skin, sleeve, 186, 178, -8, 'thumb')]);
@@ -590,7 +624,6 @@
     var defs = '<defs>' +
       el('clipPath', { id: id + 'clip' }, el('circle', { cx: 120, cy: 120, r: 120 })) +
       el('clipPath', { id: id + 'hat' }, el('rect', { x: 0, y: cfg.headwear === 'hw-cap' ? 86 : 88, width: 240, height: 160 })) +
-      el('pattern', { id: 'buzzTex', width: 4, height: 4, patternUnits: 'userSpaceOnUse' }, el('circle', { cx: 2, cy: 2, r: 0.8, fill: '#000' })) +
       '</defs>';
     if (opts.layersOnly) return L;
     var bgLayer = L.shift();

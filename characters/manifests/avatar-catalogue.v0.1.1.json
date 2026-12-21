@@ -1,0 +1,1021 @@
+{
+  "version": "0.1.1",
+  "categories": {
+    "face": [
+      {
+        "id": "face-oval",
+        "category": "face",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Oval",
+        "jawW": 42,
+        "jawY": 136,
+        "tx": 0.42,
+        "ty": 0.91,
+        "chinW": 17,
+        "chinY": 165
+      },
+      {
+        "id": "face-round",
+        "category": "face",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Round",
+        "jawW": 46,
+        "jawY": 134,
+        "tx": 0.42,
+        "ty": 0.91,
+        "chinW": 26,
+        "chinY": 162
+      },
+      {
+        "id": "face-square",
+        "category": "face",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Square",
+        "jawW": 47,
+        "jawY": 142,
+        "tx": 0.16,
+        "ty": 0.99,
+        "chinW": 32,
+        "chinY": 164
+      },
+      {
+        "id": "face-long",
+        "category": "face",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Long",
+        "jawW": 41,
+        "jawY": 142,
+        "tx": 0.36,
+        "ty": 0.93,
+        "chinW": 18,
+        "chinY": 172
+      },
+      {
+        "id": "face-heart",
+        "category": "face",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Heart",
+        "jawW": 38,
+        "jawY": 134,
+        "tx": 0.58,
+        "ty": 0.81,
+        "chinW": 10,
+        "chinY": 165
+      },
+      {
+        "id": "face-soft",
+        "category": "face",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Soft",
+        "jawW": 45,
+        "jawY": 138,
+        "tx": 0.3,
+        "ty": 0.95,
+        "chinW": 24,
+        "chinY": 166
+      }
+    ],
+    "hair": [
+      {
+        "id": "hair-none",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "None / shaved",
+        "tags": []
+      },
+      {
+        "id": "hair-buzz",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Buzz",
+        "tags": [
+          "short"
+        ]
+      },
+      {
+        "id": "hair-crop",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Crop",
+        "tags": [
+          "short"
+        ]
+      },
+      {
+        "id": "hair-sidepart",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Side part",
+        "tags": [
+          "short"
+        ]
+      },
+      {
+        "id": "hair-curls",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Short curls",
+        "tags": [
+          "short",
+          "textured"
+        ]
+      },
+      {
+        "id": "hair-afro",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Afro",
+        "tags": [
+          "volume",
+          "textured"
+        ]
+      },
+      {
+        "id": "hair-bob",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Wavy bob",
+        "tags": [
+          "medium"
+        ]
+      },
+      {
+        "id": "hair-long",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Long straight",
+        "tags": [
+          "long"
+        ]
+      },
+      {
+        "id": "hair-longwave",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Long wavy",
+        "tags": [
+          "long"
+        ]
+      },
+      {
+        "id": "hair-bun",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Top bun",
+        "tags": [
+          "updo",
+          "volume-top"
+        ]
+      },
+      {
+        "id": "hair-ponytail",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Ponytail",
+        "tags": [
+          "updo"
+        ]
+      },
+      {
+        "id": "hair-braids",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Box braids",
+        "tags": [
+          "long",
+          "textured"
+        ]
+      },
+      {
+        "id": "hair-locs",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Locs",
+        "tags": [
+          "medium",
+          "textured"
+        ]
+      },
+      {
+        "id": "hair-coils",
+        "category": "hair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Coily puff",
+        "tags": [
+          "volume-top",
+          "textured"
+        ]
+      }
+    ],
+    "eyes": [
+      {
+        "id": "eyes-dot",
+        "category": "eyes",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Dot"
+      },
+      {
+        "id": "eyes-round",
+        "category": "eyes",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Round"
+      },
+      {
+        "id": "eyes-almond",
+        "category": "eyes",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Almond"
+      },
+      {
+        "id": "eyes-hooded",
+        "category": "eyes",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Hooded"
+      },
+      {
+        "id": "eyes-upturn",
+        "category": "eyes",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Upturned"
+      },
+      {
+        "id": "eyes-lashes",
+        "category": "eyes",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Lashes"
+      }
+    ],
+    "brows": [
+      {
+        "id": "brows-none",
+        "category": "brows",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Subtle",
+        "w": 0
+      },
+      {
+        "id": "brows-straight",
+        "category": "brows",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Straight",
+        "w": 4
+      },
+      {
+        "id": "brows-arched",
+        "category": "brows",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Arched",
+        "w": 4
+      },
+      {
+        "id": "brows-soft",
+        "category": "brows",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Soft",
+        "w": 3
+      },
+      {
+        "id": "brows-thick",
+        "category": "brows",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Thick",
+        "w": 6.5
+      },
+      {
+        "id": "brows-angled",
+        "category": "brows",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Angled",
+        "w": 4.5
+      }
+    ],
+    "nose": [
+      {
+        "id": "nose-button",
+        "category": "nose",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Button"
+      },
+      {
+        "id": "nose-curve",
+        "category": "nose",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Curve"
+      },
+      {
+        "id": "nose-broad",
+        "category": "nose",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Broad"
+      },
+      {
+        "id": "nose-long",
+        "category": "nose",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Long"
+      },
+      {
+        "id": "nose-bridge",
+        "category": "nose",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Bridge"
+      }
+    ],
+    "mouth": [
+      {
+        "id": "mouth-soft",
+        "category": "mouth",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Soft",
+        "w": 9
+      },
+      {
+        "id": "mouth-wide",
+        "category": "mouth",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Wide",
+        "w": 13
+      },
+      {
+        "id": "mouth-full",
+        "category": "mouth",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Full",
+        "w": 10
+      }
+    ],
+    "facialHair": [
+      {
+        "id": "fh-none",
+        "category": "facialHair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "None"
+      },
+      {
+        "id": "fh-stubble",
+        "category": "facialHair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Stubble"
+      },
+      {
+        "id": "fh-moustache",
+        "category": "facialHair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Moustache"
+      },
+      {
+        "id": "fh-short",
+        "category": "facialHair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Short beard"
+      },
+      {
+        "id": "fh-full",
+        "category": "facialHair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Full beard"
+      },
+      {
+        "id": "fh-goatee",
+        "category": "facialHair",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Goatee"
+      }
+    ],
+    "details": [
+      {
+        "id": "det-none",
+        "category": "details",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "None"
+      },
+      {
+        "id": "det-freckles",
+        "category": "details",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Freckles"
+      },
+      {
+        "id": "det-mole",
+        "category": "details",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Beauty mark"
+      },
+      {
+        "id": "det-blush",
+        "category": "details",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Blush"
+      }
+    ],
+    "glasses": [
+      {
+        "id": "gl-none",
+        "category": "glasses",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "None"
+      },
+      {
+        "id": "gl-round",
+        "category": "glasses",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Round"
+      },
+      {
+        "id": "gl-square",
+        "category": "glasses",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Square"
+      },
+      {
+        "id": "gl-sport",
+        "category": "glasses",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Sport"
+      }
+    ],
+    "earItem": [
+      {
+        "id": "ear-none",
+        "category": "earItem",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "None"
+      },
+      {
+        "id": "ear-studs",
+        "category": "earItem",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Studs"
+      },
+      {
+        "id": "ear-hoops",
+        "category": "earItem",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Hoops"
+      },
+      {
+        "id": "ear-hearingaid",
+        "category": "earItem",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Hearing aid"
+      }
+    ],
+    "audio": [
+      {
+        "id": "audio-none",
+        "category": "audio",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "None"
+      },
+      {
+        "id": "audio-headphones",
+        "category": "audio",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Headphones"
+      }
+    ],
+    "headwear": [
+      {
+        "id": "hw-none",
+        "category": "headwear",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "None",
+        "tags": []
+      },
+      {
+        "id": "hw-beanie",
+        "category": "headwear",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Beanie",
+        "tags": [
+          "hat",
+          "clipsHairFront"
+        ]
+      },
+      {
+        "id": "hw-cap",
+        "category": "headwear",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Cap",
+        "tags": [
+          "hat",
+          "clipsHairFront"
+        ]
+      },
+      {
+        "id": "hw-headband",
+        "category": "headwear",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Sweatband",
+        "tags": []
+      },
+      {
+        "id": "hw-hijab",
+        "category": "headwear",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Hijab",
+        "tags": [
+          "covering",
+          "coversHair",
+          "coversEars",
+          "coversNeck"
+        ]
+      },
+      {
+        "id": "hw-turban",
+        "category": "headwear",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Turban",
+        "tags": [
+          "covering",
+          "coversHair"
+        ]
+      }
+    ],
+    "outfit": [
+      {
+        "id": "top-tee",
+        "category": "outfit",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "T-shirt"
+      },
+      {
+        "id": "top-vneck",
+        "category": "outfit",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Sport top"
+      },
+      {
+        "id": "top-hoodie",
+        "category": "outfit",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Hoodie"
+      },
+      {
+        "id": "top-zip",
+        "category": "outfit",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Track jacket"
+      },
+      {
+        "id": "top-knit",
+        "category": "outfit",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Knit sweater"
+      },
+      {
+        "id": "top-tank",
+        "category": "outfit",
+        "since": "0.1.0",
+        "status": "concept",
+        "label": "Tank"
+      }
+    ]
+  },
+  "palettes": {
+    "skin": [
+      {
+        "id": "skin-01",
+        "base": "#F8E3D4",
+        "shade": "#E9C3AA"
+      },
+      {
+        "id": "skin-02",
+        "base": "#F2D2B6",
+        "shade": "#DFB08D"
+      },
+      {
+        "id": "skin-03",
+        "base": "#EEC8A0",
+        "shade": "#D6A475"
+      },
+      {
+        "id": "skin-04",
+        "base": "#E2B287",
+        "shade": "#C78E5F"
+      },
+      {
+        "id": "skin-05",
+        "base": "#D09A6C",
+        "shade": "#B27A4C"
+      },
+      {
+        "id": "skin-06",
+        "base": "#B98053",
+        "shade": "#99613A"
+      },
+      {
+        "id": "skin-07",
+        "base": "#9C6440",
+        "shade": "#7E4C2D"
+      },
+      {
+        "id": "skin-08",
+        "base": "#7E4B2E",
+        "shade": "#64381F"
+      },
+      {
+        "id": "skin-09",
+        "base": "#633822",
+        "shade": "#4C2918"
+      },
+      {
+        "id": "skin-10",
+        "base": "#4A2A1A",
+        "shade": "#371D11"
+      }
+    ],
+    "hairColor": [
+      {
+        "id": "hc-black",
+        "label": "Black",
+        "v": "#1E1A18"
+      },
+      {
+        "id": "hc-espresso",
+        "label": "Dark brown",
+        "v": "#3A2A20"
+      },
+      {
+        "id": "hc-chestnut",
+        "label": "Brown",
+        "v": "#6A4630"
+      },
+      {
+        "id": "hc-auburn",
+        "label": "Auburn",
+        "v": "#8C3F22"
+      },
+      {
+        "id": "hc-copper",
+        "label": "Copper",
+        "v": "#B8612F"
+      },
+      {
+        "id": "hc-honey",
+        "label": "Honey",
+        "v": "#C9944F"
+      },
+      {
+        "id": "hc-blonde",
+        "label": "Blonde",
+        "v": "#DDBA7C"
+      },
+      {
+        "id": "hc-platinum",
+        "label": "Platinum",
+        "v": "#ECE2CC"
+      },
+      {
+        "id": "hc-grey",
+        "label": "Grey",
+        "v": "#9B9C99"
+      },
+      {
+        "id": "hc-white",
+        "label": "White",
+        "v": "#E6E4DF"
+      },
+      {
+        "id": "hc-lake",
+        "label": "Lake",
+        "v": "#1E6B73"
+      },
+      {
+        "id": "hc-plum",
+        "label": "Plum",
+        "v": "#5B4FA8"
+      },
+      {
+        "id": "hc-rose",
+        "label": "Rose",
+        "v": "#A33E6B"
+      }
+    ],
+    "eyeColor": [
+      {
+        "id": "ec-dark",
+        "label": "Dark",
+        "v": "#241A14"
+      },
+      {
+        "id": "ec-brown",
+        "label": "Brown",
+        "v": "#5A3825"
+      },
+      {
+        "id": "ec-hazel",
+        "label": "Hazel",
+        "v": "#6E5A2B"
+      },
+      {
+        "id": "ec-green",
+        "label": "Green",
+        "v": "#3E6B48"
+      },
+      {
+        "id": "ec-blue",
+        "label": "Blue",
+        "v": "#3C6592"
+      },
+      {
+        "id": "ec-grey",
+        "label": "Grey",
+        "v": "#5E6A72"
+      }
+    ],
+    "clothing": [
+      {
+        "id": "cc-lake",
+        "v": "#1E6B73"
+      },
+      {
+        "id": "cc-rust",
+        "v": "#B5562E"
+      },
+      {
+        "id": "cc-iris",
+        "v": "#5B4FA8"
+      },
+      {
+        "id": "cc-moss",
+        "v": "#2E7543"
+      },
+      {
+        "id": "cc-rose",
+        "v": "#A33E6B"
+      },
+      {
+        "id": "cc-sky",
+        "v": "#2D5C9E"
+      },
+      {
+        "id": "cc-ochre",
+        "v": "#8A6A12"
+      },
+      {
+        "id": "cc-slate",
+        "v": "#4E5A63"
+      },
+      {
+        "id": "cc-ink",
+        "v": "#14202B"
+      },
+      {
+        "id": "cc-oat",
+        "v": "#D9CFBF"
+      },
+      {
+        "id": "cc-snow",
+        "v": "#F4F2EC"
+      },
+      {
+        "id": "cc-cloudberry",
+        "v": "#E8A33D"
+      }
+    ],
+    "background": [
+      {
+        "id": "bg-paper",
+        "v": "#EDEAE3"
+      },
+      {
+        "id": "bg-lake",
+        "v": "#DCECEC"
+      },
+      {
+        "id": "bg-rust",
+        "v": "#F4E1D6"
+      },
+      {
+        "id": "bg-iris",
+        "v": "#E6E3F5"
+      },
+      {
+        "id": "bg-moss",
+        "v": "#DDEDE1"
+      },
+      {
+        "id": "bg-rose",
+        "v": "#F3DFE8"
+      },
+      {
+        "id": "bg-sky",
+        "v": "#DEE7F4"
+      },
+      {
+        "id": "bg-ochre",
+        "v": "#F1E8CF"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "R-HW-001",
+      "type": "hide",
+      "when": {
+        "headwear": [
+          "hw-hijab"
+        ]
+      },
+      "hide": [
+        "hairBack",
+        "hairFront",
+        "ears",
+        "earItem",
+        "hood"
+      ],
+      "note": "A hijab covers hair, ears and the hood. The hair choice is kept in the config and returns if the hijab is removed."
+    },
+    {
+      "id": "R-HW-002",
+      "type": "hide",
+      "when": {
+        "headwear": [
+          "hw-turban"
+        ]
+      },
+      "hide": [
+        "hairBack",
+        "hairFront"
+      ],
+      "note": "A turban covers the hair. Facial hair stays."
+    },
+    {
+      "id": "R-HW-003",
+      "type": "clip",
+      "when": {
+        "headwear": [
+          "hw-beanie",
+          "hw-cap"
+        ]
+      },
+      "clip": "hairFront",
+      "note": "Hats cover the top of the hair; the front hair is clipped at the brim line, longer hair still shows below."
+    },
+    {
+      "id": "R-HW-004",
+      "type": "hide",
+      "when": {
+        "headwear": [
+          "hw-beanie",
+          "hw-cap",
+          "hw-turban",
+          "hw-hijab"
+        ],
+        "hairTag": "volume-top"
+      },
+      "hide": [
+        "hairBack"
+      ],
+      "note": "Top buns and coily puffs sit inside the hat or covering."
+    },
+    {
+      "id": "R-AU-001",
+      "type": "forbid",
+      "when": {
+        "headwear": [
+          "hw-turban"
+        ],
+        "audio": [
+          "audio-headphones"
+        ]
+      },
+      "note": "Over-ear headphones cannot sit on a turban convincingly. The picker disables headphones and explains why."
+    },
+    {
+      "id": "R-AU-002",
+      "type": "hide",
+      "when": {
+        "audio": [
+          "audio-headphones"
+        ]
+      },
+      "hide": [
+        "earItem"
+      ],
+      "note": "Ear cups cover earrings and hearing aids."
+    },
+    {
+      "id": "R-HW-005",
+      "type": "forbid",
+      "when": {
+        "headwear": [
+          "hw-beanie",
+          "hw-cap"
+        ],
+        "hair": [
+          "hair-afro"
+        ]
+      },
+      "note": "The afro volume cannot read under a fitted hat at small sizes. Disabled pending a dedicated under-hat variant (backlog AV-14)."
+    },
+    {
+      "id": "R-CL-001",
+      "type": "hide",
+      "when": {
+        "outfit": [
+          "top-hoodie"
+        ],
+        "hairTag": "long"
+      },
+      "hide": [
+        "hood"
+      ],
+      "note": "Long hair hides the hood behind the neck."
+    },
+    {
+      "id": "R-QA-001",
+      "type": "warn",
+      "check": "skinBgContrast",
+      "note": "Face edge (fill or rim) must reach >= 1.4:1 against the background tint. Warn and suggest another background."
+    },
+    {
+      "id": "R-QA-002",
+      "type": "warn",
+      "check": "hairBgContrast",
+      "note": "Hair silhouette against background >= 1.15:1, or the head shape is lost at 32 px."
+    }
+  ],
+  "expressions": [
+    "neutral",
+    "smile",
+    "laugh",
+    "surprised",
+    "focused",
+    "thinking",
+    "resting",
+    "wink"
+  ]
+}

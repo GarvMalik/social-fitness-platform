@@ -49,6 +49,7 @@ Rules that hid layers (expected behaviour): R-HW-001 hijab × 298 layer-hides, R
 | F7 | Low | The wave hand in the rig is small and stubby | Open: redraw in Phase 4 |
 | F8 | Info | Ears in the Rive rig have no rim yet (prototype ears do) | Open: add in the next rig revision |
 | F9 | Process | Hijab, turban and textured-hair art have not been reviewed by people who wear them | Open: recruit reviewers before beta |
+| F10 | High | Drawing faults seen in the app (2026-12-21): lopsided locs and braids, a jaw kink on every face, a round blob for the hood, a knit band wider than the body, features hard to see on deep skin tones, a mostly hidden hearing aid | **Fixed** in catalogue 0.1.1 (ids unchanged). The Rive rig still uses the 0.1.0 drawings |
 
 ## 3. Visual QA process
 
