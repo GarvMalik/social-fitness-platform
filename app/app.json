@@ -28,11 +28,51 @@
       "expo-router",
       "expo-status-bar",
       "expo-sqlite",
-      "expo-localization"
+      "expo-localization",
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Talkoot uses the camera so you can add a photo to a check-in. Photos are only shared with your groups.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Talkoot lets you choose a photo for a check-in. Photos are only shared with your groups.",
+          "cameraPermission": "Talkoot uses the camera so you can add a photo to a check-in. Photos are only shared with your groups.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-asset",
+      "expo-sharing",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Talkoot uses your location while you track a walk, run or ride, to measure its distance and pace. Your route is not saved or shared."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "Talkoot saves your check-in card to Photos only when you tap Save image.",
+          "granularPermissions": [
+            "photo"
+          ],
+          "isAccessMediaLocationEnabled": false
+        }
+      ]
     ],
     "scheme": "talkoot",
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bdd4e893-316e-48df-b9cf-f330999080b7"
+      }
     }
   }
 }

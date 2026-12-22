@@ -1,0 +1,4 @@
+name: talkoot-avatar-rig
+main: Avatar
+exclude:
+  - captures/**

@@ -1,0 +1,27 @@
+<Artboard width="240" height="240" name="hairfront-bun" id="0:1">
+    <Shape x="120" y="55" opacity="0.45" name="path">
+        <PointsPath name="Path">
+            <CubicDetachedVertex x="-30" y="7" outRotation="-0.785398" outDistance="14.1421"/>
+            <CubicDetachedVertex x="0" y="-7" inRotation="3.14159" inDistance="8"/>
+        </PointsPath>
+        <PointsPath name="Path">
+            <CubicDetachedVertex x="30" y="7" outRotation="-2.35619" outDistance="14.1421"/>
+            <CubicDetachedVertex x="0" y="-7" inRotation="0" inDistance="8"/>
+        </PointsPath>
+        <Stroke thickness="2" cap="round" join="round" name="Stroke">
+            <SolidColor colorValue="FF2C2018" name="Color"/>
+        </Stroke>
+    </Shape>
+    <Shape x="120" y="74" name="path">
+        <PointsPath isClosed="true" name="Path">
+            <CubicDetachedVertex x="-52" y="32" inRotation="-1.40565" inDistance="24.3311" outRotation="-1.66146" outDistance="44.1814"/>
+            <CubicMirroredVertex x="0" y="-32" rotation="0" distance="30"/>
+            <CubicDetachedVertex x="52" y="32" inRotation="-1.48014" inDistance="44.1814" outRotation="-1.72345" outDistance="26.3059"/>
+            <CubicDetachedVertex x="28" y="-12" inRotation="0.463648" inDistance="13.4164" outRotation="2.78282" outDistance="17.088"/>
+            <CubicDetachedVertex x="-30" y="-14" inRotation="0.463648" inDistance="17.8885" outRotation="2.35619" outDistance="14.1421"/>
+        </PointsPath>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+</Artboard>

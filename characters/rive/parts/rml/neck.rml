@@ -1,0 +1,13 @@
+<Artboard width="240" height="240" name="neck" id="0:1">
+    <Shape x="120" y="169" name="path">
+        <PointsPath isClosed="true" name="Path">
+            <StraightVertex x="-16" y="-23"/>
+            <StraightVertex x="16" y="-23"/>
+            <StraightVertex x="16" y="23"/>
+            <StraightVertex x="-16" y="23"/>
+        </PointsPath>
+        <Fill name="Fill">
+            <SolidColor colorValue="FFC78E5F" name="Color"/>
+        </Fill>
+    </Shape>
+</Artboard>

@@ -1,0 +1,8 @@
+name: panu
+workspace: 1765604  # garv
+logs:
+  file: build/rive.log
+  problems: build/problems.log
+push:
+  projectId: 2108274
+  fileId: 2808028

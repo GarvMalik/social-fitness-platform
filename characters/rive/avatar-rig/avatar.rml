@@ -1,0 +1,834 @@
+<Rive version="1" kind="fragment">
+    <!--
+      Talkoot shared avatar rig: feasibility spike v0.1 (2026-12-19).
+      One artboard serves every user. Appearance = view-model data:
+        - each part slot is a Solo whose active child is bound to a number (0-based child index)
+        - every colour is bound to a view-model colour (the app computes shades)
+      Compatibility rules are NOT in the rig. The app resolves them first (characters/explorations/lib/avatar.js
+      today, a shared TS package later) and passes resolved slot indices, so the rig stays dumb and reusable.
+      Draw order: the first declared child paints on top.
+    -->
+    <Artboard defaultStateMachineId="0:7" styleId="0:3" viewModelId="0:40" width="240" height="240" name="Avatar" id="0:2">
+        <LayoutComponentStyle name="Avatar Style" id="0:3"/>
+
+        <Node x="13" y="22" scaleX="0.89" scaleY="0.89" name="Rig" id="0:200">
+            <!-- Gesture hand: hidden until the wave trigger. Pivot at the wrist end of the sleeve. -->
+            <Node x="196" y="214" rotation="-0.3" opacity="0" name="Hand" id="0:204">
+                <Shape x="0" y="-66" name="Palm">
+                    <Ellipse width="26" height="28" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FFE2B287" name="skin"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="37"/></SolidColor></Fill>
+                </Shape>
+                <Shape x="0" y="-30" name="Sleeve">
+                    <Rectangle width="26" height="62" cornerRadiusTL="12" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF1E6B73" name="outfit"><DataBindContext sourcePathIds="0:40-0:45" propertyKey="37"/></SolidColor></Fill>
+                </Shape>
+            </Node>
+
+            <Node name="Head" id="0:201">
+                <Solo activeComponentId="0:141" name="Headwear" id="0:140">
+                <DataBindContext sourcePathIds="0:40-0:54" propertyKey="296"/>
+                <Node name="None" id="0:141"/>
+                <Node name="Beanie" id="0:142">
+                    <Shape x="120" y="26" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="18" height="18" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FFC47858" name="Color"/>
+                        </Fill>
+                    </Shape>
+                    <Shape x="122" y="82" opacity="0.6" name="path">
+                        <PointsPath name="Path">
+                            <StraightVertex x="-48" y="-6"/>
+                            <StraightVertex x="-48" y="6"/>
+                        </PointsPath>
+                        <PointsPath name="Path">
+                            <StraightVertex x="-36" y="-6"/>
+                            <StraightVertex x="-36" y="6"/>
+                        </PointsPath>
+                        <PointsPath name="Path">
+                            <StraightVertex x="-24" y="-6"/>
+                            <StraightVertex x="-24" y="6"/>
+                        </PointsPath>
+                        <PointsPath name="Path">
+                            <StraightVertex x="-12" y="-6"/>
+                            <StraightVertex x="-12" y="6"/>
+                        </PointsPath>
+                        <PointsPath name="Path">
+                            <StraightVertex x="0" y="-6"/>
+                            <StraightVertex x="0" y="6"/>
+                        </PointsPath>
+                        <PointsPath name="Path">
+                            <StraightVertex x="12" y="-6"/>
+                            <StraightVertex x="12" y="6"/>
+                        </PointsPath>
+                        <PointsPath name="Path">
+                            <StraightVertex x="24" y="-6"/>
+                            <StraightVertex x="24" y="6"/>
+                        </PointsPath>
+                        <PointsPath name="Path">
+                            <StraightVertex x="36" y="-6"/>
+                            <StraightVertex x="36" y="6"/>
+                        </PointsPath>
+                        <PointsPath name="Path">
+                            <StraightVertex x="48" y="-4"/>
+                            <StraightVertex x="48" y="6"/>
+                        </PointsPath>
+                        <Stroke thickness="2" cap="round" join="round" name="Stroke">
+                            <SolidColor colorValue="FF7B3A1F" name="Color"/>
+                        </Stroke>
+                    </Shape>
+                    <Shape x="120" y="82" name="rect">
+                        <Rectangle originX="0.5" originY="0.5" width="120" height="20" cornerRadiusTL="8" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF9A4927" name="Color"/>
+                        </Fill>
+                    </Shape>
+                    <Shape x="120" y="56" name="path">
+                        <PointsPath isClosed="true" name="Path">
+                            <CubicDetachedVertex x="-56" y="28" outRotation="-1.62075" outDistance="40.05"/>
+                            <CubicMirroredVertex x="0" y="-28" rotation="0" distance="30"/>
+                            <CubicDetachedVertex x="56" y="28" inRotation="-1.52084" inDistance="40.05"/>
+                        </PointsPath>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FFB5562E" name="Color"/>
+                        </Fill>
+                    </Shape>
+                </Node>
+            </Solo>
+                <Solo activeComponentId="0:111" name="Hair front" id="0:110">
+                <DataBindContext sourcePathIds="0:40-0:51" propertyKey="296"/>
+                <Node name="None" id="0:111"/>
+                <Node name="Crop" id="0:112">
+                    <Shape x="120" y="74" name="path">
+                        <PointsPath isClosed="true" name="Path">
+                            <CubicDetachedVertex x="-52" y="32" inRotation="-1.2925" inDistance="14.5602" outRotation="-1.66146" outDistance="44.1814"/>
+                            <CubicMirroredVertex x="0" y="-32" rotation="0" distance="30"/>
+                            <CubicDetachedVertex x="52" y="32" inRotation="-1.48014" inDistance="44.1814" outRotation="-1.81578" outDistance="16.4924"/>
+                            <CubicDetachedVertex x="28" y="-2" inRotation="0.463648" inDistance="13.4164" outRotation="2.78282" outDistance="17.088"/>
+                            <CubicDetachedVertex x="-30" y="-4" inRotation="0.463648" inDistance="17.8885" outRotation="2.35619" outDistance="14.1421"/>
+                        </PointsPath>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                </Node>
+                <Node name="Long" id="0:113">
+                    <Shape x="120" y="85" name="path">
+                        <PointsPath isClosed="true" name="Path">
+                            <CubicDetachedVertex x="-52" y="43" inRotation="-1.46014" inDistance="18.1108" outRotation="-1.69142" outDistance="66.4831"/>
+                            <CubicMirroredVertex x="0" y="-43" rotation="0" distance="32"/>
+                            <CubicDetachedVertex x="52" y="43" inRotation="-1.45017" inDistance="66.4831" outRotation="-1.63322" outDistance="32.0624"/>
+                            <CubicDetachedVertex x="2" y="-23" inRotation="0.305879" inDistance="39.8497" outRotation="2.03444" outDistance="8.94427"/>
+                            <CubicDetachedVertex x="-36" y="1" inRotation="-0.291457" inDistance="20.8806" outRotation="2.24554" outDistance="12.8062"/>
+                        </PointsPath>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                </Node>
+                <Node name="Afro" id="0:114">
+                    <Shape x="167" y="80.9" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="158.3" y="65.9" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="145" y="54.7" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="128.7" y="48.8" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="111.3" y="48.8" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="95" y="54.7" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="81.7" y="65.9" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="73" y="80.9" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="22" height="22" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="120" y="74" name="path">
+                        <PointsPath isClosed="true" name="Path">
+                            <CubicDetachedVertex x="-52" y="32" inRotation="-1.32582" inDistance="16.4924" outRotation="-1.66146" outDistance="44.1814"/>
+                            <CubicMirroredVertex x="0" y="-32" rotation="0" distance="30"/>
+                            <CubicDetachedVertex x="52" y="32" inRotation="-1.48014" inDistance="44.1814" outRotation="-1.78947" outDistance="18.4391"/>
+                            <CubicDetachedVertex x="28" y="-4" inRotation="0.463648" inDistance="13.4164" outRotation="2.78282" outDistance="17.088"/>
+                            <CubicDetachedVertex x="-30" y="-6" inRotation="0.463648" inDistance="17.8885" outRotation="2.35619" outDistance="14.1421"/>
+                        </PointsPath>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                </Node>
+                <Node name="Bun" id="0:115">
+                    <Shape x="120" y="55" opacity="0.45" name="path">
+                        <PointsPath name="Path">
+                            <CubicDetachedVertex x="-30" y="7" outRotation="-0.785398" outDistance="14.1421"/>
+                            <CubicDetachedVertex x="0" y="-7" inRotation="3.14159" inDistance="8"/>
+                        </PointsPath>
+                        <PointsPath name="Path">
+                            <CubicDetachedVertex x="30" y="7" outRotation="-2.35619" outDistance="14.1421"/>
+                            <CubicDetachedVertex x="0" y="-7" inRotation="0" inDistance="8"/>
+                        </PointsPath>
+                        <Stroke thickness="2" cap="round" join="round" name="Stroke">
+                            <SolidColor colorValue="FF2C2018" name="hairShade"><DataBindContext sourcePathIds="0:40-0:44" propertyKey="37"/></SolidColor>
+                        </Stroke>
+                    </Shape>
+                    <Shape x="120" y="74" name="path">
+                        <PointsPath isClosed="true" name="Path">
+                            <CubicDetachedVertex x="-52" y="32" inRotation="-1.40565" inDistance="24.3311" outRotation="-1.66146" outDistance="44.1814"/>
+                            <CubicMirroredVertex x="0" y="-32" rotation="0" distance="30"/>
+                            <CubicDetachedVertex x="52" y="32" inRotation="-1.48014" inDistance="44.1814" outRotation="-1.72345" outDistance="26.3059"/>
+                            <CubicDetachedVertex x="28" y="-12" inRotation="0.463648" inDistance="13.4164" outRotation="2.78282" outDistance="17.088"/>
+                            <CubicDetachedVertex x="-30" y="-14" inRotation="0.463648" inDistance="17.8885" outRotation="2.35619" outDistance="14.1421"/>
+                        </PointsPath>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                </Node>
+            </Solo>
+                <Node name="Brows">
+                    <Shape x="100" y="94" name="Brow L">
+                        <Rectangle width="17" height="3.6" cornerRadiusTL="1.8" name="Path"/>
+                        <Fill name="Fill"><SolidColor colorValue="FF2C2018" name="hairShade"><DataBindContext sourcePathIds="0:40-0:44" propertyKey="37"/></SolidColor></Fill>
+                    </Shape>
+                    <Shape x="140" y="94" name="Brow R">
+                        <Rectangle width="17" height="3.6" cornerRadiusTL="1.8" name="Path"/>
+                        <Fill name="Fill"><SolidColor colorValue="FF2C2018" name="hairShade"><DataBindContext sourcePathIds="0:40-0:44" propertyKey="37"/></SolidColor></Fill>
+                    </Shape>
+                </Node>
+                <!-- Eyes: one node so a single scaleY key blinks both. Pivot on the eye line. -->
+                <Node x="120" y="110" name="Eyes" id="0:202">
+                    <Shape x="-18.4" y="-2" name="Glint L">
+                        <Ellipse width="2.8" height="2.8" name="Path"/>
+                        <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+                    </Shape>
+                    <Shape x="21.6" y="-2" name="Glint R">
+                        <Ellipse width="2.8" height="2.8" name="Path"/>
+                        <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+                    </Shape>
+                    <Shape x="-20" y="0" name="Eye L">
+                        <Ellipse width="9.2" height="11.2" name="Path"/>
+                        <Fill name="Fill"><SolidColor colorValue="FF14202B" name="Color"/></Fill>
+                    </Shape>
+                    <Shape x="20" y="0" name="Eye R">
+                        <Ellipse width="9.2" height="11.2" name="Path"/>
+                        <Fill name="Fill"><SolidColor colorValue="FF14202B" name="Color"/></Fill>
+                    </Shape>
+                </Node>
+                <Node name="Mouth">
+                <Node name="Group">
+                <Shape x="120" y="140.25" name="path">
+                    <PointsPath name="Path">
+                        <CubicDetachedVertex x="-9" y="-2.25" outRotation="0.785398" outDistance="8.48528"/>
+                        <CubicDetachedVertex x="9" y="-2.25" inRotation="2.35619" inDistance="8.48528"/>
+                    </PointsPath>
+                    <Stroke thickness="3.2" cap="round" join="round" name="Stroke">
+                        <SolidColor colorValue="FF14202B" name="Color"/>
+                    </Stroke>
+                </Shape>
+            </Node>
+                </Node>
+                <Node name="Nose">
+                <Shape x="120" y="124" name="ellipse">
+                <Ellipse originX="0.5" originY="0.5" width="9" height="6.8" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFC78E5F" name="skinShade"><DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/></SolidColor>
+                </Fill>
+            </Shape>
+                </Node>
+                <Solo activeComponentId="0:131" name="Facial hair" id="0:130">
+                <DataBindContext sourcePathIds="0:40-0:53" propertyKey="296"/>
+                <Node name="None" id="0:131"/>
+                <Node name="Short beard" id="0:132">
+                    <Shape x="120" y="133.55" name="path">
+                        <PointsPath isClosed="true" name="Path">
+                            <CubicDetachedVertex x="-13" y="2.45001" inRotation="-0.16515" inDistance="4.05518" outRotation="-0.862171" outDistance="6.14637"/>
+                            <CubicDetachedVertex x="0" y="-1.54999" inRotation="-2.7367" inDistance="5.07718" outRotation="-0.404892" outDistance="5.07718"/>
+                            <CubicDetachedVertex x="13" y="2.45001" inRotation="-2.27942" inDistance="6.14637" outRotation="-2.97644" outDistance="4.05518"/>
+                            <CubicDetachedVertex x="0" y="2.45001" inRotation="-0.141898" inDistance="4.71404" outRotation="-2.99969" outDistance="4.71404"/>
+                        </PointsPath>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="120" y="141.625" name="path">
+                        <PointsPath isClosed="true" name="Path">
+                            <CubicDetachedVertex x="-45" y="-17.625" outRotation="1.5708" outDistance="47"/>
+                            <CubicDetachedVertex x="45" y="-17.625" inRotation="1.5708" inDistance="47"/>
+                            <CubicDetachedVertex x="39" y="-17.625" outRotation="2.19754" outDistance="35.805"/>
+                            <CubicDetachedVertex x="-39" y="-17.625" inRotation="0.944053" inDistance="35.805"/>
+                        </PointsPath>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                </Node>
+            </Solo>
+                <Solo activeComponentId="0:101" name="Face" id="0:100">
+                <DataBindContext sourcePathIds="0:40-0:50" propertyKey="296"/>
+                <Node name="Oval" id="0:101">
+                    <Shape x="120" y="105.75" name="path">
+                        <PointsPath isClosed="true" name="Path">
+                            <CubicDetachedVertex x="-50" y="-1.75" inRotation="1.63322" inDistance="16.0312" outRotation="-1.5708" outDistance="30.9279"/>
+                            <CubicMirroredVertex x="-7.62939e-06" y="-57.75" rotation="0" distance="27.6142"/>
+                            <CubicDetachedVertex x="50" y="-1.75" inRotation="-1.5708" inDistance="30.9279" outRotation="1.50838" outDistance="16.0312"/>
+                            <CubicDetachedVertex x="45" y="34.25" inRotation="-1.49949" inDistance="14.0357" outRotation="1.83705" outDistance="11.4018"/>
+                            <CubicDetachedVertex x="16" y="56.75" inRotation="-0.0624188" inDistance="8.01561" outRotation="3.01724" outDistance="10.7497"/>
+                            <CubicDetachedVertex x="-16" y="56.75" inRotation="0.124355" inDistance="10.7497" outRotation="-3.07917" outDistance="8.01561"/>
+                            <CubicDetachedVertex x="-45" y="34.25" inRotation="1.30454" inDistance="11.4018" outRotation="-1.6421" outDistance="14.0357"/>
+                        </PointsPath>
+                        <Stroke thickness="2.2" name="Rim">
+                        <SolidColor colorValue="FFAF7D53" name="skinRim"><DataBindContext sourcePathIds="0:40-0:48" propertyKey="37"/></SolidColor>
+                    </Stroke>
+                    <Fill name="Fill">
+                            <SolidColor colorValue="FFE2B287" name="skin"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                </Node>
+                <Node name="Round" id="0:102">
+                    <Shape x="120" y="104.25" name="path">
+                        <PointsPath isClosed="true" name="Path">
+                            <CubicDetachedVertex x="-50" y="-0.25" inRotation="1.63322" inDistance="16.0312" outRotation="-1.5708" outDistance="30.9279"/>
+                            <CubicMirroredVertex x="0" y="-56.25" rotation="0" distance="27.6142"/>
+                            <CubicDetachedVertex x="50" y="-0.25" inRotation="-1.5708" inDistance="30.9279" outRotation="1.50838" outDistance="16.0312"/>
+                            <CubicDetachedVertex x="50" y="33.75" inRotation="-1.49949" inDistance="14.0357" outRotation="1.83705" outDistance="11.4018"/>
+                            <CubicDetachedVertex x="25" y="55.25" inRotation="-0.0624188" inDistance="8.01561" outRotation="3.06176" outDistance="16.7199"/>
+                            <CubicDetachedVertex x="-25" y="55.25" inRotation="0.0798297" inDistance="16.7199" outRotation="-3.07917" outDistance="8.01561"/>
+                            <CubicDetachedVertex x="-50" y="33.75" inRotation="1.30454" inDistance="11.4018" outRotation="-1.6421" outDistance="14.0357"/>
+                        </PointsPath>
+                        <Stroke thickness="2.2" name="Rim">
+                        <SolidColor colorValue="FFAF7D53" name="skinRim"><DataBindContext sourcePathIds="0:40-0:48" propertyKey="37"/></SolidColor>
+                    </Stroke>
+                    <Fill name="Fill">
+                            <SolidColor colorValue="FFE2B287" name="skin"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                </Node>
+                <Node name="Square" id="0:103">
+                    <Shape x="120" y="105.25" name="path">
+                        <PointsPath isClosed="true" name="Path">
+                            <CubicDetachedVertex x="-50" y="-1.25" inRotation="1.63322" inDistance="16.0312" outRotation="-1.5708" outDistance="30.9279"/>
+                            <CubicMirroredVertex x="0" y="-57.25" rotation="0" distance="27.6142"/>
+                            <CubicDetachedVertex x="50" y="-1.25" inRotation="-1.5708" inDistance="30.9279" outRotation="1.50838" outDistance="16.0312"/>
+                            <CubicDetachedVertex x="50" y="42.75" inRotation="-1.49949" inDistance="14.0357" outRotation="1.83705" outDistance="11.4018"/>
+                            <CubicDetachedVertex x="31" y="56.25" inRotation="-0.0624188" inDistance="8.01561" outRotation="3.07717" outDistance="20.7096"/>
+                            <CubicDetachedVertex x="-31" y="56.25" inRotation="0.0644266" inDistance="20.7096" outRotation="-3.07917" outDistance="8.01561"/>
+                            <CubicDetachedVertex x="-50" y="42.75" inRotation="1.30454" inDistance="11.4018" outRotation="-1.6421" outDistance="14.0357"/>
+                        </PointsPath>
+                        <Stroke thickness="2.2" name="Rim">
+                        <SolidColor colorValue="FFAF7D53" name="skinRim"><DataBindContext sourcePathIds="0:40-0:48" propertyKey="37"/></SolidColor>
+                    </Stroke>
+                    <Fill name="Fill">
+                            <SolidColor colorValue="FFE2B287" name="skin"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                </Node>
+            </Solo>
+                <Node name="Ears">
+                <Shape x="171" y="112" name="path">
+                <PointsPath name="Path">
+                    <CubicDetachedVertex x="-1" y="-6" outRotation="0.982793" outDistance="4.8074"/>
+                    <CubicDetachedVertex x="-1" y="6" inRotation="-0.982793" inDistance="4.8074"/>
+                </PointsPath>
+                <Stroke thickness="2" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFC78E5F" name="skinShade"><DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/></SolidColor>
+                </Stroke>
+            </Shape>
+            <Shape x="171" y="112" name="ellipse">
+                <Ellipse originX="0.5" originY="0.5" width="16" height="22" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFE2B287" name="skin"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="37"/></SolidColor>
+                </Fill>
+            </Shape>
+            <Shape x="69" y="112" name="path">
+                <PointsPath name="Path">
+                    <CubicDetachedVertex x="1" y="-6" outRotation="2.1588" outDistance="4.8074"/>
+                    <CubicDetachedVertex x="1" y="6" inRotation="-2.1588" inDistance="4.8074"/>
+                </PointsPath>
+                <Stroke thickness="2" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFC78E5F" name="skinShade"><DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/></SolidColor>
+                </Stroke>
+            </Shape>
+            <Shape x="69" y="112" name="ellipse">
+                <Ellipse originX="0.5" originY="0.5" width="16" height="22" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFE2B287" name="skin"><DataBindContext sourcePathIds="0:40-0:41" propertyKey="37"/></SolidColor>
+                </Fill>
+            </Shape>
+                </Node>
+            </Node>
+
+            <Node name="Torso" id="0:203">
+                <Node name="Outfit">
+                <Shape x="120" y="188.25" name="path">
+                <PointsPath name="Path">
+                    <CubicDetachedVertex x="-20" y="-3.25" outRotation="0.576375" outDistance="15.9025"/>
+                    <CubicDetachedVertex x="20" y="-3.25" inRotation="2.56522" inDistance="15.9025"/>
+                </PointsPath>
+                <Stroke thickness="3" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FF17535A" name="outfitShade"><DataBindContext sourcePathIds="0:40-0:46" propertyKey="37"/></SolidColor>
+                </Stroke>
+            </Shape>
+            <Shape x="120" y="214" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <CubicDetachedVertex x="-84" y="30" outRotation="-1.5708" outDistance="38"/>
+                    <CubicDetachedVertex x="-20" y="-30" inRotation="3.03094" inDistance="36.2215" outRotation="0.540419" outDistance="15.5492"/>
+                    <CubicDetachedVertex x="20" y="-30" inRotation="2.60117" inDistance="15.5492" outRotation="0.110657" outDistance="36.2215"/>
+                    <CubicDetachedVertex x="84" y="30" inRotation="-1.5708" inDistance="38"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF1E6B73" name="outfit"><DataBindContext sourcePathIds="0:40-0:45" propertyKey="37"/></SolidColor>
+                </Fill>
+            </Shape>
+                </Node>
+                <Node name="Neck">
+                <Shape x="120" y="169" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="-16" y="-23"/>
+                    <StraightVertex x="16" y="-23"/>
+                    <StraightVertex x="16" y="23"/>
+                    <StraightVertex x="-16" y="23"/>
+                </PointsPath>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFC78E5F" name="skinShade"><DataBindContext sourcePathIds="0:40-0:42" propertyKey="37"/></SolidColor>
+                </Fill>
+            </Shape>
+                </Node>
+            </Node>
+
+            <Solo activeComponentId="0:121" name="Hair back" id="0:120">
+                <DataBindContext sourcePathIds="0:40-0:52" propertyKey="296"/>
+                <Node name="None" id="0:121"/>
+                <Node name="Crop (none)" id="0:122"/>
+                <Node name="Long" id="0:123">
+                    <Shape x="120" y="134" name="path">
+                        <PointsPath isClosed="true" name="Path">
+                            <CubicDetachedVertex x="-56" y="-34" outRotation="-1.69515" outDistance="48.3735"/>
+                            <CubicMirroredVertex x="0" y="-96" rotation="0" distance="32"/>
+                            <CubicDetachedVertex x="56" y="-34" inRotation="-1.44644" inDistance="48.3735"/>
+                            <StraightVertex x="64" y="96"/>
+                            <StraightVertex x="-64" y="96"/>
+                        </PointsPath>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                </Node>
+                <Node name="Afro" id="0:124">
+                    <Shape x="120" y="96" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="140" height="140" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="183.8" y="78.9" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="177.2" y="63" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="166.7" y="49.3" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="153" y="38.8" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="137.1" y="32.2" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="120" y="30" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="102.9" y="32.2" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="87" y="38.8" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="73.3" y="49.3" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="62.8" y="63" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="56.2" y="78.9" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="54" y="96" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="56.2" y="113.1" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="62.8" y="129" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="73.3" y="142.7" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="87" y="153.2" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="102.9" y="159.8" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="120" y="162" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="137.1" y="159.8" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="153" y="153.2" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="166.7" y="142.7" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="177.2" y="129" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="183.8" y="113.1" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                    <Shape x="186" y="96" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                </Node>
+                <Node name="Bun" id="0:125">
+                    <Shape x="120" y="35" opacity="0.5" name="path">
+                        <PointsPath name="Path">
+                            <CubicDetachedVertex x="-16" y="3" outRotation="-0.785398" outDistance="11.3137"/>
+                            <CubicDetachedVertex x="16" y="3" inRotation="-2.35619" inDistance="11.3137"/>
+                        </PointsPath>
+                        <Stroke thickness="2" cap="round" join="round" name="Stroke">
+                            <SolidColor colorValue="FF2C2018" name="hairShade"><DataBindContext sourcePathIds="0:40-0:44" propertyKey="37"/></SolidColor>
+                        </Stroke>
+                    </Shape>
+                    <Shape x="120" y="40" name="circle">
+                        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+                        <Fill name="Fill">
+                            <SolidColor colorValue="FF3A2A20" name="hair"><DataBindContext sourcePathIds="0:40-0:43" propertyKey="37"/></SolidColor>
+                        </Fill>
+                    </Shape>
+                </Node>
+            </Solo>
+        </Node>
+
+        <Shape x="120" y="120" name="Background">
+            <Ellipse width="240" height="240" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFEDEAE3" name="background"><DataBindContext sourcePathIds="0:40-0:47" propertyKey="37"/></SolidColor></Fill>
+        </Shape>
+
+        <StateMachine name="Avatar" id="0:7">
+            <!-- Layer 1: ambient breathing, or Still when reduced motion is on. -->
+            <StateMachineLayer name="Ambient" id="0:8">
+                <AnyState x="560" y="-120"/>
+                <ExitState x="700" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:401">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:40-0:55" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:402">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:40-0:55" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </EntryState>
+                <AnimationState x="200" y="0" animationId="0:300" id="0:401">
+                    <StateTransition stateToId="0:402" duration="150">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:40-0:55" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="200" y="160" animationId="0:302" id="0:402">
+                    <StateTransition stateToId="0:401" duration="150">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:40-0:55" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- Layer 2: blink, also off under reduced motion. -->
+            <StateMachineLayer name="Blink" id="0:9">
+                <AnyState x="560" y="-120"/>
+                <ExitState x="700" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:411">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:40-0:55" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:412">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:40-0:55" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </EntryState>
+                <AnimationState x="200" y="0" animationId="0:301" id="0:411">
+                    <StateTransition stateToId="0:412">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:40-0:55" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="200" y="160" animationId="0:302" id="0:412">
+                    <StateTransition stateToId="0:411">
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:40-0:55" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- Layer 3: one-shot gestures. The same trigger plays a reduced variant (fade, no swing) under reduced motion. -->
+            <StateMachineLayer name="Gesture" id="0:10">
+                <AnyState x="560" y="-120"/>
+                <ExitState x="700" y="-120"/>
+                <EntryState x="0" y="0">
+                    <StateTransition stateToId="0:421"/>
+                </EntryState>
+                <AnimationState x="200" y="0" animationId="0:305" id="0:421">
+                    <StateTransition stateToId="0:422">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:40-0:56" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:40-0:55" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                    <StateTransition stateToId="0:423">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="0:40-0:56" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator>
+                            <TransitionValueTriggerComparator/>
+                        </TransitionViewModelCondition>
+                        <TransitionViewModelCondition opValue="equal">
+                            <TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="0:40-0:55" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="400" y="0" animationId="0:303" id="0:422">
+                    <StateTransition stateToId="0:421" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+                <AnimationState x="400" y="160" animationId="0:304" id="0:423">
+                    <StateTransition stateToId="0:421" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- Idle breathing: 4.2 s loop, head rises 1.6 px and the torso 0.8 px. Ease in-out. -->
+        <LinearAnimation loopValue="loop" duration="252" name="Idle" id="0:300">
+            <KeyedObject objectId="0:201">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-1.6" frame="126" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="252"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:203">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.8" frame="126" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="252"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Blink: every 5.3 s, 133 ms closed-to-open. -->
+        <LinearAnimation loopValue="loop" duration="318" name="Blink" id="0:301">
+            <KeyedObject objectId="0:202">
+                <KeyedProperty property="scaleY">
+                    <KeyFrameDouble value="1" frame="0"/>
+                    <KeyFrameDouble value="1" frame="302" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.1" frame="306" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="310"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation duration="1" name="Still" id="0:302"/>
+
+        <!-- Wave: 1.2 s one-shot (motion.duration.celebrate). Anticipation dip, two swings, settle, fade. -->
+        <LinearAnimation loopValue="oneShot" duration="72" name="Wave" id="0:303">
+            <KeyedObject objectId="0:204">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="6" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="62" interpolationType="linear"/>
+                    <KeyFrameDouble value="0" frame="72"/>
+                </KeyedProperty>
+                <KeyedProperty property="rotation">
+                    <KeyFrameDouble value="-0.2" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.55" frame="18" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.05" frame="34" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.5" frame="50" interpolationType="cubic"><CubicEaseInterpolator x1="0.2" y1="0" x2="0" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.3" frame="66"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Reduced-motion wave: the hand fades in, holds, fades out. Same meaning, no swinging. -->
+        <LinearAnimation loopValue="oneShot" duration="72" name="Wave (reduced)" id="0:304">
+            <KeyedObject objectId="0:204">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="9" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="63" interpolationType="linear"/>
+                    <KeyFrameDouble value="0" frame="72"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation duration="1" name="Rest" id="0:305"/>
+    </Artboard>
+
+    <ViewModel defaultInstanceId="0:60" name="Avatar" id="0:40">
+        <ViewModelPropertyColor name="skin" id="0:41"/>
+        <ViewModelPropertyColor name="skinShade" id="0:42"/>
+        <ViewModelPropertyColor name="hair" id="0:43"/>
+        <ViewModelPropertyColor name="hairShade" id="0:44"/>
+        <ViewModelPropertyColor name="outfit" id="0:45"/>
+        <ViewModelPropertyColor name="outfitShade" id="0:46"/>
+        <ViewModelPropertyColor name="background" id="0:47"/>
+        <ViewModelPropertyColor name="skinRim" id="0:48"/>
+        <ViewModelPropertyNumber name="face" id="0:50"/>
+        <ViewModelPropertyNumber name="hairFront" id="0:51"/>
+        <ViewModelPropertyNumber name="hairBack" id="0:52"/>
+        <ViewModelPropertyNumber name="facialHair" id="0:53"/>
+        <ViewModelPropertyNumber name="headwear" id="0:54"/>
+        <ViewModelPropertyBoolean name="reducedMotion" id="0:55"/>
+        <ViewModelPropertyTrigger name="wave" id="0:56"/>
+        <ViewModelInstance exports="true" name="Default" id="0:60">
+            <ViewModelInstanceColor propertyValue="FFE2B287" viewModelPropertyId="0:41"/>
+            <ViewModelInstanceColor propertyValue="FFC78E5F" viewModelPropertyId="0:42"/>
+            <ViewModelInstanceColor propertyValue="FF3A2A20" viewModelPropertyId="0:43"/>
+            <ViewModelInstanceColor propertyValue="FF2C2018" viewModelPropertyId="0:44"/>
+            <ViewModelInstanceColor propertyValue="FF1E6B73" viewModelPropertyId="0:45"/>
+            <ViewModelInstanceColor propertyValue="FF17535A" viewModelPropertyId="0:46"/>
+            <ViewModelInstanceColor propertyValue="FFEDEAE3" viewModelPropertyId="0:47"/>
+            <ViewModelInstanceColor propertyValue="FFAF7D53" viewModelPropertyId="0:48"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:50"/>
+            <ViewModelInstanceNumber propertyValue="2" viewModelPropertyId="0:51"/>
+            <ViewModelInstanceNumber propertyValue="2" viewModelPropertyId="0:52"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:53"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:54"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:55"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:56"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

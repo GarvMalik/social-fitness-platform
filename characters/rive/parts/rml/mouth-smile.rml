@@ -1,0 +1,13 @@
+<Artboard width="240" height="240" name="mouth-smile" id="0:1">
+    <Node name="Group">
+        <Shape x="120" y="140.25" name="path">
+            <PointsPath name="Path">
+                <CubicDetachedVertex x="-9" y="-2.25" outRotation="0.785398" outDistance="8.48528"/>
+                <CubicDetachedVertex x="9" y="-2.25" inRotation="2.35619" inDistance="8.48528"/>
+            </PointsPath>
+            <Stroke thickness="3.2" cap="round" join="round" name="Stroke">
+                <SolidColor colorValue="FF14202B" name="Color"/>
+            </Stroke>
+        </Shape>
+    </Node>
+</Artboard>

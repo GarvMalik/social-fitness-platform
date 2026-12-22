@@ -1,0 +1,28 @@
+name: Big change
+description: Ask everyone before changing the design system, navigation, database, points, privacy or characters.
+title: "Big change: "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you want to change?
+      description: A picture or sketch helps for anything visual.
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+    validations: { required: true }
+  - type: textarea
+    id: where
+    attributes:
+      label: Which screens and files does it affect?
+      description: Your AI tool can search for every place that uses it.
+    validations: { required: true }
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What else did you consider?
+  - type: markdown
+    attributes:
+      value: "**Everyone replies \"I agree\" or says what should change. Building starts when all members have agreed.**"

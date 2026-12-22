@@ -1,0 +1,40 @@
+# The "big change" areas from AGENTS.md, section 4. A pull request that touches one of them
+# needs an approval from an owner other than its author. Add each new project member to every line.
+# GitHub accepts any ONE owner. With three or more members, also raise the number of required
+# approvals in the ruleset on main.
+
+/AGENTS.md                  @GarvMalik
+/CLAUDE.md                  @GarvMalik
+/GEMINI.md                  @GarvMalik
+/CONTRIBUTING.md            @GarvMalik
+/app/AGENTS.md              @GarvMalik
+/app/CLAUDE.md              @GarvMalik
+/.github/                   @GarvMalik
+/.claude/                   @GarvMalik
+/app/.claude/               @GarvMalik
+/scripts/                   @GarvMalik
+/app/scripts/               @GarvMalik
+
+/docs/design/               @GarvMalik
+/docs/product/              @GarvMalik
+/docs/governance/           @GarvMalik
+/docs/characters/           @GarvMalik
+/characters/                @GarvMalik
+/design/                    @GarvMalik
+/app/assets/                @GarvMalik
+/app/src/theme/             @GarvMalik
+/app/src/components/        @GarvMalik
+/app/src/characters/        @GarvMalik
+/app/src/app/**/_layout.tsx @GarvMalik
+
+/supabase/                  @GarvMalik
+/app/src/data/effort*       @GarvMalik
+/app/src/data/game*         @GarvMalik
+/app/src/data/season*       @GarvMalik
+
+/app/package.json           @GarvMalik
+/app/package-lock.json      @GarvMalik
+/app/app.json               @GarvMalik
+/app/eas.json               @GarvMalik
+/app/eslint.config.js       @GarvMalik
+/app/tsconfig.json          @GarvMalik

@@ -1,0 +1,152 @@
+<Artboard width="240" height="240" name="hairback-afro" id="0:1">
+    <Shape x="120" y="96" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="140" height="140" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="183.8" y="78.9" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="177.2" y="63" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="166.7" y="49.3" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="153" y="38.8" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="137.1" y="32.2" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="120" y="30" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="102.9" y="32.2" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="87" y="38.8" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="73.3" y="49.3" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="62.8" y="63" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="56.2" y="78.9" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="54" y="96" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="56.2" y="113.1" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="62.8" y="129" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="73.3" y="142.7" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="87" y="153.2" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="102.9" y="159.8" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="120" y="162" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="137.1" y="159.8" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="153" y="153.2" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="166.7" y="142.7" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="177.2" y="129" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="183.8" y="113.1" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="186" y="96" name="circle">
+        <Ellipse originX="0.5" originY="0.5" width="44" height="44" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+</Artboard>

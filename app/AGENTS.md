@@ -1,3 +1,5 @@
+**First read the project rules in [`../AGENTS.md`](../AGENTS.md)** (design system, big changes, privacy, database). They apply here too.
+
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data

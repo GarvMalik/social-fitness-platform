@@ -1,0 +1,24 @@
+<Artboard width="240" height="240" name="beard-short" id="0:1">
+    <Shape x="120" y="133.55" name="path">
+        <PointsPath isClosed="true" name="Path">
+            <CubicDetachedVertex x="-13" y="2.45001" inRotation="-0.16515" inDistance="4.05518" outRotation="-0.862171" outDistance="6.14637"/>
+            <CubicDetachedVertex x="0" y="-1.54999" inRotation="-2.7367" inDistance="5.07718" outRotation="-0.404892" outDistance="5.07718"/>
+            <CubicDetachedVertex x="13" y="2.45001" inRotation="-2.27942" inDistance="6.14637" outRotation="-2.97644" outDistance="4.05518"/>
+            <CubicDetachedVertex x="0" y="2.45001" inRotation="-0.141898" inDistance="4.71404" outRotation="-2.99969" outDistance="4.71404"/>
+        </PointsPath>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+    <Shape x="120" y="141.625" name="path">
+        <PointsPath isClosed="true" name="Path">
+            <CubicDetachedVertex x="-45" y="-17.625" outRotation="1.5708" outDistance="47"/>
+            <CubicDetachedVertex x="45" y="-17.625" inRotation="1.5708" inDistance="47"/>
+            <CubicDetachedVertex x="39" y="-17.625" outRotation="2.19754" outDistance="35.805"/>
+            <CubicDetachedVertex x="-39" y="-17.625" inRotation="0.944053" inDistance="35.805"/>
+        </PointsPath>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+</Artboard>

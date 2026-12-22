@@ -1,0 +1,8 @@
+<Artboard width="240" height="240" name="nose-button" id="0:1">
+    <Shape x="120" y="124" name="ellipse">
+        <Ellipse originX="0.5" originY="0.5" width="9" height="6.8" name="Path"/>
+        <Fill name="Fill">
+            <SolidColor colorValue="FFC78E5F" name="Color"/>
+        </Fill>
+    </Shape>
+</Artboard>

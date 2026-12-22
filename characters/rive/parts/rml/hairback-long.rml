@@ -1,0 +1,14 @@
+<Artboard width="240" height="240" name="hairback-long" id="0:1">
+    <Shape x="120" y="134" name="path">
+        <PointsPath isClosed="true" name="Path">
+            <CubicDetachedVertex x="-56" y="-34" outRotation="-1.69515" outDistance="48.3735"/>
+            <CubicMirroredVertex x="0" y="-96" rotation="0" distance="32"/>
+            <CubicDetachedVertex x="56" y="-34" inRotation="-1.44644" inDistance="48.3735"/>
+            <StraightVertex x="64" y="96"/>
+            <StraightVertex x="-64" y="96"/>
+        </PointsPath>
+        <Fill name="Fill">
+            <SolidColor colorValue="FF3A2A20" name="Color"/>
+        </Fill>
+    </Shape>
+</Artboard>

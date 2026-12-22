@@ -7,6 +7,8 @@ Working codename: **Talkoot** *(not a brand decision; see [D-017](docs/governanc
 **Current stage:** Phase 0, Discovery. Awaiting founder approval at **Gate 0**.
 **Start here:** [Stage 0 summary and decisions needed](docs/STAGE_0_SUMMARY.md)
 
+**Working on this?** Read [CONTRIBUTING.md](CONTRIBUTING.md) to get set up, and [AGENTS.md](AGENTS.md) for the rules that people and AI tools follow.
+
 ---
 
 ## Document map
@@ -32,6 +34,7 @@ Documents are created when they have real content. Planned documents that don't 
 ### Design
 | Document | Purpose | Status |
 |---|---|---|
+| [Design system](docs/design/DESIGN_SYSTEM.md) | How to build screens: tokens, components, rules | v1 |
 | [Design direction](docs/design/DESIGN_DIRECTION.md) | Deliverable H: principles, Nordic direction, identity, signature visual candidates | Proposal |
 
 ### Engineering
@@ -73,6 +76,6 @@ Documents are created when they have real content. Planned documents that don't 
 **Running the app**
 1. Create a Supabase project in the Stockholm region (eu-north-1), apply `supabase/migrations/`, and set the email OTP template to send a 6-digit code.
 2. Copy `app/.env.example` to `app/.env.local` and fill in the URL and publishable key.
-3. `cd app && npx expo start` (press `w` for web). Without step 2 the app shows a "Backend not connected" screen.
+3. `cd app && npx expo start` (press `w` for web). Without step 2 the app offers demo mode only.
 
-**Built so far (slice 1):** sign-in with emailed code and age confirmation, profile name, list of your groups, create a group, invite by code (share sheet), join by code or `talkoot://join?code=…`, group members, leave group. The schema already includes seasons, weekly commitments, rest weeks, check-ins and the strong-week calculation, but they have no screens yet (slice 2).
+**Built so far:** sign-in with an emailed code, private and public groups, seasons and goals, check-ins with photos, points, chat, workout logging, walk, run and ride tracking, avatars and share cards. Without step 2 you can explore all of it in demo mode.
