@@ -38,6 +38,7 @@ export default function AppLayout() {
       <Stack.Screen name="workout/start" options={{ presentation: 'modal', headerShown: false }} />
       <Stack.Screen name="workout/add" options={{ presentation: 'modal', headerShown: false }} />
       <Stack.Screen name="workout/new-exercise" options={{ presentation: 'modal', headerShown: false }} />
+      <Stack.Screen name="workout/exercise" options={{ presentation: 'modal', headerShown: false }} />
       <Stack.Screen name="workout/finish" options={{ presentation: 'modal', headerShown: false }} />
       <Stack.Screen name="report" options={modal} />
       <Stack.Screen name="join" options={modal} />

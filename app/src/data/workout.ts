@@ -222,6 +222,19 @@ export function replaceExercise(w: LiveWorkout, key: string, exerciseId: string,
   return mapEx(w, key, (e) => ({ ...e, exerciseId, note: '', sets: emptySets(Math.min(6, Math.max(1, previousSets(history, exerciseId).length)), makeId) }));
 }
 
+/**
+ * Fills the sets you haven't touched (not done, both fields empty) with a suggestion. Weight stays empty at 0 kg.
+ * Sets that were lighter than your working weight last time (warm-ups) are left alone.
+ */
+export function fillSets(w: LiveWorkout, key: string, kg: number, reps: number, last: readonly DoneSet[] = []): LiveWorkout {
+  const working = Math.max(0, ...last.map((s) => s.kg));
+  return mapEx(w, key, (e) => {
+    const sets = e.sets.map((s, i) => (s.done || s.kg !== '' || s.reps !== '' || (last[i] && last[i]!.kg < working)
+      ? s : { ...s, kg: kg > 0 ? formatKg(kg) : '', reps: String(reps) }));
+    return sets.every((s, i) => s === e.sets[i]) ? e : { ...e, sets };
+  });
+}
+
 /** A superset with a single exercise left is no superset. */
 function tidySupersets(w: LiveWorkout): LiveWorkout {
   const count = new Map<number, number>();

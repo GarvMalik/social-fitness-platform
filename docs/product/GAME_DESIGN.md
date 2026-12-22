@@ -120,3 +120,9 @@ Added 18 to 22 December 2026. The gym logger follows the same rules as the rest 
 - **Offline is fine.** A workout finished without a connection waits on the phone and checks in by itself later.
   The client key makes the retry safe: it can never count twice. If the server refuses it (for example older than
   48 hours), the detail stays on the phone and you are told why, calmly.
+- **Exercise progress** is private and personal: a chart per exercise (best set, heaviest, volume; reps for
+  bodyweight), personal bests and history, built only from your own log. A dip is framed as normal ("lighter weeks
+  are part of getting stronger"), never as a loss.
+- **Next step** suggests simple double progression: one more rep at the same weight until every working set reaches
+  10, then the smallest weight step and back to 8. After six weeks away it suggests repeating last time. "Use" fills
+  only untouched working sets; warm-ups and anything you typed stay as they are. It is a suggestion, never a target.

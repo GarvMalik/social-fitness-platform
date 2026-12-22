@@ -9,10 +9,12 @@ import { currentExercise, formatClock, formatElapsed } from '@/data/workout';
 import { useApi } from '@/lib/auth';
 import { tap } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
-import { knownCustom } from '@/lib/useWorkoutData';
+import { knownCustom, useWorkoutData } from '@/lib/useWorkoutData';
 import { useNow, useWorkout } from '@/lib/workoutStore';
 import { syncOutbox, useOutbox } from '@/lib/workoutOutbox';
 import type { Gap } from '@/data/routines';
+import { exerciseBests, exerciseSessions, loggedExercises, type NextStep } from '@/data/progress';
+import { formatKg, type DoneSet } from '@/data/workout';
 import { copy } from '@/copy/en';
 import { memberColor, minTouchTarget, radius, space, useTheme } from '@/theme';
 import { BodyMap } from './BodyMap';
@@ -208,6 +210,79 @@ export function GapCard({ gap, missing = gap.missing, onPress }: { gap: Gap; mis
   );
 }
 
+/** "60 kg × 8" or "12 reps" */
+export const setText = (s: DoneSet) => copy.workout.progress.set(s.kg > 0 ? `${formatKg(s.kg)} kg` : '', s.reps);
+
+/**
+ * The next step for an exercise: one more rep, then a small weight step (see data/progress nextStep). A suggestion,
+ * never a target you can fail. `onUse` fills the empty sets; `compact` is the one-line version inside a workout card.
+ */
+export function NextStepCard({ step, onUse, compact = false }: { step: NextStep; onUse?: () => void; compact?: boolean }) {
+  const { color } = useTheme();
+  const n = copy.workout.progress.next;
+  const target = setText(step);
+  const text = step.kind === 'weight' ? n.weight(target) : step.kind === 'repeat' ? n.repeat(target, Math.floor(step.daysAway / 7)) : step.kg > 0 ? n.reps(target) : n.bodyweight(target);
+  return (
+    <View style={[compact ? styles.stepCompact : styles.step, { backgroundColor: color.celebrateSubtle }]} accessible={!onUse} accessibilityLabel={`${n.title}. ${text}`}>
+      <MaterialCommunityIcons name="stairs-up" size={compact ? 18 : 24} color={color.text} aria-hidden />
+      <View style={{ flex: 1, gap: 2 }}>
+        {compact ? null : <Text variant="headline">{n.title}</Text>}
+        <Text variant={compact ? 'footnote' : 'callout'} style={compact ? { fontWeight: '600' } : undefined}>{text}</Text>
+        {compact ? null : <Text variant="footnote" color="textSecondary">{n.last(step.last.map(setText).join(', '))}</Text>}
+      </View>
+      {onUse ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={n.useLabel(target)} onPress={() => { tap(); onUse(); }}
+          style={({ pressed }) => [styles.use, { backgroundColor: color.surface }, pressed && { opacity: 0.7 }]}>
+          <Text variant="footnote" style={{ fontWeight: '700' }}>{n.use}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** "Your lifts" on the You tab: exercises you log most, with your best, each opening its progress screen. */
+export function YourLifts() {
+  const { history, custom } = useWorkoutData();
+  const { color } = useTheme();
+  const [all, setAll] = useState(false);
+  const p = copy.workout.progress;
+  const lifts = loggedExercises(history);
+  if (lifts.length === 0) return null;
+  const shown = all ? lifts : lifts.slice(0, 5);
+  return (
+    <View style={{ gap: space[2] }}>
+      <View style={styles.liftsHead}>
+        <Text variant="eyebrow" color="textTertiary" accessibilityRole="header">{p.lifts}</Text>
+        {lifts.length > 5 ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={all ? copy.common.close : p.allLifts} onPress={() => { tap(); setAll((a) => !a); }} style={styles.retry}>
+            <Text variant="footnote" color="accent" style={{ fontWeight: '700' }}>{all ? copy.common.close : p.seeAll}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <View style={[styles.lifts, { backgroundColor: color.surface, borderColor: color.divider }]}>
+        {shown.map((l, i) => {
+          const x = findExercise(l.exerciseId, custom);
+          const best = exerciseBests(exerciseSessions(history, l.exerciseId));
+          const bestText = best.e1rm ? `${p.best.e1rm}: ${copy.workout.kg(Math.round(best.e1rm.e1rm))}` : best.mostReps ? `${p.best.mostReps}: ${Math.max(...best.mostReps.sets.map((s) => s.reps))}` : '';
+          const sub = [bestText, p.sessions(l.sessions)].filter(Boolean).join(' · ');
+          return (
+            <Pressable key={l.exerciseId} accessibilityRole="button" accessibilityLabel={`${p.open(x.name)}. ${sub}`}
+              onPress={() => router.push({ pathname: '/workout/exercise', params: { id: l.exerciseId } })}
+              style={({ pressed }) => [styles.liftRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.divider }, pressed && { opacity: 0.75 }]}>
+              <ExerciseGlyph exercise={x} size={40} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="headline" numberOfLines={1}>{x.name}</Text>
+                <Text variant="footnote" color="textSecondary" numberOfLines={1}>{sub}</Text>
+              </View>
+              <Icon name="chevron-right" size="md" color="textTertiary" />
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 /** Workouts finished offline, waiting to check in. Reassures, and offers a manual retry. */
 export function OutboxNotice() {
   const api = useApi();
@@ -280,6 +355,12 @@ export function TrophyMark({ size = 22 }: { size?: number }) {
 }
 
 const styles = StyleSheet.create({
+  liftsHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  lifts: { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  liftRow: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[3], paddingVertical: space[2], minHeight: minTouchTarget + 12 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], borderRadius: radius.xl },
+  stepCompact: { flexDirection: 'row', alignItems: 'center', gap: space[2], paddingLeft: space[3], paddingRight: space[1], paddingVertical: 2, borderRadius: radius.md, marginHorizontal: space[3], minHeight: minTouchTarget },
+  use: { minHeight: 36, minWidth: minTouchTarget, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space[3] },
   gapRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   gapIcon: { width: 44, height: 44, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
   gapChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[1] },

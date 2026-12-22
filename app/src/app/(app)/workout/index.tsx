@@ -10,7 +10,7 @@ import { ActionSheet, type SheetAction } from '@/components/Sheet';
 import { EmptyState } from '@/components/EmptyState';
 import { confirm, useToast } from '@/components/Feedback';
 import {
-  Elapsed, ExerciseGlyph, MuscleDistribution, NewBestToast, RestCountdown, SheetModal, TrophyMark,
+  Elapsed, ExerciseGlyph, MuscleDistribution, NewBestToast, NextStepCard, RestCountdown, SheetModal, TrophyMark,
 } from '@/components/WorkoutParts';
 import { useApi } from '@/lib/auth';
 import { closeModal } from '@/lib/nav';
@@ -19,10 +19,11 @@ import { useGameUi } from '@/lib/prefs';
 import { useGroupGap, useWorkoutData } from '@/lib/useWorkoutData';
 import { makeId, useWorkout, workoutStore } from '@/lib/workoutStore';
 import { findExercise, type Exercise } from '@/data/exercises';
+import { exerciseSessions, nextStep } from '@/data/progress';
 import {
   addSet, adjustRest, bestE1rm, doneSetCount, e1rm, formatKg, linkSuperset, moveExercise, muscleSetCounts, parseKg, parseReps,
   previousSets, recordSetIds, REST_OPTIONS, removeExercise, removeSet, setNote, setRest, setValues, skipRest, toggleSet, unlinkSuperset,
-  updateSet, workoutMuscles, workoutVolume, type DoneSet, type LiveExercise, type LiveSet, type LiveWorkout, type WorkoutRecord,
+  fillSets, updateSet, workoutMuscles, workoutVolume, type DoneSet, type LiveExercise, type LiveSet, type LiveWorkout, type WorkoutRecord,
 } from '@/data/workout';
 import { copy } from '@/copy/en';
 import { layout, memberColor, minTouchTarget, radius, space, useTheme } from '@/theme';
@@ -90,6 +91,7 @@ export default function WorkoutScreen() {
 
   const exerciseActions = (ex: LiveExercise): SheetAction[] => [
     ...(w.exercises.length > 1 ? [{ label: t.reorder, icon: 'list' as const, onPress: () => later(() => setReorder(true)) }] : []),
+    { label: t.progress.menu, icon: 'trending-up', onPress: () => router.push({ pathname: '/workout/exercise', params: { id: ex.exerciseId } }) },
     { label: t.replace, icon: 'refresh-cw', onPress: () => router.push({ pathname: '/workout/add', params: { mode: 'replace', key: ex.key } }) },
     ...(ex.superset !== null
       ? [{ label: t.unsuperset, icon: 'scissors' as const, onPress: () => workoutStore.update((c) => unlinkSuperset(c, ex.key)) }]
@@ -217,15 +219,19 @@ const ExerciseCard = memo(function ExerciseCard({ ex, exercise, history, onTick,
   const [noteOpen, setNoteOpen] = useState(ex.note.length > 0);
   const bodyweight = exercise.equipment === 'bodyweight';
   const tag = ex.superset !== null ? memberColor(memberColors, ex.superset + 1) : null;
+  const step = useMemo(() => nextStep(exerciseSessions(history, ex.exerciseId), exercise.equipment), [history, ex.exerciseId, exercise.equipment]);
+  // Show the hint only while "Use" would still fill something.
+  const untouched = !!step && fillSets({ id: '', clientKey: '', userId: '', startedAt: '', rest: null, exercises: [ex] }, ex.key, step.kg, step.reps, step.last).exercises[0] !== ex;
   return (
     <View style={[styles.card, { backgroundColor: color.surface, borderColor: color.divider }, tag ? { borderLeftColor: tag, borderLeftWidth: 5 } : null]}>
       <View style={styles.cardHead}>
         <ExerciseGlyph exercise={exercise} />
-        <View style={{ flex: 1, gap: 2 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t.progress.open(exercise.name)} style={({ pressed }) => [{ flex: 1, gap: 2, minHeight: minTouchTarget, justifyContent: 'center' }, pressed && { opacity: 0.7 }]}
+          onPress={() => router.push({ pathname: '/workout/exercise', params: { id: ex.exerciseId } })}>
           {tag ? <Text variant="caption" style={{ color: tag, fontWeight: '700' }}>{t.supersetTag(ex.superset!)}</Text> : null}
           <Text variant="headline" color="accent" numberOfLines={2}>{exercise.name}</Text>
           <Text variant="footnote" color="textSecondary">{t.equipment[exercise.equipment]}</Text>
-        </View>
+        </Pressable>
         <IconButton icon="more-horizontal" label={t.menu(exercise.name)} onPress={() => onMenu({ kind: 'exercise', key: ex.key })} />
       </View>
 
@@ -233,6 +239,9 @@ const ExerciseCard = memo(function ExerciseCard({ ex, exercise, history, onTick,
         <Pill icon="clock" label={t.restChip(restLabel(ex.restSec))} on={ex.restSec > 0} onPress={() => onMenu({ kind: 'rest', key: ex.key })} />
         <Pill icon="edit-3" label={t.note} on={noteOpen} onPress={() => setNoteOpen((o) => !o)} />
       </View>
+      {step && untouched ? (
+        <NextStepCard compact step={step} onUse={() => workoutStore.update((c) => fillSets(c, ex.key, step.kg, step.reps, step.last))} />
+      ) : null}
       {noteOpen ? (
         <TextInput
           value={ex.note} onChangeText={(v) => workoutStore.update((c) => setNote(c, ex.key, v))} placeholder={t.notePlaceholder} placeholderTextColor={color.textTertiary}
