@@ -1,10 +1,10 @@
 import { router, type Href } from 'expo-router';
 import { parentOf } from './parent';
 
-/** Close the current modal, or go home when it was opened directly (for example from a link). */
-export function closeModal() {
+/** Close the current modal, or go to `fallback` (home by default) when it was opened directly, for example from a link. */
+export function closeModal(fallback: Href = '/') {
   if (router.canGoBack()) router.back();
-  else router.replace('/');
+  else router.replace(fallback);
 }
 
 /** Leave every open modal and show `href` on top of the tabs. Safe when there is nothing to dismiss. */

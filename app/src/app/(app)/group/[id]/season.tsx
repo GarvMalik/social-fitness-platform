@@ -36,7 +36,7 @@ export default function SeasonDetail() {
 
   const end = async () => {
     if (!(await confirm(t.endConfirm, t.end))) return;
-    try { await api.endSeason(s.id); invalidate(); toast({ message: t.ended, icon: 'check' }); closeModal(); } catch (e) { toast({ message: errorMessage(e), icon: 'alert-circle' }); }
+    try { await api.endSeason(s.id); invalidate(); toast({ message: t.ended, icon: 'check' }); closeModal({ pathname: '/group/[id]', params: { id } }); } catch (e) { toast({ message: errorMessage(e), icon: 'alert-circle' }); }
   };
 
   return (
