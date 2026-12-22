@@ -1,6 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
 import { Platform } from 'react-native';
-import { closeModal, goBack } from '@/lib/nav';
+import { goBack } from '@/lib/nav';
 import { IconButton } from '@/components/Button';
 import { copy } from '@/copy/en';
 import { useAuth } from '@/lib/auth';
@@ -22,7 +22,11 @@ export default function AppLayout() {
   const { color } = useTheme();
   if (!api) return <Redirect href="/sign-in" />;
   if (!profile) return <ProfileSetup />;
-  const modal = { presentation: 'modal' as const, headerShown: true, title: '', headerLeft: () => <IconButton icon="x" label={copy.common.close} tone="filled" size={36} onPress={closeModal} /> };
+  // Modals with a header get a close button that also works when opened directly (it then goes to the parent).
+  const modal = ({ route }: { route: { name: string; params?: object } }) => ({
+    presentation: 'modal' as const, headerShown: true, title: '',
+    headerLeft: () => <IconButton icon="x" label={copy.common.close} tone="filled" size={36} onPress={() => goBack(route.name, (route.params ?? {}) as Record<string, unknown>)} />,
+  });
   return (
     <>
     <Background api={api} />
@@ -40,7 +44,7 @@ export default function AppLayout() {
       })}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="check-in" options={{ ...modal, headerShown: false }} />
+      <Stack.Screen name="check-in" options={{ presentation: 'modal', headerShown: false }} />
       <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#000' } }} />
       <Stack.Screen name="check-in-done" options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }} />
       <Stack.Screen name="workout/index" options={{ presentation: 'modal', headerShown: false, contentStyle: { backgroundColor: color.bg } }} />

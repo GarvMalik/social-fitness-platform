@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { closeModal } from '@/lib/nav';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
@@ -62,7 +63,7 @@ export default function SeasonNew() {
       await api.startSeason({ groupId: id, name: n, timezone: TZ, startsOn: start === 'this' ? thisMonday : nextMonday, weeks, targetStrongWeeks: Math.min(target, weeks), minMinutes, thresholdPct: threshold, goalMode: mode, weeklyPoints, bodyTarget });
       invalidate();
       if (mode === 'commitment') router.replace({ pathname: '/group/[id]/commitment', params: { id, fresh: '1' } });
-      else router.back();
+      else closeModal({ pathname: '/group/[id]', params: { id } });
     } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); }
   };
 
