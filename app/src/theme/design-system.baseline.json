@@ -1,0 +1,24 @@
+{
+  "colour": {
+    "components/Panda.tsx": 12,
+    "components/ShareCard.tsx": 42
+  },
+  "fontSize": {
+    "app/(app)/workout/index.tsx": 1,
+    "components/FeedCard.tsx": 2,
+    "components/ShareCard.tsx": 1
+  },
+  "radius": {
+    "app/(app)/activity/[id].tsx": 1,
+    "app/(app)/check-in-done.tsx": 1,
+    "app/(app)/group/[id]/chat.tsx": 2,
+    "app/(app)/workout/add.tsx": 1,
+    "components/ShareCard.tsx": 1,
+    "components/Sheet.tsx": 1,
+    "components/Weave.tsx": 4,
+    "components/WorkoutParts.tsx": 3
+  },
+  "nativeText": {
+    "components/Text.tsx": 1
+  }
+}

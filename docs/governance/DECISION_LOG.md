@@ -36,6 +36,7 @@ All decisions below were proposed on **2026-12-14** at the end of Phase 0 (Disco
 | [D-024](#d-024-group-goal-modes) | Three group goal modes per season: personal goals, team points, full body | Product | Medium | **Requested by founder 2026-12-18** |
 | [D-025](#d-025-public-groups-and-discover) | Public groups and Discover; check-ins reach public groups only when shared there | Product / privacy / legal | Hard to undo once public | **Requested by founder 2026-12-18** (supersedes part of D-006 and D-007) |
 | [D-026](#d-026-group-chat) | Text chat inside groups | Product / moderation | Medium | **Requested by founder 2026-12-18** (supersedes D-020) |
+| [D-027](#d-027-shared-rules-and-approval-of-big-changes) | Shared rules for people and AI tools; big changes need everyone's approval | Process / design | Easy | **Requested by founder 2026-12-21** |
 
 ---
 
@@ -165,3 +166,8 @@ All decisions below were proposed on **2026-12-14** at the end of Phase 0 (Disco
 - **Date:** 2026-12-18. **Status:** Requested by the founder; built. Supersedes D-020.
 - **Decision:** Each group has a plain-text "Talk" channel for members. 1,000 characters, 20 messages a minute at most, reportable, deletable by the author and admins.
 
+## D-027: Shared rules and approval of big changes
+- **Date:** 2026-12-21. **Status:** Requested by the founder.
+- **Context:** More people will work on the project, each with their own AI tools.
+- **Decision:** One rules file, `AGENTS.md`, applies to everyone and every tool. Big changes (design system, navigation, database, points, privacy, characters, dependencies, the rules themselves) are agreed by all members in an issue first, then made at the source and updated everywhere.
+- **How it is enforced:** Checks on every pull request, code owners for the big-change areas, and a protected `main`. Layout, taste and wording still need a person to look.

@@ -54,6 +54,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test": "node --test \"src/**/*.test.ts\"",
+    "check": "npm run typecheck && npm run lint && npm test",
     "tokens": "node scripts/sync-tokens.mjs",
     "characters": "node scripts/sync-characters.mjs"
   },
