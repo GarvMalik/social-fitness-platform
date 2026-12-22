@@ -1,10 +1,12 @@
 // On-device copy of workout detail for the live API, used while the workout tables are not deployed yet (or a
 // read fails): the check-in itself is still saved and counted, and PREVIOUS and records keep working on this device.
 import type { Exercise } from './exercises';
+import type { OutboxItem } from './outbox';
+import type { Routine } from './routines';
 import type { WorkoutRecord } from './workout';
 
 const KEEP = 100;
-const key = (what: 'history' | 'custom', userId: string) => `talkoot.workouts.${what}.${userId}`;
+const key = (what: 'history' | 'custom' | 'routines' | 'outbox', userId: string) => `talkoot.workouts.${what}.${userId}`;
 
 function read<T>(k: string): T[] {
   try { const v = JSON.parse(globalThis.localStorage?.getItem(k) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
@@ -23,6 +25,12 @@ export const localWorkouts = {
   addCustom(userId: string, ex: Exercise) {
     write(key('custom', userId), [...read<Exercise>(key('custom', userId)).filter((x) => x.id !== ex.id), ex]);
   },
+  /** Your routines, while the routines table is not deployed (live) or a read fails. */
+  routines: (userId: string) => read<Routine>(key('routines', userId)),
+  saveRoutines(userId: string, list: Routine[]) { write(key('routines', userId), list); },
+  /** Finished workouts waiting for a connection (see data/outbox.ts). */
+  outbox: (userId: string) => read<OutboxItem>(key('outbox', userId)),
+  saveOutbox(userId: string, list: OutboxItem[]) { write(key('outbox', userId), list); },
 };
 
 /** Merges two newest-first lists without duplicates. */

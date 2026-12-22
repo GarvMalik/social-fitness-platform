@@ -17,6 +17,7 @@ import { BadgeGrid } from '@/components/GameParts';
 import { Card } from '@/components/Card';
 import { useGameUi, usePrefs } from '@/lib/prefs';
 import { Panda } from '@/components/Panda';
+import { YourLifts } from '@/components/WorkoutParts';
 import { copy } from '@/copy/en';
 import { radius, space, useTheme } from '@/theme';
 
@@ -74,6 +75,8 @@ export default function You() {
           {pr && Object.keys(pr.weekHeat).length === 0 ? <Text variant="footnote" color="textSecondary" align="center">{copy.game.body.weekEmpty}</Text> : null}
         </Card>
       </Section>
+
+      <YourLifts />
 
       {ui.badges && pr ? (
         <Section eyebrow={`${copy.game.badges.title} · ${copy.game.badges.earned(earned, pr.badges.length)}`} hint={copy.game.badges.lead}>

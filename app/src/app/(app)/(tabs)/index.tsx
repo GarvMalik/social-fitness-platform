@@ -15,8 +15,8 @@ import { ErrorState, Loading } from '@/components/Feedback';
 import { QuestCard } from '@/components/GroupParts';
 import { FeedCard, useOptimisticReactions } from '@/components/FeedCard';
 import { PandaSays, usePandaLine } from '@/components/Mascot';
-import { StartWorkoutCard } from '@/components/WorkoutParts';
-import { workoutStore } from '@/lib/workoutStore';
+import { OutboxNotice, StartWorkoutCard } from '@/components/WorkoutParts';
+import { LiveNowCard } from '@/components/LiveParts';
 import type { PandaMood } from '@/components/Panda';
 import { useGameUi, usePrefs } from '@/lib/prefs';
 import { useApi, useAuth } from '@/lib/auth';
@@ -77,6 +77,7 @@ export default function Home() {
         <>
           <PanuLine focus={focus} />
           <Hero focus={focus} />
+          <LiveNowCard hint={copy.workout.live.nowHint} />
           {withSeason.map((g) => (
             <QuestCard key={g.id} season={g.season!} week={g.currentWeek!} status={g.thisWeek} members={g.members} memberWeeks={g.memberWeeksNow}
               onPress={() => router.push({ pathname: '/group/[id]', params: { id: g.id } })} />
@@ -85,7 +86,8 @@ export default function Home() {
         </>
       )}
 
-      <StartWorkoutCard onStart={() => { workoutStore.start(api.userId); router.push('/workout'); }} />
+      <StartWorkoutCard />
+      <OutboxNotice />
 
       {feed.data && feed.data.length > 0 ? (
         <Section eyebrow={t.recent} action={{ label: t.seeAll, onPress: () => router.push('/activity') }}>

@@ -20,7 +20,6 @@ import { readPrefs, useGameUi, writePrefs } from '@/lib/prefs';
 import { BodyMap } from '@/components/BodyMap';
 import { PointsBreakdownView } from '@/components/GameParts';
 import { StartWorkoutCard } from '@/components/WorkoutParts';
-import { workoutStore } from '@/lib/workoutStore';
 import { defaultMuscles, pointsFor, type Muscle } from '@/data/game';
 import { isTrackable } from '@/data/effort';
 import { StartTrackCard } from '@/components/TrackParts';
@@ -130,7 +129,7 @@ export default function CheckIn() {
       </Section>
 
       {/* Gym: log the session set by set instead; finishing the workout checks you in. */}
-      {type === 'gym' ? <StartWorkoutCard onStart={() => { workoutStore.start(api.userId); router.replace('/workout'); }} /> : null}
+      {type === 'gym' ? <StartWorkoutCard replace /> : null}
       {/* Walk, run, ride: track it live with GPS, or log a time below if you already went. */}
       {autoBody ? <StartTrackCard type={type} onStart={() => router.replace({ pathname: '/track', params: { type } })} /> : null}
 

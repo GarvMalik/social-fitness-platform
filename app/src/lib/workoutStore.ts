@@ -18,6 +18,8 @@ const subs = new Set<() => void>();
 const isWorkout = (v: unknown): v is LiveWorkout =>
   !!v && typeof v === 'object' && typeof (v as LiveWorkout).id === 'string' && typeof (v as LiveWorkout).startedAt === 'string' && Array.isArray((v as LiveWorkout).exercises);
 
+const ABANDONED_EMPTY_MS = 3 * 3_600_000;
+
 function load(userId: string) {
   if (loadedFor === userId) return;
   loadedFor = userId;
@@ -25,6 +27,8 @@ function load(userId: string) {
     const v = JSON.parse(globalThis.localStorage?.getItem(key(userId)) ?? 'null');
     current = isWorkout(v) && v.userId === userId ? v : null;
   } catch { current = null; }
+  // An empty workout left open for hours was never really started: tidy it away instead of "running" all night.
+  if (current && current.exercises.length === 0 && Date.now() - Date.parse(current.startedAt) > ABANDONED_EMPTY_MS) { current = null; persist(); }
   if (current?.rest && current.rest.endsAt <= Date.now()) current = skipRest(current);
   scheduleRest();
 }

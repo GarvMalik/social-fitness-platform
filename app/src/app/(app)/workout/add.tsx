@@ -10,11 +10,12 @@ import { ExerciseGlyph, exerciseSubtitle, openExercise } from '@/components/Work
 import { useApi } from '@/lib/auth';
 import { closeModal } from '@/lib/nav';
 import { tap } from '@/lib/haptics';
-import { useWorkoutData } from '@/lib/useWorkoutData';
+import { useGroupGap, useWorkoutData } from '@/lib/useWorkoutData';
 import { makeId, workoutStore } from '@/lib/workoutStore';
 import { MUSCLES, type Muscle } from '@/data/game';
 import { EQUIPMENT, EXERCISES, findExercise, searchExercises, type Equipment, type Exercise } from '@/data/exercises';
 import { addExercises, recentExerciseIds, replaceExercise, MAX_EXERCISES } from '@/data/workout';
+import { gapExercises, remainingGap } from '@/data/routines';
 import { copy } from '@/copy/en';
 import { layout, minTouchTarget, radius, space, typeStyle, useTheme } from '@/theme';
 
@@ -29,7 +30,7 @@ export default function AddExercise() {
   const api = useApi();
   const insets = useSafeAreaInsets();
   const { color } = useTheme();
-  const { mode = 'add', key } = useLocalSearchParams<{ mode?: 'add' | 'replace'; key?: string }>();
+  const { mode = 'add', key, from } = useLocalSearchParams<{ mode?: 'add' | 'replace'; key?: string; from?: 'start' }>();
   const replacing = mode === 'replace' && !!key;
   const { history, custom } = useWorkoutData();
   const [query, setQuery] = useState('');
@@ -44,6 +45,9 @@ export default function AddExercise() {
   const mine = searchExercises(custom, filter);
   const library = searchExercises(EXERCISES, filter);
   const room = MAX_EXERCISES - (workoutStore.get()?.exercises.length ?? 0);
+  const gap = useGroupGap();
+  const stillNeeded = useMemo(() => remainingGap(gap, workoutStore.get(), custom), [gap, custom]);
+  const fillers = useMemo(() => gapExercises(stillNeeded, [...custom, ...EXERCISES], history, 6), [stillNeeded, custom, history]);
 
   const choose = (e: Exercise) => {
     tap();
@@ -58,7 +62,7 @@ export default function AddExercise() {
   const add = () => {
     workoutStore.start(api.userId);
     workoutStore.update((w) => addExercises(w, picked, history, makeId, workoutStore.restFor));
-    closeModal();
+    if (from === 'start') router.replace('/workout'); else closeModal();
   };
 
   const row = (e: Exercise) => {
@@ -105,6 +109,9 @@ export default function AddExercise() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + space[8] }]} keyboardShouldPersistTaps="handled">
+        {!filtering && !replacing && gap && fillers.length > 0 ? (
+          <Group title={t.gap.pickerTitle} hint={`${t.gap.areas(stillNeeded.map((m) => copy.game.muscle[m]))} · ${gap.groupName}`}>{fillers.map(row)}</Group>
+        ) : null}
         {!filtering && recent.length > 0 ? <Group title={p.recent}>{recent.map(row)}</Group> : null}
         {mine.length > 0 ? <Group title={p.custom}>{mine.map(row)}</Group> : null}
         {library.length > 0 ? <Group title={p.library}>{library.map(row)}</Group> : null}
@@ -132,10 +139,11 @@ export default function AddExercise() {
   );
 }
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <View>
       <Text variant="eyebrow" color="textTertiary" style={styles.groupTitle} accessibilityRole="header">{title}</Text>
+      {hint ? <Text variant="footnote" color="textSecondary" style={styles.groupTitle}>{hint}</Text> : null}
       {children}
     </View>
   );

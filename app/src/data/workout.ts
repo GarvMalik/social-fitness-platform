@@ -28,6 +28,10 @@ export type RestTimer = { key: string; endsAt: number; total: number };
 export type LiveWorkout = {
   id: string; clientKey: string; userId: string; startedAt: string;
   exercises: LiveExercise[]; rest: RestTimer | null;
+  /** The routine of yours it was started from, if any (offered as "Update routine" at the end). */
+  routineId?: string | null;
+  /** A suggested title (the routine's name). */
+  title?: string;
 };
 
 // ---------------------------------------------------------------- saved workouts
@@ -221,6 +225,19 @@ export function addExercises(w: LiveWorkout, ids: readonly string[], history: re
 /** Swaps the exercise in place: same position, superset and rest; fresh sets. */
 export function replaceExercise(w: LiveWorkout, key: string, exerciseId: string, history: readonly WorkoutRecord[], makeId: MakeId): LiveWorkout {
   return mapEx(w, key, (e) => ({ ...e, exerciseId, note: '', sets: emptySets(Math.min(6, Math.max(1, previousSets(history, exerciseId).length)), makeId) }));
+}
+
+/**
+ * Fills the sets you haven't touched (not done, both fields empty) with a suggestion. Weight stays empty at 0 kg.
+ * Sets that were lighter than your working weight last time (warm-ups) are left alone.
+ */
+export function fillSets(w: LiveWorkout, key: string, kg: number, reps: number, last: readonly DoneSet[] = []): LiveWorkout {
+  const working = Math.max(0, ...last.map((s) => s.kg));
+  return mapEx(w, key, (e) => {
+    const sets = e.sets.map((s, i) => (s.done || s.kg !== '' || s.reps !== '' || (last[i] && last[i]!.kg < working)
+      ? s : { ...s, kg: kg > 0 ? formatKg(kg) : '', reps: String(reps) }));
+    return sets.every((s, i) => s === e.sets[i]) ? e : { ...e, sets };
+  });
 }
 
 /** A superset with a single exercise left is no superset. */

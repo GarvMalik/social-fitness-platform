@@ -6,7 +6,8 @@ import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
-import { Section } from '@/components/Section';
+import { RowGroup, Section, SwitchRow } from '@/components/Section';
+import { usePrefs } from '@/lib/prefs';
 import { InlineError, confirm, useToast } from '@/components/Feedback';
 import { useApi } from '@/lib/auth';
 import { useQuery } from '@/data/query';
@@ -21,6 +22,7 @@ export default function Privacy() {
   const toast = useToast();
   const requested = useQuery(() => api.deletionRequested(), [api]);
   const [busy, setBusy] = useState<'export' | 'delete' | null>(null);
+  const [prefs, setPrefs] = usePrefs();
   const [error, setError] = useState<string | null>(null);
 
   const exportData = async () => {
@@ -58,6 +60,9 @@ export default function Privacy() {
         ))}
       </View>
       <InlineError message={error} />
+      <RowGroup>
+        <SwitchRow title={copy.workout.live.setting} subtitle={copy.workout.live.settingHelp} value={prefs.liveShare === true} onValueChange={(v) => setPrefs({ liveShare: v })} />
+      </RowGroup>
       <Section eyebrow={t.export}>
         <Text variant="footnote" color="textSecondary">{t.exportBody}</Text>
         <Button label={t.export} icon="download" variant="secondary" onPress={exportData} loading={busy === 'export'} />

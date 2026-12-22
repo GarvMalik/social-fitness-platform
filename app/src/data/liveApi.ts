@@ -2,6 +2,9 @@ import { supabase } from '@/lib/supabase';
 import type { Api, FeedFilter, MyProgress, MyStats } from './api';
 import type { Equipment, Exercise } from './exercises';
 import type { WorkoutRecord } from './workout';
+import type { Routine, RoutineExercise } from './routines';
+import { recordFromInput } from './outbox';
+import type { LiveCheer, LiveMate } from './live';
 import { localWorkouts, mergeHistory } from './workoutLocal';
 import { COMEBACK_LOOKBACK_DAYS, isComeback } from './api';
 import { currentWeek, localDate, mondayOf } from './season';
@@ -53,6 +56,23 @@ function isMissing(e: unknown): boolean {
   return ['42P01', '42883', 'PGRST202', 'PGRST205', 'PGRST200'].includes(code) || /does not exist|could not find/i.test(message);
 }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Workouts finished offline, waiting to be sent: they already count for PREVIOUS on this device. */
+const pendingFor = (userId: string) => localWorkouts.outbox(userId).map((i) => recordFromInput(i.input));
+
+/** A routine's exercises as stored (snake_case jsonb), skipping anything malformed. */
+function parseRoutine(raw: unknown): RoutineExercise[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((e): RoutineExercise[] => {
+    if (!e || typeof e !== 'object') return [];
+    const x = e as Record<string, unknown>;
+    if (typeof x.exercise_id !== 'string' || typeof x.name !== 'string' || typeof x.sets !== 'number') return [];
+    return [{
+      exerciseId: x.exercise_id, name: x.name, equipment: (typeof x.equipment === 'string' ? x.equipment : 'other') as Equipment,
+      sets: x.sets, restSec: typeof x.rest_sec === 'number' ? x.rest_sec : 0, superset: typeof x.superset === 'number' ? x.superset : null,
+    }];
+  });
+}
+
 const localId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 type LogResult = { activity_id: string; duplicate: boolean; points: number; muscles: string[]; seasons: { season_id: string; group_id: string; week: number; result: SeasonResult }[] };
@@ -68,6 +88,7 @@ type ActivityRow = {
 };
 
 export function createLiveApi(userId: string): Api {
+  const pending = () => pendingFor(userId);
   async function seasonData(season: Season) {
     const [memberWeeks, weeks] = await Promise.all([
       rpc<MemberWeek[]>('season_member_weeks', { p_season: season.id }),
@@ -395,9 +416,9 @@ export function createLiveApi(userId: string): Api {
             sets: [...e.workout_sets].sort((a, b) => a.position - b.position).map((x) => ({ kg: Number(x.weight_kg), reps: x.reps })),
           })),
         }));
-        return mergeHistory(remote, local);
+        return mergeHistory(mergeHistory(remote, local), pending());
       } catch {
-        return local;
+        return mergeHistory(local, pending());
       }
     },
     async customExercises() {
@@ -457,6 +478,100 @@ export function createLiveApi(userId: string): Api {
       }
     },
 
+    // Routines: yours (RLS) plus those group mates shared. Until the routines migration is applied, yours live on
+    // this device only.
+    async routines() {
+      const local = localWorkouts.routines(userId);
+      try {
+        const rows = check(await supabase.from('routines').select('id, user_id, name, exercises, shared, updated_at')
+          .order('updated_at', { ascending: false }).limit(200)) as { id: string; user_id: string; name: string; exercises: unknown; shared: boolean; updated_at: string }[] | null;
+        const others = [...new Set((rows ?? []).map((r) => r.user_id).filter((u) => u !== userId))];
+        const ps = others.length ? check(await supabase.from('profiles').select('id, display_name, color_index').in('id', others)) : [];
+        const pm = new Map((ps ?? []).map((p: { id: string; display_name: string; color_index: number }) => [p.id, p]));
+        const list: Routine[] = (rows ?? []).map((r) => {
+          const p = pm.get(r.user_id);
+          return {
+            id: r.id, name: r.name, shared: r.shared, updatedAt: r.updated_at, exercises: parseRoutine(r.exercises),
+            owner: r.user_id === userId ? null : { id: r.user_id, name: p?.display_name ?? 'Former member', colorIndex: p?.color_index ?? 0 },
+          };
+        }).filter((r) => r.exercises.length > 0);
+        return [...list.filter((r) => !r.owner), ...local, ...list.filter((r) => r.owner)];
+      } catch {
+        return local;
+      }
+    },
+    async saveRoutine(input) {
+      const exercises = input.exercises.map((e) => ({ exercise_id: e.exerciseId, name: e.name, equipment: e.equipment, sets: e.sets, rest_sec: e.restSec, superset: e.superset }));
+      const isLocal = input.id?.startsWith('local:') ?? false;
+      try {
+        if (isLocal) throw Object.assign(new Error('local'), { code: 'LOCAL' });
+        return await rpc<string>('save_routine', { p_id: input.id, p_name: input.name.trim(), p_exercises: exercises, p_shared: input.shared });
+      } catch (e) {
+        if (!isLocal && !isMissing(e)) throw e;
+        const list = localWorkouts.routines(userId);
+        const id = input.id ?? `local:${localId()}`;
+        const r: Routine = { id, name: input.name.trim(), exercises: input.exercises, shared: false, updatedAt: new Date().toISOString(), owner: null };
+        localWorkouts.saveRoutines(userId, [r, ...list.filter((x) => x.id !== id)].slice(0, 50));
+        return id;
+      }
+    },
+    async deleteRoutine(id) {
+      if (id.startsWith('local:')) {
+        localWorkouts.saveRoutines(userId, localWorkouts.routines(userId).filter((r) => r.id !== id));
+        return;
+      }
+      await rpc('delete_routine', { p_id: id });
+    },
+
+    // Lift together live. Until the live migration is applied these return nothing and do nothing.
+    async liveMates() {
+      try {
+        const rows = check(await supabase.from('live_sessions').select('user_id, started_at, exercise').neq('user_id', userId)) as { user_id: string; started_at: string; exercise: string | null }[] | null;
+        const list = rows ?? [];
+        if (list.length === 0) return [];
+        const ids = list.map((r) => r.user_id);
+        const [ps, sent] = await Promise.all([
+          supabase.from('profiles').select('id, display_name, color_index').in('id', ids).then(check),
+          supabase.from('live_cheers').select('to_user, kind, session_started').eq('from_user', userId).in('to_user', ids).then(check),
+        ]) as [{ id: string; display_name: string; color_index: number }[] | null, { to_user: string; kind: ReactionKind; session_started: string }[] | null];
+        const pm = new Map((ps ?? []).map((p) => [p.id, p]));
+        return list.map((r): LiveMate => ({
+          userId: r.user_id, name: pm.get(r.user_id)?.display_name ?? 'Friend', colorIndex: pm.get(r.user_id)?.color_index ?? 0,
+          startedAt: r.started_at, exercise: r.exercise,
+          sent: (sent ?? []).filter((c) => c.to_user === r.user_id && Date.parse(c.session_started) === Date.parse(r.started_at)).map((c) => c.kind),
+        }));
+      } catch {
+        return [];
+      }
+    },
+    async setLive(state) {
+      try {
+        if (state) await rpc('live_heartbeat', { p_started_at: state.startedAt, p_exercise: state.exercise });
+        else await rpc('live_end', {});
+      } catch (e) {
+        if (!isMissing(e)) throw e;
+      }
+    },
+    async sendCheer(to, kind) {
+      await rpc('send_cheer', { p_to: to, p_kind: kind });
+    },
+    async myCheers() {
+      try {
+        const rows = check(await supabase.from('live_cheers').select('id, from_user, kind, created_at').eq('to_user', userId)
+          .order('created_at').limit(100)) as { id: string; from_user: string; kind: ReactionKind; created_at: string }[] | null;
+        const list = rows ?? [];
+        const ids = [...new Set(list.map((r) => r.from_user))];
+        const ps = ids.length ? check(await supabase.from('profiles').select('id, display_name, color_index').in('id', ids)) : [];
+        const pm = new Map((ps ?? []).map((p: { id: string; display_name: string; color_index: number }) => [p.id, p]));
+        return list.map((r): LiveCheer => ({
+          id: r.id, kind: r.kind, createdAt: r.created_at,
+          from: { userId: r.from_user, name: pm.get(r.from_user)?.display_name ?? 'Friend', colorIndex: pm.get(r.from_user)?.color_index ?? 0 },
+        }));
+      } catch {
+        return [];
+      }
+    },
+
     async messages(groupId) {
       const rows = check(await supabase.from('group_messages').select('id, user_id, body, created_at').eq('group_id', groupId)
         .is('deleted_at', null).order('created_at', { ascending: false }).limit(100)) as { id: string; user_id: string; body: string; created_at: string }[] | null;
@@ -485,7 +600,7 @@ export function createLiveApi(userId: string): Api {
         supabase.from('workouts').select('*, workout_exercises(*, workout_sets(*))').eq('user_id', userId).then((r) => r.data ?? localWorkouts.history(userId)),
         supabase.from('custom_exercises').select('*').eq('user_id', userId).then((r) => r.data ?? localWorkouts.custom(userId)),
       ]);
-      return { exported_at: new Date().toISOString(), profile, memberships, activities, commitments, rest_weeks: restWeeks, comments, reactions, messages, workouts, custom_exercises: customExercises };
+      return { exported_at: new Date().toISOString(), profile, memberships, activities, commitments, rest_weeks: restWeeks, comments, reactions, messages, workouts, custom_exercises: customExercises, routines: await supabase.from('routines').select('*').eq('user_id', userId).then((r) => r.data ?? localWorkouts.routines(userId), () => localWorkouts.routines(userId)) };
     },
     async requestDeletion() { await rpc('request_account_deletion'); },
     async deletionRequested() {
