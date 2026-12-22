@@ -11,6 +11,8 @@ import { tap } from '@/lib/haptics';
 import { useReducedMotion } from '@/lib/motion';
 import { knownCustom } from '@/lib/useWorkoutData';
 import { useNow, useWorkout } from '@/lib/workoutStore';
+import { syncOutbox, useOutbox } from '@/lib/workoutOutbox';
+import type { Gap } from '@/data/routines';
 import { copy } from '@/copy/en';
 import { memberColor, minTouchTarget, radius, space, useTheme } from '@/theme';
 import { BodyMap } from './BodyMap';
@@ -98,7 +100,7 @@ export function MuscleDistribution({ counts }: { counts: Partial<Record<Muscle, 
 }
 
 /** Ticks on its own, so the rest of the screen doesn't re-render every second. */
-export function Elapsed({ startedAt, variant = 'headline', color = 'accent' }: { startedAt: string; variant?: 'headline' | 'callout' | 'footnote'; color?: 'accent' | 'text' | 'textSecondary' }) {
+export function Elapsed({ startedAt, variant = 'headline', color = 'accent' }: { startedAt: string; variant?: 'headline' | 'callout' | 'footnote'; color?: 'accent' | 'text' | 'textSecondary' | 'onAccent' }) {
   const now = useNow(true);
   return <Text variant={variant} color={color} style={{ fontVariant: ['tabular-nums'] }}>{formatElapsed(now - Date.parse(startedAt))}</Text>;
 }
@@ -151,10 +153,15 @@ export function WorkoutMiniBar() {
 }
 
 /** Home's way in: start a workout, or get back to the one running. */
-export function StartWorkoutCard({ onStart }: { onStart: () => void }) {
+/** Opens the workout you have going, or the start screen (empty workout, routines). `replace` from another modal. */
+export function StartWorkoutCard({ replace = false }: { replace?: boolean }) {
   const api = useApi();
   const w = useWorkout(api.userId);
   const { color } = useTheme();
+  const onStart = () => {
+    const href = w ? '/workout' : '/workout/start';
+    if (replace) router.replace(href); else router.push(href);
+  };
   return (
     <Card onPress={onStart} accessibilityLabel={w ? t.resume : `${t.start}. ${t.startBody}`} style={styles.startCard}>
       <View style={[styles.startIcon, { backgroundColor: color.accent }]}>
@@ -165,6 +172,63 @@ export function StartWorkoutCard({ onStart }: { onStart: () => void }) {
         {w ? <Elapsed startedAt={w.startedAt} variant="footnote" color="textSecondary" /> : <Text variant="footnote" color="textSecondary">{t.startBody}</Text>}
       </View>
       <Icon name="chevron-right" size="md" color="textTertiary" />
+    </Card>
+  );
+}
+
+/**
+ * "Your group still needs …": the body areas nobody in a Full body group has trained yet this week. Framed as an
+ * invitation (one set fills it), never as someone's fault; hidden in calm mode by the caller's hook.
+ */
+export function GapCard({ gap, missing = gap.missing, onPress }: { gap: Gap; missing?: readonly Muscle[]; onPress: () => void }) {
+  const { color, memberColors } = useTheme();
+  const g = copy.workout.gap;
+  const names = missing.map((m) => copy.game.muscle[m]);
+  return (
+    <Card onPress={onPress} tone="accent" accessibilityLabel={`${g.label(names, gap.groupName)}. ${g.body(names, gap.groupName)}`} accessibilityHint={g.pickerTitle}>
+      <View style={styles.gapRow}>
+        <View style={[styles.gapIcon, { backgroundColor: color.accent }]}>
+          <MaterialCommunityIcons name="puzzle-outline" size={22} color={color.onAccent} aria-hidden />
+        </View>
+        <View style={{ flex: 1, gap: space[2] }}>
+          <Text variant="headline">{g.title(gap.groupName)}</Text>
+          <View style={styles.gapChips}>
+            {missing.map((m) => (
+              <View key={m} style={[styles.gapChip, { backgroundColor: color.surface, borderColor: memberColor(memberColors, MUSCLE_TINT[m]) }]}>
+                <View style={[styles.gapDot, { backgroundColor: memberColor(memberColors, MUSCLE_TINT[m]) }]} />
+                <Text variant="footnote" style={{ fontWeight: '700' }}>{copy.game.muscle[m]}</Text>
+              </View>
+            ))}
+          </View>
+          <Text variant="footnote" color="textSecondary">{g.body(names, gap.groupName)}</Text>
+        </View>
+        <Icon name="chevron-right" size="md" color="textTertiary" />
+      </View>
+    </Card>
+  );
+}
+
+/** Workouts finished offline, waiting to check in. Reassures, and offers a manual retry. */
+export function OutboxNotice() {
+  const api = useApi();
+  const items = useOutbox(api.userId);
+  const [busy, setBusy] = useState(false);
+  if (items.length === 0) return null;
+  const o = copy.workout.outbox;
+  const retry = async () => { setBusy(true); try { await syncOutbox(api); } finally { setBusy(false); } };
+  return (
+    <Card tone="muted" accessibilityLabel={`${o.waiting(items.length)}. ${o.waitingBody}`}>
+      <View style={styles.gapRow}>
+        <Icon name="upload-cloud" size="lg" color="textSecondary" />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="headline">{o.waiting(items.length)}</Text>
+          <Text variant="footnote" color="textSecondary">{o.waitingBody}</Text>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel={o.retry} accessibilityState={{ busy }} disabled={busy} onPress={() => { tap(); retry(); }}
+          style={({ pressed }) => [styles.retry, pressed && { opacity: 0.7 }]}>
+          <Text variant="callout" color="accent" style={{ fontWeight: '700' }}>{o.retry}</Text>
+        </Pressable>
+      </View>
     </Card>
   );
 }
@@ -216,6 +280,12 @@ export function TrophyMark({ size = 22 }: { size?: number }) {
 }
 
 const styles = StyleSheet.create({
+  gapRow: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  gapIcon: { width: 44, height: 44, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
+  gapChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[1] },
+  gapChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space[2], paddingVertical: 4, borderRadius: radius.full, borderWidth: 1.5 },
+  gapDot: { width: 8, height: 8, borderRadius: 4 },
+  retry: { minHeight: minTouchTarget, minWidth: minTouchTarget, justifyContent: 'center', paddingHorizontal: space[2] },
   glyph: { alignItems: 'center', justifyContent: 'center' },
   sheetWrap: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   sheet: { width: '100%', maxWidth: 560, maxHeight: '88%', borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: space[4], gap: space[3] },

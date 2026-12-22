@@ -3,6 +3,7 @@
 // private.activity_points and private.can_see_activity. Change both together.
 import type { Api, FeedFilter } from './api';
 import { findExercise, type Exercise } from './exercises';
+import type { Routine, RoutineExercise } from './routines';
 import type { WorkoutRecord } from './workout';
 import { isComeback } from './api';
 import { addDays, currentWeek, localDate, mondayOf, seasonWeek } from './season';
@@ -99,7 +100,7 @@ export function createDemoApi(): Api {
   const seasons: Season[] = [{
     id: 's-winter', group_id: 'g-gym', name: 'Winter season', timezone: TZ, starts_on: seasonStart, weeks: 6, min_minutes: 20,
     threshold_pct: 75, target_strong_weeks: 4, mode: 'together', max_rest_weeks: 2, status: 'active',
-    goal_mode: 'points', weekly_points: 100, body_target: null,
+    goal_mode: 'body', weekly_points: null, body_target: 8,
   }];
   const pastSeasons = [{ id: 's-autumn', group_id: 'g-gym', name: 'Autumn season', weeks: 6, starts_on: addDays(seasonStart, -56) }];
 
@@ -181,6 +182,20 @@ export function createDemoApi(): Api {
     a.points = pointsFor(a.duration_min, a.muscles).total;
   });
   const customExercises: Exercise[] = [];
+
+  // Routines: two of yours, and one Aino shared with the gym crew.
+  const plan = (rows: [string, number, number][]): RoutineExercise[] => rows.map(([exerciseId, sets, restSec]) => {
+    const x = findExercise(exerciseId);
+    return { exerciseId, name: x.name, equipment: x.equipment, sets, restSec, superset: null };
+  });
+  const routines: (Omit<Routine, 'owner'> & { user_id: string; deleted: boolean })[] = [
+    { id: 'r-push', user_id: ME, name: 'Push day', shared: false, deleted: false, updatedAt: addDays(today, -3) + 'T18:00:00Z',
+      exercises: plan([['bench-press_barbell', 3, 120], ['seated-shoulder-press_dumbbell', 3, 90], ['triceps-pushdown_cable', 2, 60]]) },
+    { id: 'r-legs', user_id: ME, name: 'Leg day', shared: true, deleted: false, updatedAt: addDays(today, -6) + 'T18:00:00Z',
+      exercises: plan([['squat_barbell', 3, 150], ['romanian-deadlift_barbell', 2, 120], ['leg-press_machine', 2, 90], ['standing-calf-raise_machine', 2, 60]]) },
+    { id: 'r-aino', user_id: 'aino', name: 'Core and cardio finisher', shared: true, deleted: false, updatedAt: addDays(today, -2) + 'T07:00:00Z',
+      exercises: plan([['hanging-leg-raise_bodyweight', 3, 60], ['russian-twist_other', 3, 45], ['burpee_bodyweight', 3, 60]]) },
+  ];
 
   const reactions: { activity_id: string; user_id: string; kind: ReactionKind }[] = [];
   const comments: { id: string; activity_id: string; user_id: string; body: string; created_at: string; deleted: boolean }[] = [];
@@ -641,6 +656,40 @@ export function createDemoApi(): Api {
       return outcome;
     },
 
+    async routines() {
+      const visible = routines.filter((r) => !r.deleted && (r.user_id === ME || (r.shared && myGroups().some((g) => g.members.some((m) => m.user_id === r.user_id)))));
+      const toRoutine = ({ user_id, deleted: _d, ...r }: (typeof routines)[number]): Routine => ({
+        ...r, exercises: r.exercises.map((e) => ({ ...e })),
+        owner: user_id === ME ? null : { id: user_id, name: people[user_id]?.display_name ?? 'Former member', colorIndex: people[user_id]?.color_index ?? 0 },
+      });
+      const byDate = (a: Routine, b: Routine) => b.updatedAt.localeCompare(a.updatedAt);
+      const list = visible.map(toRoutine);
+      return wait([...list.filter((r) => !r.owner).sort(byDate), ...list.filter((r) => r.owner).sort(byDate)], 50);
+    },
+    async saveRoutine(input) {
+      const name = input.name.trim();
+      if (!name || name.length > 60 || input.exercises.length === 0 || input.exercises.length > 40
+        || input.exercises.some((e) => e.sets < 1 || e.sets > 20 || e.restSec < 0 || e.restSec > 600)) return fail('invalid_routine');
+      const exercises = input.exercises.map((e) => ({ exerciseId: e.exerciseId, name: e.name, equipment: e.equipment, sets: e.sets, restSec: e.restSec, superset: e.superset }));
+      const updatedAt = new Date().toISOString();
+      if (input.id) {
+        const r = routines.find((x) => x.id === input.id && x.user_id === ME && !x.deleted);
+        if (!r) return fail('not_allowed');
+        Object.assign(r, { name, exercises, shared: input.shared, updatedAt });
+        return wait(r.id);
+      }
+      if (routines.filter((r) => r.user_id === ME && !r.deleted).length >= 50) return fail('too_many_routines');
+      const id = uid('r');
+      routines.push({ id, user_id: ME, name, exercises, shared: input.shared, updatedAt, deleted: false });
+      return wait(id);
+    },
+    async deleteRoutine(id) {
+      const r = routines.find((x) => x.id === id && x.user_id === ME && !x.deleted);
+      if (!r) return fail('not_allowed');
+      r.deleted = true; r.shared = false;
+      return wait(undefined);
+    },
+
     async messages(groupId) {
       myGroup(groupId);
       return wait(messages.filter((m) => m.group_id === groupId && !m.deleted).sort((a, b) => a.created_at.localeCompare(b.created_at))
@@ -668,7 +717,7 @@ export function createDemoApi(): Api {
         commitments: commitments.filter((c) => c.user_id === ME), rest_weeks: restWeeks.filter((r) => r.user_id === ME),
         comments: comments.filter((c) => c.user_id === ME), reactions: reactions.filter((r) => r.user_id === ME),
         messages: messages.filter((m) => m.user_id === ME && !m.deleted),
-        workouts, custom_exercises: customExercises,
+        workouts, custom_exercises: customExercises, routines: routines.filter((r) => r.user_id === ME && !r.deleted),
       });
     },
     async requestDeletion() { deletionRequested = true; return wait(undefined); },

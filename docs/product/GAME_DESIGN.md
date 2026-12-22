@@ -104,3 +104,19 @@ In every mode, "did your part" means at least one counted session (or your perso
   delete messages. Public groups raise the DSA exposure noted in risk L7; this is accepted by the owner for the beta.
 </content>
 </invoke>
+
+## 10. Strength logger, routines and "your group still needs"
+
+Added 18 to 22 December 2026. The gym logger follows the same rules as the rest of the game layer.
+
+- **A workout is a check-in.** Finishing saves a normal gym check-in (same caps, daily limit and season rules) plus
+  the set-by-set detail, which only you can read. Weights and reps never reach the group or any ranking.
+- **Routines** are saved plans (exercises, set counts, rest). You can share one with your groups; mates can start
+  it or keep a copy. A plan holds no numbers, so sharing it never shares anyone's results.
+- **Your group still needs** (Full body groups only): when the group's week is partly covered, the start screen and
+  the exercise picker suggest exercises for the untrained areas, preferring ones you already know. It is an
+  invitation, never a reproach: it names areas, not people, stays silent on Monday morning (nothing covered yet) and
+  when the week is complete, and is hidden in calm mode. When your workout covers the gap, it says so.
+- **Offline is fine.** A workout finished without a connection waits on the phone and checks in by itself later.
+  The client key makes the retry safe: it can never count twice. If the server refuses it (for example older than
+  48 hours), the detail stays on the phone and you are told why, calmly.

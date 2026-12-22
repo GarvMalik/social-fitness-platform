@@ -15,8 +15,7 @@ import { ErrorState, Loading } from '@/components/Feedback';
 import { QuestCard } from '@/components/GroupParts';
 import { FeedCard, useOptimisticReactions } from '@/components/FeedCard';
 import { PandaSays, usePandaLine } from '@/components/Mascot';
-import { StartWorkoutCard } from '@/components/WorkoutParts';
-import { workoutStore } from '@/lib/workoutStore';
+import { OutboxNotice, StartWorkoutCard } from '@/components/WorkoutParts';
 import type { PandaMood } from '@/components/Panda';
 import { useGameUi, usePrefs } from '@/lib/prefs';
 import { useApi, useAuth } from '@/lib/auth';
@@ -85,7 +84,8 @@ export default function Home() {
         </>
       )}
 
-      <StartWorkoutCard onStart={() => { workoutStore.start(api.userId); router.push('/workout'); }} />
+      <StartWorkoutCard />
+      <OutboxNotice />
 
       {feed.data && feed.data.length > 0 ? (
         <Section eyebrow={t.recent} action={{ label: t.seeAll, onPress: () => router.push('/activity') }}>

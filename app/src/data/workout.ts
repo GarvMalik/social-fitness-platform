@@ -28,6 +28,10 @@ export type RestTimer = { key: string; endsAt: number; total: number };
 export type LiveWorkout = {
   id: string; clientKey: string; userId: string; startedAt: string;
   exercises: LiveExercise[]; rest: RestTimer | null;
+  /** The routine of yours it was started from, if any (offered as "Update routine" at the end). */
+  routineId?: string | null;
+  /** A suggested title (the routine's name). */
+  title?: string;
 };
 
 // ---------------------------------------------------------------- saved workouts

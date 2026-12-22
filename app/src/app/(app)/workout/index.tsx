@@ -16,13 +16,13 @@ import { useApi } from '@/lib/auth';
 import { closeModal } from '@/lib/nav';
 import { tap } from '@/lib/haptics';
 import { useGameUi } from '@/lib/prefs';
-import { useWorkoutData } from '@/lib/useWorkoutData';
+import { useGroupGap, useWorkoutData } from '@/lib/useWorkoutData';
 import { makeId, useWorkout, workoutStore } from '@/lib/workoutStore';
 import { findExercise, type Exercise } from '@/data/exercises';
 import {
   addSet, adjustRest, bestE1rm, doneSetCount, e1rm, formatKg, linkSuperset, moveExercise, muscleSetCounts, parseKg, parseReps,
   previousSets, recordSetIds, REST_OPTIONS, removeExercise, removeSet, setNote, setRest, setValues, skipRest, toggleSet, unlinkSuperset,
-  updateSet, workoutVolume, type DoneSet, type LiveExercise, type LiveSet, type LiveWorkout, type WorkoutRecord,
+  updateSet, workoutMuscles, workoutVolume, type DoneSet, type LiveExercise, type LiveSet, type LiveWorkout, type WorkoutRecord,
 } from '@/data/workout';
 import { copy } from '@/copy/en';
 import { layout, memberColor, minTouchTarget, radius, space, useTheme } from '@/theme';
@@ -51,6 +51,7 @@ export default function WorkoutScreen() {
   useState(() => workoutStore.start(api.userId));
   const w = useWorkout(api.userId);
   const { history, custom } = useWorkoutData();
+  const gap = useGroupGap();
   const [menu, setMenu] = useState<Menu>(null);
   const [reorder, setReorder] = useState(false);
   const [muscles, setMuscles] = useState(false);
@@ -121,6 +122,12 @@ export default function WorkoutScreen() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + (w.rest ? 120 : space[8]) }]} keyboardShouldPersistTaps="handled">
           {w.exercises.length === 0 ? <EmptyState title={t.emptyTitle} body={t.emptyBody} art="lift" /> : null}
+          {gap && gap.missing.every((m) => workoutMuscles(w, custom).includes(m)) ? (
+            <View style={[styles.covered, { backgroundColor: color.successSubtle }]} accessibilityRole="text" accessibilityLiveRegion="polite">
+              <MaterialCommunityIcons name="puzzle-check-outline" size={22} color={color.success} aria-hidden />
+              <Text variant="footnote" style={{ flex: 1, fontWeight: '600' }}>{t.gap.covered(gap.groupName)}</Text>
+            </View>
+          ) : null}
           {w.exercises.map((ex) => (
             <ExerciseCard key={ex.key} ex={ex} exercise={findExercise(ex.exerciseId, custom)} history={history}
               onTick={onTick} onMenu={setMenu} />
@@ -283,12 +290,12 @@ function SetRow({ n, set, prev, record, onChange, onTick, onMenu }: {
         <Text variant="callout" color="textTertiary" numberOfLines={1} style={styles.num}>{prevText}</Text>
       </Pressable>
       <View style={styles.colNum}>
-        <TextInput value={set.kg} onChangeText={(v) => onChange({ kg: v.replace(/[^0-9.,]/g, '').slice(0, 7) })} placeholder={prev ? formatKg(prev.kg) : '0'}
+        <TextInput value={set.kg} onChangeText={(v) => onChange({ kg: v.replace(/[^0-9.,]/g, '').slice(0, 7) })} placeholder={prev ? formatKg(prev.kg) : '–'}
           placeholderTextColor={color.textTertiary} keyboardType="decimal-pad" inputMode="decimal" accessibilityLabel={t.weightLabel(n)}
           selectTextOnFocus style={input} />
       </View>
       <View style={styles.colNum}>
-        <TextInput value={set.reps} onChangeText={(v) => onChange({ reps: v.replace(/[^0-9]/g, '').slice(0, 4) })} placeholder={prev ? String(prev.reps) : '0'}
+        <TextInput value={set.reps} onChangeText={(v) => onChange({ reps: v.replace(/[^0-9]/g, '').slice(0, 4) })} placeholder={prev ? String(prev.reps) : '–'}
           placeholderTextColor={color.textTertiary} keyboardType="number-pad" inputMode="numeric" accessibilityLabel={t.repsLabel(n)}
           selectTextOnFocus style={input} />
       </View>
@@ -308,6 +315,7 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: space[3] },
   num: { fontVariant: ['tabular-nums'] },
   scroll: { padding: layout.screenMargin, gap: space[4], width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
+  covered: { flexDirection: 'row', alignItems: 'center', gap: space[2], padding: space[3], borderRadius: radius.lg },
   card: { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, paddingTop: space[3], paddingBottom: space[4], gap: space[2], overflow: 'hidden' },
   addSet: { paddingHorizontal: space[3], paddingTop: space[1] },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[3] },

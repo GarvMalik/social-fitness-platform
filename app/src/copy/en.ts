@@ -6,6 +6,8 @@ import type { PandaMood } from '@/components/Panda';
 import type { Equipment } from '@/data/exercises';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** "Core", "Core and Cardio", "Arms, Core and Cardio" */
+const andList = (items: string[]) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
 export const en = {
   appName: 'Talkoot',
@@ -684,6 +686,53 @@ export const en = {
       saving: 'Saving…',
       keepGoing: 'Keep training',
       shortWarning: (min: number) => `Sessions under ${min} minutes don’t count for the season, but your workout is still saved.`,
+      asRoutine: 'Save as a routine',
+      asRoutineHelp: 'Start the same exercises next time in one tap. Only the plan is saved, not your numbers.',
+      updateRoutine: (name: string) => `Update “${name}”`,
+      updateRoutineHelp: 'Keep this routine in step with today’s exercises and sets.',
+      routineSaved: (name: string) => `Saved “${name}” to your routines`,
+      routineFailed: 'Your workout is saved, but the routine couldn’t be. Try again from the start screen later.',
+      queued: 'No connection. Your workout is saved on this phone and checks in by itself when you’re back online.',
+    },
+    startScreen: {
+      title: 'Start a workout',
+      empty: 'Empty workout',
+      emptyBody: 'Add exercises as you go',
+      mine: 'Your routines',
+      shared: 'Shared in your groups',
+      noneTitle: 'No routines yet',
+      noneBody: 'When you finish a workout, switch on “Save as a routine” and it shows up here.',
+      summaryMore: (n: number) => `and ${n} more`,
+      meta: (exercises: number, sets: number) => `${plural(exercises, 'exercise', 'exercises')} · ${plural(sets, 'set', 'sets')}`,
+      by: (name: string) => `From ${name}`,
+      sharedTag: 'Shared',
+      options: (name: string) => `Options for ${name}`,
+      startIt: 'Start this routine',
+      share: 'Share with my groups',
+      shareHelp: 'Group mates can start this plan. Your weights and reps stay private.',
+      unshare: 'Stop sharing',
+      copy: 'Save a copy to my routines',
+      copied: (name: string) => `Saved a copy of “${name}”`,
+      delete: 'Delete routine',
+      deleteConfirm: (name: string) => `Delete “${name}”? Your past workouts stay.`,
+      deleted: 'Routine deleted',
+      skipped: (n: number) => `${plural(n, 'exercise', 'exercises')} in this routine ${n === 1 ? 'is' : 'are'} custom to its owner and ${n === 1 ? 'was' : 'were'} left out.`,
+      busy: 'Finish or discard the workout you have going before starting another.',
+    },
+    gap: {
+      title: (group: string) => `${group} still needs`,
+      body: (areas: string[], group: string) => `Nobody in ${group} has trained ${andList(areas.map((a) => a.toLowerCase()))} yet this week. One set would fill the gap.`,
+      label: (areas: string[], group: string) => `${group} still needs ${andList(areas)} this week`,
+      covered: (group: string) => `This workout covers what ${group} still needs this week.`,
+      pickerTitle: 'Fill your group’s gap',
+      areas: (areas: string[]) => andList(areas),
+    },
+    outbox: {
+      waiting: (n: number) => (n === 1 ? '1 workout waiting to check in' : `${n} workouts waiting to check in`),
+      waitingBody: 'It’s safe on this phone and is sent as soon as there’s a connection.',
+      retry: 'Try now',
+      synced: (n: number) => (n === 1 ? 'Your offline workout is checked in' : `${n} offline workouts are checked in`),
+      refused: (reason: string) => `An offline workout couldn’t be checked in: ${reason} It’s kept on this phone.`,
     },
   },
   panu: {
@@ -755,6 +804,8 @@ export const en = {
     invalid_workout: 'This workout couldn’t be saved. Each exercise needs 1 to 50 ticked sets.',
     invalid_exercise: 'Give the exercise a name and at least one main body area.',
     too_many_exercises: 'You can have up to 200 custom exercises.',
+    invalid_routine: 'This routine couldn’t be saved. It needs a name and 1 to 40 exercises.',
+    too_many_routines: 'You can have up to 50 routines. Delete one to make room.',
   },
 } as const;
 

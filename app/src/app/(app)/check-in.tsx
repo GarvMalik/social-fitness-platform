@@ -22,7 +22,6 @@ import { PandaSays } from '@/components/Mascot';
 import type { PandaMood } from '@/components/Panda';
 import { PointsBreakdownView } from '@/components/GameParts';
 import { StartWorkoutCard } from '@/components/WorkoutParts';
-import { workoutStore } from '@/lib/workoutStore';
 import { defaultMuscles, pointsFor, type Muscle } from '@/data/game';
 import { errorMessage } from '@/lib/errors';
 import { success, tap } from '@/lib/haptics';
@@ -133,7 +132,7 @@ export default function CheckIn() {
       </Section>
 
       {/* Gym: log the session set by set instead; finishing the workout checks you in. */}
-      {type === 'gym' ? <StartWorkoutCard onStart={() => { workoutStore.start(api.userId); router.replace('/workout'); }} /> : null}
+      {type === 'gym' ? <StartWorkoutCard replace /> : null}
 
       <Section eyebrow={t.photo}>
         {photoUri ? (

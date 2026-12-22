@@ -6,17 +6,21 @@ import { Button, IconButton } from '@/components/Button';
 import { Stepper } from '@/components/Controls';
 import { TextField } from '@/components/TextField';
 import { RowGroup, Section, SwitchRow } from '@/components/Section';
-import { InlineError } from '@/components/Feedback';
+import { InlineError, useToast } from '@/components/Feedback';
 import { BodyMap } from '@/components/BodyMap';
 import { PointsBreakdownView } from '@/components/GameParts';
 import { PandaSays } from '@/components/Mascot';
 import { useApi } from '@/lib/auth';
+import { router } from 'expo-router';
 import { closeModal, leaveModalsTo } from '@/lib/nav';
 import { errorMessage } from '@/lib/errors';
 import { success } from '@/lib/haptics';
 import { draft } from '@/lib/checkInDraft';
 import { useGameUi, writePrefs } from '@/lib/prefs';
-import { useWorkoutData } from '@/lib/useWorkoutData';
+import { useRoutines, useWorkoutData } from '@/lib/useWorkoutData';
+import { workoutOutbox } from '@/lib/workoutOutbox';
+import { isNetworkError } from '@/data/outbox';
+import { routineFromWorkout } from '@/data/routines';
 import { useWorkout, workoutStore } from '@/lib/workoutStore';
 import { useQuery } from '@/data/query';
 import { pointsFor } from '@/data/game';
@@ -40,13 +44,16 @@ export default function FinishWorkout() {
   const w = useWorkout(api.userId);
   const { custom } = useWorkoutData();
   const groups = useQuery(() => api.listGroups(), [api]);
-  const [title, setTitle] = useState(s.defaultTitle);
+  const [title, setTitle] = useState(() => w?.title || s.defaultTitle());
   const [minutes, setMinutes] = useState(() => (w ? Math.min(300, durationMinutes(w.startedAt)) : 45));
   const [note, setNote] = useState('');
   const [shared, setShared] = useState(true);
   const [sharePublic, setSharePublic] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [asRoutine, setAsRoutine] = useState<boolean | null>(null);
+  const { routines } = useRoutines();
+  const toast = useToast();
 
   if (!w) return <Screen><Button label={copy.common.close} onPress={closeModal} /></Screen>;
 
@@ -56,21 +63,46 @@ export default function FinishWorkout() {
   const muscles = workoutMuscles(w, custom);
   const inPublic = (groups.data ?? []).some((g) => g.visibility === 'public');
   const minMinutes = Math.max(0, ...(groups.data ?? []).map((g) => g.season?.min_minutes ?? 0));
+  // Routine: offer to save this plan, or to update the routine it came from when the plan changed.
+  const base = w.routineId ? routines.find((r) => r.id === w.routineId && !r.owner) : undefined;
+  const plan = routineFromWorkout(w, custom);
+  const shape = (list: { exerciseId: string; sets: number }[]) => list.map((e) => `${e.exerciseId}×${e.sets}`).join('|');
+  const offerRoutine = plan.length > 0 && (!base || shape(base.exercises) !== shape(plan));
+  const keepRoutine = offerRoutine && (asRoutine ?? !!base);
+
+  const saveRoutine = async () => {
+    if (!keepRoutine) return;
+    const name = base?.name ?? (title.trim() || s.defaultTitle());
+    try {
+      await api.saveRoutine({ id: base?.id ?? null, name, exercises: plan, shared: base?.shared ?? false });
+      toast({ message: s.routineSaved(name), icon: 'check' });
+    } catch {
+      toast({ message: s.routineFailed, icon: 'info' });
+    }
+  };
 
   const submit = async () => {
     setBusy(true); setError(null);
+    const startedAt = new Date(Math.max(Date.parse(w.startedAt), Date.now() - MAX_AGE_MS));
+    const input = toInput(w, custom, { title, startedAt, durationMin: minutes, note, visibility: shared ? 'group' : 'private', sharePublic: shared && sharePublic && inPublic });
     try {
       const before = groups.data ?? (await api.listGroups());
-      const startedAt = new Date(Math.max(Date.parse(w.startedAt), Date.now() - MAX_AGE_MS));
-      const input = toInput(w, custom, { title, startedAt, durationMin: minutes, note, visibility: shared ? 'group' : 'private', sharePublic: shared && sharePublic && inPublic });
       const outcome = await api.saveWorkout(input);
+      await saveRoutine();
       workoutStore.clear();
       writePrefs({ lastActivity: 'gym', lastDuration: minutes });
       success();
       draft.set({ outcome, before, photoUri: null });
       leaveModalsTo('/check-in-done');
     } catch (e) {
-      setError(errorMessage(e));
+      if (!isNetworkError(e)) { setError(errorMessage(e)); return; }
+      // Offline: nothing is lost. The workout waits on this phone and checks in by itself later (same client key,
+      // so it can never count twice).
+      workoutOutbox.add(api.userId, input);
+      workoutStore.clear();
+      writePrefs({ lastActivity: 'gym', lastDuration: minutes });
+      toast({ message: s.queued, icon: 'upload-cloud' });
+      if (router.canDismiss()) router.dismissAll(); else router.replace('/');
     } finally { setBusy(false); }
   };
 
@@ -103,6 +135,11 @@ export default function FinishWorkout() {
         <SwitchRow title={copy.checkIn.visibility} subtitle={copy.checkIn.visibilityHelp} value={shared} onValueChange={setShared} />
         {shared && inPublic ? <SwitchRow title={copy.checkIn.sharePublic} subtitle={copy.checkIn.sharePublicHelp} value={sharePublic} onValueChange={setSharePublic} /> : null}
       </RowGroup>
+      {offerRoutine ? (
+        <RowGroup>
+          <SwitchRow title={base ? s.updateRoutine(base.name) : s.asRoutine} subtitle={base ? s.updateRoutineHelp : s.asRoutineHelp} value={keepRoutine} onValueChange={setAsRoutine} />
+        </RowGroup>
+      ) : null}
     </Screen>
   );
 }

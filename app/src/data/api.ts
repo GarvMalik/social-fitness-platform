@@ -3,6 +3,7 @@ import type {
   NewGroupInput, Profile, PublicGroup, ReactionKind, ReportReason, Role, StartSeasonInput,
 } from './types';
 import type { Badge, Muscle } from './game';
+import type { Routine, RoutineInput } from './routines';
 import type { Equipment, Exercise } from './exercises';
 import type { WorkoutInput, WorkoutRecord } from './workout';
 
@@ -69,6 +70,11 @@ export interface Api {
   createCustomExercise(input: CustomExerciseInput): Promise<Exercise>;
   /** Saves a strength workout as a normal gym check-in (same season rules and points) plus its exercises and sets. */
   saveWorkout(input: WorkoutInput): Promise<CheckInOutcome>;
+  /** Your routines first (newest first), then routines group mates shared. */
+  routines(): Promise<Routine[]>;
+  /** Creates (id null) or updates one of your routines; returns its id. */
+  saveRoutine(input: RoutineInput): Promise<string>;
+  deleteRoutine(id: string): Promise<void>;
 
   messages(groupId: string): Promise<Message[]>;
   postMessage(groupId: string, body: string): Promise<void>;
