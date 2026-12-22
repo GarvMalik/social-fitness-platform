@@ -6,6 +6,7 @@ import type { Badge, Muscle } from './game';
 import type { AvatarConfig } from '@/characters/avatar';
 import type { Routine, RoutineInput } from './routines';
 import type { LiveCheer, LiveMate, LiveState } from './live';
+import type { GroupTraining } from './groupTraining';
 import type { Equipment, Exercise } from './exercises';
 import type { WorkoutInput, WorkoutRecord } from './workout';
 
@@ -79,6 +80,9 @@ export interface Api {
   /** Creates (id null) or updates one of your routines; returns its id. */
   saveRoutine(input: RoutineInput): Promise<string>;
   deleteRoutine(id: string): Promise<void>;
+
+  /** A group's logged strength training between two times (at most 8 days): totals only. Null when not available yet. */
+  groupTraining(groupId: string, from: Date, to: Date): Promise<GroupTraining | null>;
 
   /** Friends (private groups only) training right now. */
   liveMates(): Promise<LiveMate[]>;

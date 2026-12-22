@@ -136,3 +136,15 @@ Added 18 to 22 December 2026. The gym logger follows the same rules as the rest 
 - **Cheers**: a friend can send 💪 👏 ❤️ 😄 while you train, at most three per workout from each friend, so it stays
   a nudge of warmth and not a stream of pings. They arrive as a quiet toast and gather in a "Cheers" strip.
 - No push notifications, no "X is training, why aren't you?" and nothing shown when nobody is training.
+
+## 12. Training together (group summary)
+
+- A group's week (or last week) of logged strength workouts, opened from the group page. Shows how much the group
+  lifted together, with a playful size ("about the weight of 8.5 cars", left out in calm mode), workouts, sets, time,
+  the body areas covered (and "room for" the rest, never "missed"), group favourite exercises and who trained.
+- **Trained at the same time** merges workouts that overlapped by at least 10 minutes on the same day into one
+  moment ("You, Aino and Mikko · Monday"). It celebrates showing up together without any live tracking.
+- Privacy: computed on the server from check-ins shared with the group; only totals, never anyone's weights or reps.
+  Group volume appears only when three or more people contributed, so nobody's own number can be worked out.
+  Favourites list only library exercises that two or more people did (custom exercise names stay private).
+- People who didn't train are simply not listed: no "missing" list, no ranking by volume.
