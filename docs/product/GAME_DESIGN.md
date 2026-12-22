@@ -126,3 +126,13 @@ Added 18 to 22 December 2026. The gym logger follows the same rules as the rest 
 - **Next step** suggests simple double progression: one more rep at the same weight until every working set reaches
   10, then the smallest weight step and back to 8. After six weeks away it suggests repeating last time. "Use" fills
   only untouched working sets; warm-ups and anything you typed stay as they are. It is a suggestion, never a target.
+
+## 11. Lift together live
+
+- **Opt-in, asked once** inside your first workout ("Train together live?"), changeable from the workout header and
+  Settings → Privacy. While on, friends in your **private** groups see that you're training, for how long, and the
+  exercise you're on. Never weights, reps or location; strangers in public groups never see it.
+- It ends when you finish or discard, and fades on its own three minutes after the app stops sending a heartbeat.
+- **Cheers**: a friend can send 💪 👏 ❤️ 😄 while you train, at most three per workout from each friend, so it stays
+  a nudge of warmth and not a stream of pings. They arrive as a quiet toast and gather in a "Cheers" strip.
+- No push notifications, no "X is training, why aren't you?" and nothing shown when nobody is training.

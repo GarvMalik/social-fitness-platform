@@ -10,11 +10,13 @@ export type Prefs = {
   calm: boolean; celebrations: boolean; showBadges: boolean;
   /** Panu the panda (docs/product/RIVE.md). On by default; anyone can hide it. */
   mascot: boolean;
+  /** Lift together live: friends in private groups see you're training. null = not asked yet (asked in a workout). */
+  liveShare: boolean | null;
 };
 
 const DEFAULTS: Prefs = {
   weekStart: true, nudge: true, reactions: true, recap: true, milestones: true, quiet: true, lastActivity: null, lastDuration: null,
-  calm: false, celebrations: true, showBadges: true, mascot: true,
+  calm: false, celebrations: true, showBadges: true, mascot: true, liveShare: null,
 };
 
 let cache: Prefs | null = null;

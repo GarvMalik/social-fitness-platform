@@ -4,6 +4,7 @@ import type {
 } from './types';
 import type { Badge, Muscle } from './game';
 import type { Routine, RoutineInput } from './routines';
+import type { LiveCheer, LiveMate, LiveState } from './live';
 import type { Equipment, Exercise } from './exercises';
 import type { WorkoutInput, WorkoutRecord } from './workout';
 
@@ -75,6 +76,14 @@ export interface Api {
   /** Creates (id null) or updates one of your routines; returns its id. */
   saveRoutine(input: RoutineInput): Promise<string>;
   deleteRoutine(id: string): Promise<void>;
+
+  /** Friends (private groups only) training right now. */
+  liveMates(): Promise<LiveMate[]>;
+  /** Heartbeat while you train and share it; null ends it. */
+  setLive(state: LiveState | null): Promise<void>;
+  sendCheer(userId: string, kind: ReactionKind): Promise<void>;
+  /** Cheers for your current session. */
+  myCheers(): Promise<LiveCheer[]>;
 
   messages(groupId: string): Promise<Message[]>;
   postMessage(groupId: string, body: string): Promise<void>;

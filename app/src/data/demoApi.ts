@@ -4,6 +4,7 @@
 import type { Api, FeedFilter } from './api';
 import { findExercise, type Exercise } from './exercises';
 import type { Routine, RoutineExercise } from './routines';
+import { MAX_CHEERS, type LiveCheer, type LiveMate, type LiveState } from './live';
 import type { WorkoutRecord } from './workout';
 import { isComeback } from './api';
 import { addDays, currentWeek, localDate, mondayOf, seasonWeek } from './season';
@@ -182,6 +183,16 @@ export function createDemoApi(): Api {
     a.points = pointsFor(a.duration_min, a.muscles).total;
   });
   const customExercises: Exercise[] = [];
+
+  // Lift together live: two friends are training right now (demo).
+  const liveOthers = [
+    { user_id: 'aino', started_at: new Date(Date.now() - 18 * 60_000).toISOString(), exercise: 'Romanian deadlift' },
+    { user_id: 'mikko', started_at: new Date(Date.now() - 6 * 60_000).toISOString(), exercise: 'Bench press' },
+  ];
+  let myLive: { state: LiveState; since: number } | null = null;
+  const sentCheers: { to: string; kind: ReactionKind; session: string }[] = [];
+  const cheersToMe: LiveCheer[] = [];
+  const pendingCheers: { from: string; kind: ReactionKind; at: number }[] = [];
 
   // Routines: two of yours, and one Aino shared with the gym crew.
   const plan = (rows: [string, number, number][]): RoutineExercise[] => rows.map(([exerciseId, sets, restSec]) => {
@@ -688,6 +699,42 @@ export function createDemoApi(): Api {
       if (!r) return fail('not_allowed');
       r.deleted = true; r.shared = false;
       return wait(undefined);
+    },
+
+    async liveMates() {
+      const friends = new Set(myGroups().filter((g) => g.visibility === 'private').flatMap((g) => g.members.map((m) => m.user_id)));
+      return wait(liveOthers.filter((l) => l.user_id !== ME && friends.has(l.user_id)).map((l): LiveMate => ({
+        userId: l.user_id, name: people[l.user_id]!.display_name, colorIndex: people[l.user_id]!.color_index, startedAt: l.started_at, exercise: l.exercise,
+        sent: sentCheers.filter((c) => c.to === l.user_id && c.session === l.started_at).map((c) => c.kind),
+      })), 60);
+    },
+    async setLive(state) {
+      if (!state) { myLive = null; return wait(undefined, 30); }
+      if (!myLive || myLive.state.startedAt !== state.startedAt) {
+        myLive = { state, since: Date.now() };
+        cheersToMe.length = 0;
+        // A friend notices you're training and cheers a little later (demo only).
+        pendingCheers.push({ from: 'aino', kind: 'strong', at: Date.now() + 20_000 });
+      } else myLive.state = state;
+      return wait(undefined, 30);
+    },
+    async sendCheer(userId, kind) {
+      const l = liveOthers.find((x) => x.user_id === userId);
+      if (userId === ME) return fail('not_allowed');
+      if (!l) return fail('not_live');
+      if (sentCheers.filter((c) => c.to === userId && c.session === l.started_at).length >= MAX_CHEERS) return fail('too_many_cheers');
+      sentCheers.push({ to: userId, kind, session: l.started_at });
+      if (myLive && !pendingCheers.some((p) => p.from === userId)) pendingCheers.push({ from: userId, kind: 'clap', at: Date.now() + 8_000 });
+      return wait(undefined, 60);
+    },
+    async myCheers() {
+      if (!myLive) return wait([], 30);
+      const now = Date.now();
+      for (const p of pendingCheers.filter((x) => x.at <= now)) {
+        cheersToMe.push({ id: uid('c'), from: { userId: p.from, ...person(p.from) }, kind: p.kind, createdAt: new Date(p.at).toISOString() });
+      }
+      pendingCheers.splice(0, pendingCheers.length, ...pendingCheers.filter((x) => x.at > now));
+      return wait([...cheersToMe], 30);
     },
 
     async messages(groupId) {

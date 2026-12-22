@@ -4,6 +4,7 @@ import type { Equipment, Exercise } from './exercises';
 import type { WorkoutRecord } from './workout';
 import type { Routine, RoutineExercise } from './routines';
 import { recordFromInput } from './outbox';
+import type { LiveCheer, LiveMate } from './live';
 import { localWorkouts, mergeHistory } from './workoutLocal';
 import { COMEBACK_LOOKBACK_DAYS, isComeback } from './api';
 import { currentWeek, localDate, mondayOf } from './season';
@@ -483,6 +484,55 @@ export function createLiveApi(userId: string): Api {
         return;
       }
       await rpc('delete_routine', { p_id: id });
+    },
+
+    // Lift together live. Until the live migration is applied these return nothing and do nothing.
+    async liveMates() {
+      try {
+        const rows = check(await supabase.from('live_sessions').select('user_id, started_at, exercise').neq('user_id', userId)) as { user_id: string; started_at: string; exercise: string | null }[] | null;
+        const list = rows ?? [];
+        if (list.length === 0) return [];
+        const ids = list.map((r) => r.user_id);
+        const [ps, sent] = await Promise.all([
+          supabase.from('profiles').select('id, display_name, color_index').in('id', ids).then(check),
+          supabase.from('live_cheers').select('to_user, kind, session_started').eq('from_user', userId).in('to_user', ids).then(check),
+        ]) as [{ id: string; display_name: string; color_index: number }[] | null, { to_user: string; kind: ReactionKind; session_started: string }[] | null];
+        const pm = new Map((ps ?? []).map((p) => [p.id, p]));
+        return list.map((r): LiveMate => ({
+          userId: r.user_id, name: pm.get(r.user_id)?.display_name ?? 'Friend', colorIndex: pm.get(r.user_id)?.color_index ?? 0,
+          startedAt: r.started_at, exercise: r.exercise,
+          sent: (sent ?? []).filter((c) => c.to_user === r.user_id && Date.parse(c.session_started) === Date.parse(r.started_at)).map((c) => c.kind),
+        }));
+      } catch {
+        return [];
+      }
+    },
+    async setLive(state) {
+      try {
+        if (state) await rpc('live_heartbeat', { p_started_at: state.startedAt, p_exercise: state.exercise });
+        else await rpc('live_end', {});
+      } catch (e) {
+        if (!isMissing(e)) throw e;
+      }
+    },
+    async sendCheer(to, kind) {
+      await rpc('send_cheer', { p_to: to, p_kind: kind });
+    },
+    async myCheers() {
+      try {
+        const rows = check(await supabase.from('live_cheers').select('id, from_user, kind, created_at').eq('to_user', userId)
+          .order('created_at').limit(100)) as { id: string; from_user: string; kind: ReactionKind; created_at: string }[] | null;
+        const list = rows ?? [];
+        const ids = [...new Set(list.map((r) => r.from_user))];
+        const ps = ids.length ? check(await supabase.from('profiles').select('id, display_name, color_index').in('id', ids)) : [];
+        const pm = new Map((ps ?? []).map((p: { id: string; display_name: string; color_index: number }) => [p.id, p]));
+        return list.map((r): LiveCheer => ({
+          id: r.id, kind: r.kind, createdAt: r.created_at,
+          from: { userId: r.from_user, name: pm.get(r.from_user)?.display_name ?? 'Friend', colorIndex: pm.get(r.from_user)?.color_index ?? 0 },
+        }));
+      } catch {
+        return [];
+      }
     },
 
     async messages(groupId) {

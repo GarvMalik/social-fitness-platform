@@ -15,8 +15,10 @@ import {
 import { useApi } from '@/lib/auth';
 import { closeModal } from '@/lib/nav';
 import { tap } from '@/lib/haptics';
-import { useGameUi } from '@/lib/prefs';
+import { useGameUi, usePrefs } from '@/lib/prefs';
 import { useGroupGap, useWorkoutData } from '@/lib/useWorkoutData';
+import { useIncomingCheers } from '@/lib/live';
+import { CheersStrip, LiveNowCard, LiveOptIn, LiveStatus } from '@/components/LiveParts';
 import { makeId, useWorkout, workoutStore } from '@/lib/workoutStore';
 import { findExercise, type Exercise } from '@/data/exercises';
 import { exerciseSessions, nextStep } from '@/data/progress';
@@ -53,6 +55,8 @@ export default function WorkoutScreen() {
   const w = useWorkout(api.userId);
   const { history, custom } = useWorkoutData();
   const gap = useGroupGap();
+  const [prefs] = usePrefs();
+  const cheers = useIncomingCheers(prefs.liveShare === true);
   const [menu, setMenu] = useState<Menu>(null);
   const [reorder, setReorder] = useState(false);
   const [muscles, setMuscles] = useState(false);
@@ -119,10 +123,17 @@ export default function WorkoutScreen() {
           <Stat label={t.volume}><Text variant="headline" style={styles.num}>{t.kg(workoutVolume(w))}</Text></Stat>
           <Stat label={t.sets}><Text variant="headline" style={styles.num}>{sets}</Text></Stat>
         </View>
+        {prefs.liveShare !== null || cheers.length > 0 ? (
+          <View style={styles.liveRow}>
+            <LiveStatus />
+            <CheersStrip cheers={cheers} />
+          </View>
+        ) : null}
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + (w.rest ? 120 : space[8]) }]} keyboardShouldPersistTaps="handled">
+          <LiveOptIn />
           {w.exercises.length === 0 ? <EmptyState title={t.emptyTitle} body={t.emptyBody} art="lift" /> : null}
           {gap && gap.missing.every((m) => workoutMuscles(w, custom).includes(m)) ? (
             <View style={[styles.covered, { backgroundColor: color.successSubtle }]} accessibilityRole="text" accessibilityLiveRegion="polite">
@@ -135,6 +146,7 @@ export default function WorkoutScreen() {
               onTick={onTick} onMenu={setMenu} />
           ))}
           <Button label={t.addExercise} icon="plus" onPress={() => router.push({ pathname: '/workout/add', params: { mode: 'add' } })} />
+          {prefs.liveShare ? <LiveNowCard title={copy.workout.live.together} /> : null}
           <Button label={t.discard} variant="danger" icon="trash-2" onPress={discard} />
         </ScrollView>
       </KeyboardAvoidingView>
@@ -324,6 +336,7 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: space[3] },
   num: { fontVariant: ['tabular-nums'] },
   scroll: { padding: layout.screenMargin, gap: space[4], width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
+  liveRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2] },
   covered: { flexDirection: 'row', alignItems: 'center', gap: space[2], padding: space[3], borderRadius: radius.lg },
   card: { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, paddingTop: space[3], paddingBottom: space[4], gap: space[2], overflow: 'hidden' },
   addSet: { paddingHorizontal: space[3], paddingTop: space[1] },

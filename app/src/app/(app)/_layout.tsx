@@ -7,10 +7,12 @@ import { typeStyle, useTheme } from '@/theme';
 import ProfileSetup from '@/features/profile/ProfileSetup';
 import type { Api } from '@/data/api';
 import { useOutboxSync } from '@/lib/workoutOutbox';
+import { useLiveHeartbeat } from '@/lib/live';
 
-/** Sends workouts finished offline once the connection is back. Renders nothing. */
-function OutboxSync({ api }: { api: Api }) {
+/** Background work for the signed-in app: offline workouts and the live-training heartbeat. Renders nothing. */
+function Background({ api }: { api: Api }) {
   useOutboxSync(api);
+  useLiveHeartbeat(api);
   return null;
 }
 
@@ -22,7 +24,7 @@ export default function AppLayout() {
   const modal = { presentation: 'modal' as const, headerShown: true, title: '', headerLeft: () => <IconButton icon="x" label={copy.common.close} tone="filled" size={36} onPress={closeModal} /> };
   return (
     <>
-    <OutboxSync api={api} />
+    <Background api={api} />
     <Stack
       screenOptions={{
         headerShadowVisible: false, headerStyle: { backgroundColor: color.bg }, headerTintColor: color.accent,
