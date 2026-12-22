@@ -1,5 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
-import { closeModal } from '@/lib/nav';
+import { Platform } from 'react-native';
+import { closeModal, goBack } from '@/lib/nav';
 import { IconButton } from '@/components/Button';
 import { copy } from '@/copy/en';
 import { useAuth } from '@/lib/auth';
@@ -26,11 +27,17 @@ export default function AppLayout() {
     <>
     <Background api={api} />
     <Stack
-      screenOptions={{
+      screenOptions={({ route }) => ({
         headerShadowVisible: false, headerStyle: { backgroundColor: color.bg }, headerTintColor: color.accent,
         headerTitleStyle: { ...typeStyle('headline'), color: color.text } as never, contentStyle: { backgroundColor: color.bg },
         headerBackButtonDisplayMode: 'minimal', title: '',
-      }}
+        // Our own back button on every pushed screen: the built-in one disappears when there is no history
+        // (after a refresh, from a link, or after a replace). Swipe-back on iOS still works.
+        headerLeft: () => (
+          <IconButton icon={Platform.OS === 'ios' ? 'chevron-left' : 'arrow-left'} label={copy.common.back}
+            onPress={() => goBack(route.name, (route.params ?? {}) as Record<string, unknown>)} />
+        ),
+      })}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="check-in" options={{ ...modal, headerShown: false }} />
