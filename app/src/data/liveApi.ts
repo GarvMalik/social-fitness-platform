@@ -5,6 +5,7 @@ import type { WorkoutRecord } from './workout';
 import type { Routine, RoutineExercise } from './routines';
 import { recordFromInput } from './outbox';
 import type { LiveCheer, LiveMate } from './live';
+import { parseGroupTraining } from './groupTraining';
 import { localWorkouts, mergeHistory } from './workoutLocal';
 import { COMEBACK_LOOKBACK_DAYS, isComeback } from './api';
 import { currentWeek, localDate, mondayOf } from './season';
@@ -486,6 +487,14 @@ export function createLiveApi(userId: string): Api {
       await rpc('delete_routine', { p_id: id });
     },
 
+    async groupTraining(groupId, from, to) {
+      try {
+        return parseGroupTraining(await rpc('group_training_summary', { p_group: groupId, p_from: from.toISOString(), p_to: to.toISOString() }));
+      } catch (e) {
+        if (isMissing(e)) return null;
+        throw e;
+      }
+    },
     // Lift together live. Until the live migration is applied these return nothing and do nothing.
     async liveMates() {
       try {

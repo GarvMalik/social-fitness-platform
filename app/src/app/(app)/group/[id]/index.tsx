@@ -15,6 +15,7 @@ import { useApi, useAuth } from '@/lib/auth';
 import { useQuery } from '@/data/query';
 import { BodyMap } from '@/components/BodyMap';
 import { CabinCard } from '@/components/GameParts';
+import { TrainingTogetherCard } from '@/components/TrainingParts';
 import { muscleHeat } from '@/data/game';
 import { useGameUi } from '@/lib/prefs';
 import { formatDay, membersNeededForStrong, milestones, sessionsToGo } from '@/data/season';
@@ -140,6 +141,8 @@ export default function GroupHome() {
           </Section>
         </>
       )}
+
+      <TrainingTogetherCard groupId={id} members={d.members} />
 
       {ui.cabin ? <CabinCard points={d.totalPoints} /> : null}
 

@@ -5,6 +5,7 @@ import type { Api, FeedFilter } from './api';
 import { findExercise, type Exercise } from './exercises';
 import type { Routine, RoutineExercise } from './routines';
 import { MAX_CHEERS, type LiveCheer, type LiveMate, type LiveState } from './live';
+import { summarize, weekRange, type TrainingInput } from './groupTraining';
 import type { WorkoutRecord } from './workout';
 import { isComeback } from './api';
 import { addDays, currentWeek, localDate, mondayOf, seasonWeek } from './season';
@@ -183,6 +184,35 @@ export function createDemoApi(): Api {
     a.points = pointsFor(a.duration_min, a.muscles).total;
   });
   const customExercises: Exercise[] = [];
+
+  // Training together: friends' logged workouts for this week and the three before (demo). Aino and Mikko get a
+  // little stronger each week, so they show personal bests; Mikko overlaps Aino on Monday, Leo on Thursday.
+  const friendTraining: TrainingInput[] = (() => {
+    type T = [user: string, day: number, hour: number, min: number, dur: number, ex: [id: string, kg: number, reps: number, sets: number][]];
+    const plan: T[] = [
+      ['aino', 0, 18, 0, 60, [['squat_barbell', 70, 5, 3], ['romanian-deadlift_barbell', 60, 8, 3]]],
+      ['mikko', 0, 18, 15, 55, [['bench-press_barbell', 62.5, 6, 3], ['overhead-press_barbell', 37.5, 6, 3], ['pull-up_bodyweight', 0, 6, 3]]],
+      ['sanna', 1, 7, 0, 45, [['hip-thrust_barbell', 80, 10, 3], ['squat_barbell', 50, 8, 3]]],
+      ['leo', 3, 17, 30, 50, [['overhead-press_barbell', 30, 8, 3], ['lat-pulldown_cable', 45, 10, 3], ['bench-press_barbell', 50, 8, 2]]],
+      ['aino', 3, 18, 0, 60, [['bench-press_barbell', 40, 8, 3], ['pull-up_bodyweight', 0, 4, 3], ['squat_barbell', 65, 6, 2]]],
+      ['mikko', 5, 10, 0, 40, [['squat_barbell', 80, 5, 3], ['bench-press_barbell', 60, 8, 2]]],
+    ];
+    const progress = new Set(['aino', 'mikko']);
+    const out: TrainingInput[] = [];
+    for (let week = -3; week <= 0; week++) {
+      const { from } = weekRange(new Date(), week);
+      for (const [user, day, hour, min, dur, ex] of plan) {
+        const start = new Date(from.getFullYear(), from.getMonth(), from.getDate() + day, hour, min);
+        if (start.getTime() > Date.now() - dur * 60_000) continue;
+        const bump = progress.has(user) ? (week + 3) * 2.5 : 0;
+        out.push({ userId: user, startedAt: start.toISOString(), durationMin: dur, exercises: ex.map(([id, kg, reps, n]) => {
+          const e = findExercise(id);
+          return { exerciseId: id, name: e.name, muscles: e.primary, sets: Array.from({ length: n }, () => ({ kg: kg > 0 ? kg + bump : 0, reps })) };
+        }) });
+      }
+    }
+    return out;
+  })();
 
   // Lift together live: two friends are training right now (demo).
   const liveOthers = [
@@ -701,6 +731,21 @@ export function createDemoApi(): Api {
       return wait(undefined);
     },
 
+    async groupTraining(groupId, from, to) {
+      const g = myGroup(groupId);
+      const ids = new Set(g.members.map((m) => m.user_id));
+      const mine: TrainingInput[] = workouts.flatMap((w) => {
+        const a = activities.find((x) => x.id === w.activityId);
+        if (!a || a.deleted || a.visibility !== 'group' || (g.visibility === 'public' && !a.share_public)) return [];
+        return [{ userId: ME, startedAt: w.startedAt, durationMin: a.duration_min ?? 45, exercises: w.exercises.map((e) => {
+          const x = findExercise(e.exerciseId, customExercises);
+          return { exerciseId: e.exerciseId, name: x.name, muscles: x.primary, sets: e.sets };
+        }) }];
+      });
+      const all = [...friendTraining.filter((w) => ids.has(w.userId) && g.visibility === 'private'), ...mine];
+      const t = (w: TrainingInput) => Date.parse(w.startedAt);
+      return wait(summarize(all.filter((w) => t(w) >= from.getTime() && t(w) < to.getTime()), all.filter((w) => t(w) < from.getTime())), 90);
+    },
     async liveMates() {
       const friends = new Set(myGroups().filter((g) => g.visibility === 'private').flatMap((g) => g.members.map((m) => m.user_id)));
       return wait(liveOthers.filter((l) => l.user_id !== ME && friends.has(l.user_id)).map((l): LiveMate => ({
